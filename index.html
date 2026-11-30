@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090F">
-<title>Diamond City Shop FF — Madagascar</title>
+<title>Boutique Diamond City FF — Madagascar</title>
 <style>
 :root{--b:#1E6BFF;--y:#FFC400;--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--ok:#2FD67B;--ko:#FF5A5A}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -12,10 +12,10 @@ body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 system-ui,-apple-sys
 .w{max-width:760px;margin:auto;padding:0 16px}
 header{position:sticky;top:0;z-index:5;background:#07090Fee;border-bottom:1px solid var(--l)}
 header .w{display:flex;align-items:center;gap:10px;height:58px;font-weight:900;letter-spacing:.5px}
-header small{margin-left:auto;color:var(--y);font-weight:700}
+petit-en-tête{margin-left:auto;color:var(--y);font-weight:700}
 .card{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:16px;margin-top:14px}
 .top{display:flex;gap:14px;align-items:center}
-.ico{width:76px;height:76px;border-radius:16px;background:#0b101b;border:1px solid var(--l);display:grid;place-items:center;flex:none}
+.ico{width:96px;height:96px;border-radius:18px;background:#0b101b;border:2px solid var(--y);box-shadow:0 0 18px #ffc40040;overflow:hidden;display:grid;place-items:center;flex:none}
 .top h1{margin:0 0 6px;font-size:28px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:12px;color:var(--m);border:1px solid var(--l);border-radius:99px;padding:3px 10px}
 .warn{background:#2a2108;border:1px solid #7a5d12;color:#ffe9a8;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
@@ -31,7 +31,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #34405c;backgr
 input:focus{outline:2px solid var(--b)}
 .msg{margin-top:8px;font-size:14px;min-height:20px;color:var(--m)}.msg.ko{color:var(--ko)}.msg.load{color:var(--y)}
 .found{margin-top:8px;border:1px solid var(--ok);background:#0d2a1c;border-radius:14px;padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.found b{color:var(--ok)}
+.trouvé b{color:var(--ok)}
 .rec{margin-top:12px}.rec small{color:var(--m);letter-spacing:1px;font-size:12px}
 .rc{display:flex;align-items:center;gap:8px;margin-top:8px}
 .rc button.use{flex:1;text-align:left;background:#0b101b;border:1px solid var(--l);border-radius:12px;color:#fff;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -43,356 +43,34 @@ input:focus{outline:2px solid var(--b)}
 .pk.sel{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pay .chip{padding:12px 6px;font-size:14px}.pay .chip.sel{border-color:var(--y);background:#241d05}
-.off{opacity:.4;pointer-events:none}
+.off{opacité:.4;événement-pointeur:aucun}
 .recap div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:var(--m)}.recap b{color:#fff;text-align:right;word-break:break-all}
 .recap .tot{border-top:1px dashed var(--l);margin-top:6px;padding-top:12px;font-size:18px}.recap .tot b{color:var(--y);font-size:22px}
 .ok{border:1px solid var(--ok);background:#0d2a1c;border-radius:14px;padding:14px;margin-top:14px;font-weight:700}
-details{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px 16px;margin-top:10px}
-summary{font-weight:800;cursor:pointer}details p{color:var(--m);margin:10px 0 0}
+détails{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px 16px;margin-top:10px}
+résumé{font-weight:800;cursor:pointer}détails p{color:var(--m);margin:10px 0 0}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0b0f1a;border-top:1px solid var(--l);padding:10px 16px}
 .bar .w{display:flex;align-items:center;gap:12px;padding:0}
 .bar .t{flex:1;min-width:0}.bar small{display:block;color:var(--m);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar b{font-size:18px}
 .go{border:0;border-radius:14px;background:var(--y);color:#1a1400;font:inherit;font-weight:900;padding:14px 26px;min-height:50px;cursor:pointer}
-.go:disabled{opacity:.35;cursor:not-allowed}
-footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
+.go:désactivé{opacité:.35;curseur:non autorisé}
+pied de page{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 </style>
 </head>
-<body>
+<corps>
 <header><div class="w">
-<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#07090F" stroke-width="1.2" fill="none"/></svg>
-DIAMOND CITY SHOP <small>FF · Madagascar</small></div></header>
+<img src="data:image/jpeg;base64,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" alt="Logo Diamond City Shop" width="46" height="46" style="width:46px;height:46px;border-radius:50%;display:block">bloc">bloc">bloc">bloc">
+BOUTIQUE DIAMOND CITY <small>FF · Madagascar</small></div></header>
 
 <main class="w">
-<div class="ok" id="succes" role="status" hidden>✅ Paiement réussi, tes diamants arrivent dans 5 minutes sur le compte <span id="succesPseudo">de ton UID</span>.</div>
-<div class="msg" id="suiviNote" hidden>Garde cette page pour suivre ta commande.</div>
-
-<div class="card top">
-<div class="ico"><img src="data:image/jpeg;base64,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" alt="Free Fire" width="76" height="76" style="width:76px;height:76px;border-radius:16px;object-fit:cover" onerror="this.hidden=true;document.getElementById('icoFallback').hidden=false"><span id="icoFallback" hidden><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#10141F" stroke-width="1.2" fill="none"/></svg></span></div>
-<div><h1>Free Fire</h1><div class="chips"><span>⚡ Rapide</span><span>🛡️ Sécurisé</span><span>💬 Chat en direct</span></div></div>
+<div class="ok" id="succes" role="status" Hidden>✅ Paiement réussi, vos diamants arrivent dans 5 minutes sur le compte <span id="succesPseudo">de ton UID</span>.</div>
+<div class="msg" id="suiviNote" Hidden>Garde cette page pour suivre ta commande.</div>
+<div class="card" id="suivi" hidden style="text-align:center">
+<div id="sIco" style="font-size:44px">⏳</div><h2 id="sTitre" style="margin:8px 0 4px">Vérification du paiement…</h2><p class="msg" id="sSous">Merci de patienter quelques instants.</p>
+<div class="recap" id="sDet" hidden style="text-align:left;margin-top:14px"><div><span>Commande</span><b id="dCmd"></b></div><div><span>Article</span><b id="dArt"></b></div><div><span>ID joueur</span><b id="dId"></b></div><div><span>Pseudo</span><b id="dPs"></b></div><div><span>Montant</span><b id="dMt"></b></div></div>
+<button class="go" id="sSupport" type="button" style="width:100%;margin-top:14px;background:#2FD67B;color:#06260f">Écrire au support</button>
+<button class="chip" id="sRetour" type="button" style="width:100%;margin-top:10px">Revenir à la boutique</button>
 </div>
 
-<div class="warn">⚠️ Choisis le <b>serveur de ton compte</b>, sinon la recharge échoue. En Afrique, c’est <b>MENA</b>.</div>
-<div class="srv"><button class="chip sel" id="rA" type="button">🌍 Afrique (MENA)</button><button class="chip" id="rM" type="button">🇲🇬 Madagascar (MENA)</button></div>
-<div class="lang" id="lang" hidden><button class="chip sel" id="lF" type="button">🇫🇷 Français</button><button class="chip" id="lM" type="button">🇲🇬 Malagasy</button></div>
-
-<div class="tabs"><button class="tab on" id="tabD" type="button">💎 Diamants</button><button class="tab" id="tabP" type="button">🎟️ Pass &amp; abonnements</button></div>
-
-<div id="pD">
-<div class="card">
-<h2>1. Vérifie ton UID joueur</h2>
-<label for="uid">ID Free Fire (9 à 15 chiffres)</label>
-<input id="uid" inputmode="numeric" autocomplete="off" placeholder="Ex : 1234567890" maxlength="20">
-<button class="go" id="btnVerif" type="button" style="width:100%;margin-top:10px;background:var(--b);color:#fff">VÉRIFIER MON UID JOUEUR</button>
-<div class="msg" id="msg" role="status" aria-live="polite"></div>
-<div class="found" id="found" hidden><span>✅</span><b>Joueur trouvé :</b><span id="pseudo"></span></div>
-<div class="rec" id="recBox" hidden><small>📌 TES COMPTES RÉCENTS</small><div id="recents"></div></div>
-</div>
-
-<div class="card off" id="s2"><h2>2. Choisis ta recharge</h2><div class="packs" id="packs"></div></div>
-
-<div class="card recap"><h2>Récapitulatif de ta commande</h2>
-<div><span>Serveur</span><b id="rServeur">Afrique (MENA)</b></div>
-<div><span>Recharge</span><b id="rRecharge">—</b></div>
-<div><span>ID</span><b id="rId">—</b></div>
-<div><span>Pseudo</span><b id="rPseudo">—</b></div>
-<div><span>Paiement</span><b id="rPay">—</b></div>
-<div class="tot"><span>Total</span><b id="rTotal">—</b></div>
-</div>
-
-<div class="card off" id="s3"><h2>3. Choisis ton moyen de paiement</h2><div class="pay" id="pay"></div>
-<div id="telBox" hidden><label for="tel">Numéro Mobile Money (ex : +2250700000000)</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+225..." maxlength="16"></div>
-<div class="msg" id="payNote" style="text-align:center">Tu termines le paiement sur la page sécurisée Chariow.</div></div>
-
-</div>
-
-<div id="pP" class="card" hidden><h2>Pass &amp; abonnements</h2><p class="msg">Bientôt disponible.</p></div>
-
-<h2 style="margin-top:30px">Comment ça marche</h2>
-<div class="card" style="margin-top:0">1. Entre ton ID, ton pseudo s’affiche.<br>2. Choisis ta recharge.<br>3. Paie en Mobile Money et reçois tes diamants.</div>
-
-<h2 style="margin-top:26px">FAQ</h2>
-<details><summary>Comment trouver mon UID ?</summary><p>Ouvre Free Fire et va sur ton profil : ton UID est affiché sous ton pseudo. Copie-le sans espace.</p></details>
-<details><summary>Combien de temps pour recevoir mes diamants ?</summary><p>En général environ 5 minutes après la confirmation du paiement.</p></details>
-<details><summary>Et si je me trompe d’UID ?</summary><p>C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.</p></details>
-</main>
-
-<footer>© Diamond City Shop FF — Madagascar</footer>
-
-<div class="bar"><div class="w">
-<div class="t"><small id="aide">Vérifie ton UID joueur pour continuer.</small><b id="barTotal">Choisis ta recharge</b></div>
-<button class="go" id="btnPayer" type="button" disabled>PAYER</button>
-</div></div>
-
-<script>
-/* ==========================================================
-   CONFIGURATION — C'EST ICI QUE TU MODIFIES
-   ========================================================== */
-const CONFIG = {
-  // false = vraie vérification du pseudo via ton serveur (api/verifier-joueur.js). true = simulation.
-  DEMO_MODE: false,
-  // ⚠️ NE METS JAMAIS ta clé Kora dans ce fichier : elle est dans Vercel (KORA_API_KEY).
-  API_VERIFY_URL: "/api/verifier-joueur",
-  // COLLE ICI tes liens Chariow (un par pack)
-  LIENS_CHARIOW: {
-    110:  "[COLLE_TON_LIEN_CHARIOW_110_DIAMANTS]",
-    231:  "[COLLE_TON_LIEN_CHARIOW_231_DIAMANTS]",
-    341:  "[COLLE_TON_LIEN_CHARIOW_341_DIAMANTS]",
-    462:  "[COLLE_TON_LIEN_CHARIOW_462_DIAMANTS]",
-    583:  "[COLLE_TON_LIEN_CHARIOW_583_DIAMANTS]",
-    693:  "[COLLE_TON_LIEN_CHARIOW_693_DIAMANTS]",
-    814:  "[COLLE_TON_LIEN_CHARIOW_814_DIAMANTS]",
-    1045: "[COLLE_TON_LIEN_CHARIOW_1045_DIAMANTS]",
-    1188: "[COLLE_TON_LIEN_CHARIOW_1188_DIAMANTS]",
-    1771: "[COLLE_TON_LIEN_CHARIOW_1771_DIAMANTS]",
-    2420: "[COLLE_TON_LIEN_CHARIOW_2420_DIAMANTS]"
-  }
-};
-
-// Prix officiels. mg = Madagascar (Ar, paiement Chariow). af = pays Kora (F, paiement Mobile Money via Kora).
-// Le client ne voit que le nom du pack et le prix ; la découpe en petits packs se fait côté serveur.
-const IDS = [110,231,341,462,583,693,814,1045,1188,1771,2420];
-const PRIX = {
-  mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
-  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650}
-};
-const PAIEMENTS = ["MVola","Orange Money","Airtel Money","Carte","Crypto"];
-
-/* ==========================================================
-   LOGIQUE DU SITE
-   ========================================================== */
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString("fr-FR") + (etat.region === "mg" ? " Ar" : " F");
-let etat = {uid:null, pseudo:null, ok:false, pack:null, paiement:null, region:"af"}, seq = 0, timer = null, langue = "fr";
-
-function renderPacks(){
-  $("packs").textContent = "";
-  IDS.forEach(id => {
-    const prix = PRIX[etat.region][id], b = document.createElement("button");
-    b.type = "button"; b.className = "pk";
-    b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>";
-    b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); };
-    $("packs").appendChild(b);
-  });
-}
-PAIEMENTS.forEach(nom => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "chip"; b.textContent = nom;
-  b.onclick = () => { etat.paiement = nom; document.querySelectorAll("#pay .chip").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); };
-  $("pay").appendChild(b);
-});
-
-// Onglets Diamants / Pass
-$("tabD").onclick = () => { $("tabD").classList.add("on"); $("tabP").classList.remove("on"); $("pD").hidden = false; $("pP").hidden = true; };
-$("tabP").onclick = () => { $("tabP").classList.add("on"); $("tabD").classList.remove("on"); $("pP").hidden = false; $("pD").hidden = true; };
-
-function msg(t, type){ $("msg").textContent = t; $("msg").className = "msg " + (type || ""); appliquerLangue(); }
-
-// Comptes récents (gardés seulement sur le téléphone du client)
-function lireComptes(){ try { const l = JSON.parse(localStorage.getItem("dcs_comptes")); return Array.isArray(l) ? l.filter(c => c && typeof c.uid === "string" && typeof c.pseudo === "string") : []; } catch(e){ return []; } }
-function ecrireComptes(l){ try { localStorage.setItem("dcs_comptes", JSON.stringify(l.slice(0,3))); } catch(e){} }
-function rendreComptes(){
-  const z = $("recents"), l = lireComptes(); z.textContent = ""; $("recBox").hidden = !l.length;
-  l.forEach(c => {
-    const d = document.createElement("div"); d.className = "rc";
-    const u = document.createElement("button"); u.type = "button"; u.className = "use"; u.textContent = "🎮 " + c.uid + " — " + c.pseudo;
-    u.onclick = () => { $("uid").value = c.uid; $("uid").dispatchEvent(new Event("input")); verifier(); };
-    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", "Retirer ce compte");
-    x.onclick = () => { ecrireComptes(lireComptes().filter(k => k.uid !== c.uid)); rendreComptes(); };
-    d.append(u, x); z.appendChild(d);
-  });
-}
-rendreComptes();
-
-// Saisie de l'UID (la vérification se lance avec le bouton)
-$("uid").addEventListener("input", () => {
-  etat.uid = etat.pseudo = null; etat.ok = false; $("found").hidden = true; clearTimeout(timer); seq++;
-  const v = $("uid").value;
-  if (!v) { msg(""); maj(); return; }
-  if (/[^0-9]/.test(v)) { msg("❌ UID invalide : chiffres seulement, sans espace ni lettre.", "ko"); maj(); return; }
-  if (v.length < 9) { msg("Continue de saisir ton UID (9 à 15 chiffres)…"); maj(); return; }
-  if (v.length > 15) { msg("❌ UID trop long : 15 chiffres maximum.", "ko"); maj(); return; }
-  msg("Appuie sur « Vérifier mon UID joueur »."); maj();
-});
-
-$("btnVerif").onclick = () => {
-  const v = $("uid").value.trim();
-  if (!v) return msg("❌ Entre ton UID Free Fire.", "ko");
-  if (!/^[0-9]{9,15}$/.test(v)) return msg("❌ UID invalide : 9 à 15 chiffres, sans espace ni lettre.", "ko");
-  verifier();
-};
-$("uid").addEventListener("keydown", e => { if (e.key === "Enter") $("btnVerif").click(); });
-
-async function verifier(){
-  const uid = $("uid").value.trim();
-  if (!/^[0-9]{9,15}$/.test(uid)) return;
-  const mine = ++seq; msg("Vérification en cours...", "load"); $("found").hidden = true;
-  try {
-    const r = await verifierJoueur(uid);
-    if (mine !== seq) return;
-    if (r.valid === true){
-      etat.uid = uid; etat.pseudo = r.player_name || ("UID " + uid); etat.ok = true;
-      $("pseudo").textContent = etat.pseudo; $("found").hidden = false; msg("");
-      ecrireComptes([{uid:uid, pseudo:etat.pseudo}].concat(lireComptes().filter(k => k.uid !== uid))); rendreComptes();
-    } else if (r.valid === false){
-      msg("❌ UID introuvable, vérifie ton ID Free Fire.", "ko");
-    } else {
-      msg("⚠️ Vérification momentanément impossible. Réessaie dans un instant.", "ko");
-    }
-  } catch(e){ if (mine === seq) msg("⚠️ Vérification momentanément impossible. Réessaie dans un instant.", "ko"); }
-  maj();
-}
-
-async function verifierJoueur(uid){
-  if (CONFIG.DEMO_MODE){
-    await new Promise(ok => setTimeout(ok, 1200));
-    if (uid.startsWith("000")) return {valid:false};
-    return {valid:true, player_name:"Joueur_" + uid.slice(-4)};
-  }
-  const rep = await fetch(CONFIG.API_VERIFY_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({game:"Free Fire", player_id:uid})});
-  return await rep.json();
-}
-
-// Met à jour le récapitulatif, la barre du bas et le bouton PAYER
-function maj(){
-  const mg = etat.region === "mg", telOk = /^\+?[0-9]{8,15}$/.test($("tel").value.trim());
-  const pret = etat.ok && etat.pack && (mg ? etat.paiement : telOk);
-  $("s2").classList.toggle("off", !etat.ok); $("s3").classList.toggle("off", !etat.ok);
-  $("rServeur").textContent = mg ? "Madagascar (MENA)" : "Afrique (MENA)";
-  $("rRecharge").textContent = etat.pack ? etat.pack.id + " Diamants" : "—";
-  $("rId").textContent = etat.uid || "—"; $("rPseudo").textContent = etat.pseudo || "—";
-  $("rTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "—";
-  $("rPay").textContent = mg ? (etat.paiement || "—") : "Paiement Mobile Money";
-  $("barTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "Choisis ta recharge";
-  $("btnPayer").disabled = !pret;
-  $("aide").textContent = pret ? "Tu seras redirigé vers le paiement sécurisé." : !etat.ok ? "Vérifie ton UID joueur pour continuer." : !etat.pack ? "Choisis ta recharge." : mg ? "Choisis un moyen de paiement." : "Entre ton numéro Mobile Money.";
-  appliquerLangue();
-}
-
-// Choix du pays : Afrique (paiement Kora, prix en F) ou Madagascar (paiement Chariow, prix en Ar)
-function setRegion(r){
-  etat.region = r; etat.pack = null; etat.paiement = null;
-  $("rA").classList.toggle("sel", r === "af"); $("rM").classList.toggle("sel", r === "mg");
-  $("lang").hidden = r !== "mg"; if (r !== "mg") langue = "fr";
-  $("pay").hidden = r !== "mg"; $("telBox").hidden = r === "mg";
-  document.querySelectorAll("#pay .chip").forEach(x => x.classList.remove("sel"));
-  $("payNote").textContent = r === "mg" ? "Tu termines le paiement sur la page sécurisée Chariow." : "Tu termines le paiement sur la page sécurisée.";
-  renderPacks(); maj();
-}
-$("rA").onclick = () => setRegion("af"); $("rM").onclick = () => setRegion("mg");
-$("lF").onclick = () => { langue = "fr"; appliquerLangue(); }; $("lM").onclick = () => { langue = "mg"; appliquerLangue(); };
-$("tel").addEventListener("input", maj);
-
-// Traduction française -> malgache (à faire relire par un Malgache). Les textes non listés restent en français.
-const MG = {
-"✅ Paiement réussi, tes diamants arrivent dans 5 minutes sur le compte":"✅ Tafiditra ny fandoavana, ho tonga afaka 5 minitra ny Diamants-nao ao amin'ny kaonty",
-"de ton UID":"ny UID-nao",
-"Merci ! Si ton paiement est confirmé, tes diamants arrivent dans quelques minutes.":"Misaotra ! Raha voamarina ny fandoavanao, ho tonga afaka minitra vitsy ny Diamants-nao.",
-"⚡ Rapide":"⚡ Haingana","🛡️ Sécurisé":"🛡️ Azo antoka","💬 Chat en direct":"💬 Chat mivantana",
-"⚠️ Choisis le":"⚠️ Fidio ny","serveur de ton compte":"server-n'ny kaontinao",
-", sinon la recharge échoue. En Afrique, c’est":", raha tsy izany dia tsy mandeha ny famenoana. Any Afrika, dia",
-"🌍 Afrique (MENA)":"🌍 Afrika (MENA)","🎟️ Pass & abonnements":"🎟️ Pass sy famandrihana","Pass & abonnements":"Pass sy famandrihana",
-"1. Vérifie ton UID joueur":"1. Hamarino ny UID-nao","ID Free Fire (9 à 15 chiffres)":"ID Free Fire (isa 9 hatramin'ny 15)",
-"VÉRIFIER MON UID JOUEUR":"HAMARINO NY UID-KO","Joueur trouvé :":"Hita ny mpilalao :","📌 TES COMPTES RÉCENTS":"📌 NY KAONTINAO VAO NANAO",
-"2. Choisis ta recharge":"2. Fidio ny famenoana","Récapitulatif de ta commande":"Famintinan'ny baikonao",
-"Serveur":"Server","Recharge":"Famenoana","Pseudo":"Solon'anarana","Paiement":"Fandoavana","Total":"Fitambarany",
-"3. Choisis ton moyen de paiement":"3. Fidio ny fomba fandoavana",
-"Numéro Mobile Money (ex : +2250700000000)":"Laharana Mobile Money (oh : +2250700000000)","Paiement Mobile Money":"Fandoavana Mobile Money",
-"Tu termines le paiement sur la page sécurisée Chariow.":"Ho tapitra ao amin'ny pejy azo antoka Chariow ny fandoavana.",
-"Tu termines le paiement sur la page sécurisée.":"Ho tapitra ao amin'ny pejy azo antoka ny fandoavana.",
-"Bientôt disponible.":"Tsy ho ela dia hisy.","Comment ça marche":"Ahoana no fiasan'izany",
-"1. Entre ton ID, ton pseudo s’affiche.":"1. Ampidiro ny ID-nao, hiseho ny solon'anaranao.","2. Choisis ta recharge.":"2. Fidio ny famenoana.",
-"3. Paie en Mobile Money et reçois tes diamants.":"3. Aloavy amin'ny Mobile Money ary raiso ny Diamants-nao.","FAQ":"Fanontaniana",
-"Comment trouver mon UID ?":"Ahoana no hitako ny UID-ko ?",
-"Ouvre Free Fire et va sur ton profil : ton UID est affiché sous ton pseudo. Copie-le sans espace.":"Sokafy ny Free Fire ary mankanesa amin'ny profilao : miseho eo ambanin'ny solon'anaranao ny UID-nao. Adikao tsy misy elanelana.",
-"Combien de temps pour recevoir mes diamants ?":"Hafiriana vao tonga ny Diamants-ko ?",
-"En général environ 5 minutes après la confirmation du paiement.":"Matetika manodidina ny 5 minitra aorian'ny fanamafisana ny fandoavana.",
-"Et si je me trompe d’UID ?":"Ahoana raha diso ny UID-ko ?",
-"C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.":"Izany no mahatonga ny solon'anaranao hiseho alohan'ny fandoavana : hamarino fa ianao tokoa. Raha misy ahiahy, soraty anay ao amin'ny chat alohan'ny handoavana.",
-"Tu seras redirigé vers le paiement sécurisé.":"Horesahina any amin'ny fandoavana azo antoka ianao.","Vérifie ton UID joueur pour continuer.":"Hamarino ny UID-nao mba hanohizana.",
-"Choisis ta recharge.":"Fidio ny famenoana.","Choisis un moyen de paiement.":"Fidio ny fomba fandoavana.","Entre ton numéro Mobile Money.":"Ampidiro ny laharana Mobile Money-nao.",
-"Choisis ta recharge":"Fidio ny famenoana","PAYER":"HANDOA",
-"❌ UID invalide : chiffres seulement, sans espace ni lettre.":"❌ UID diso : isa ihany, tsy misy elanelana na litera.",
-"Continue de saisir ton UID (9 à 15 chiffres)…":"Tohizo ny fampidirana ny UID-nao (isa 9 hatramin'ny 15)…",
-"❌ UID trop long : 15 chiffres maximum.":"❌ UID lava loatra : isa 15 ambony indrindra.",
-"Appuie sur « Vérifier mon UID joueur ».":"Tsindrio ny « Hamarino ny UID-ko ».","❌ Entre ton UID Free Fire.":"❌ Ampidiro ny UID Free Fire-nao.",
-"❌ UID invalide : 9 à 15 chiffres, sans espace ni lettre.":"❌ UID diso : isa 9 hatramin'ny 15, tsy misy elanelana na litera.",
-"Vérification en cours...":"Eo am-pamarinana...","❌ UID introuvable, vérifie ton ID Free Fire.":"❌ Tsy hita ny UID, hamarino ny ID Free Fire-nao.",
-"⚠️ Vérification momentanément impossible. Réessaie dans un instant.":"⚠️ Tsy afaka hamarina vetivety. Andramo indray afaka kelikely.",
-"Lien Chariow non configuré pour ce pack.":"Tsy mbola voalamina ny rohy Chariow ho an'ity pack ity.",
-"Le paiement est momentanément indisponible, réessaie dans un instant.":"Tsy azo atao vetivety ny fandoavana. Andramo indray afaka kelikely."
-};
-const tr = t => (langue === "mg" && MG[t]) || t;
-function appliquerLangue(){
-  $("lF").classList.toggle("sel", langue === "fr"); $("lM").classList.toggle("sel", langue === "mg");
-  document.documentElement.lang = langue === "mg" ? "mg" : "fr";
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())){
-    const p = n.parentNode.nodeName; if (p === "SCRIPT" || p === "STYLE") continue;
-    if (n.__fr === undefined) n.__fr = n.nodeValue;
-    const base = n.__fr, t = base.trim();
-    n.nodeValue = (langue === "mg" && MG[t]) ? base.replace(t, MG[t]) : base;
-  }
-}
-
-// Payer : Madagascar -> lien Chariow ; autres pays -> lien de paiement Kora (créé par ton serveur)
-$("btnPayer").onclick = async () => {
-  if ($("btnPayer").disabled) return;
-  const sauver = () => { try { localStorage.setItem("dcs_commande", JSON.stringify({uid:etat.uid, pseudo:etat.pseudo, pack:etat.pack.id})); } catch(e){} };
-  if (etat.region === "mg"){
-    const lien = CONFIG.LIENS_CHARIOW[etat.pack.id];
-    if (!lien || lien.startsWith("[")) return alert(tr("Lien Chariow non configuré pour ce pack."));
-    sauver(); window.location.href = lien; return;
-  }
-  $("btnPayer").disabled = true;
-  try {
-    const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack:etat.pack.id, player_id:etat.uid, phone:$("tel").value.trim()})});
-    const d = await r.json();
-    if (d.payment_url){ sauver(); window.location.href = d.payment_url; return; }
-  } catch(e){}
-  alert(tr("Le paiement est momentanément indisponible, réessaie dans un instant.")); maj();
-};
-
-// Retour de paiement : Kora = ?order=...&reference=... (suivi en direct) ; Chariow = ?paiement=ok
-const q = new URLSearchParams(location.search);
-async function suivre(){
-  let essais = 0;
-  const M = {
-    pending_payment:"⏳ En attente du paiement… Si tu as payé, patiente quelques secondes.",
-    processing:"🔄 Paiement reçu, livraison en cours…",
-    delivered:"✅ Livré ! Tes diamants sont arrivés sur ton compte.",
-    expired:"⌛ Paiement non effectué ou expiré. Tu peux recommencer.",
-    failed:"⚠️ La livraison n’a pas pu être faite. Écris-nous sur le chat, nous allons régler ça avec toi."
-  };
-  const tour = async () => {
-    let st = "inconnu";
-    try { const r = await fetch("/api/statut-commande?order=" + encodeURIComponent(q.get("order"))); st = (await r.json()).status || "inconnu"; } catch(e){}
-    $("succes").textContent = M[st] || "Vérification de ta commande en cours…"; appliquerLangue();
-    if (["delivered","expired","failed"].includes(st) || ++essais > 60) return;
-    setTimeout(tour, 10000);
-  };
-  tour();
-}
-if (q.get("order")){ $("succes").hidden = false; $("suiviNote").hidden = false; suivre(); }
-else if (q.get("paiement") === "ok"){
-  $("succes").hidden = false;
-  try { const c = JSON.parse(localStorage.getItem("dcs_commande")); if (c && typeof c.pseudo === "string") $("succesPseudo").textContent = c.pseudo; } catch(e){}
-}
-setRegion("af");
-</script>
-<!--Start of Tawk.to Script-->
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-// Décale la bulle de chat vers le haut pour qu'elle ne cache pas le bouton PAYER
-Tawk_API.customStyle = { visibility: { desktop: { position: 'br', xOffset: 15, yOffset: 90 }, mobile: { position: 'br', xOffset: 10, yOffset: 90 } } };
-(function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6b0b44a0c0850b3cb7832ddd/default';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
-})();
-</script>
-<!--End of Tawk.to Script-->
-</body>
-</html>
+<div class="carte en haut">
+<div class="ico"><img src="data:image/jpeg;base64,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 fpbL+xwuFNcuBG4IuOkTc8rXWLyCmW
