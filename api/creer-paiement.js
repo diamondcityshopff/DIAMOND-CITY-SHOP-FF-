@@ -1,62 +1,52 @@
-// creer-paiement.js - MADA - Version avec vrais Product ID Chariow
-const CHARI0W_API_KEY = process.env.CHARIOW_API_KEY;
-const STORE_DOMAIN = "iqprqmfc.mychariow.com";
-
-const PRODUCTS = {
-  "110":  "prd_fjg4tvxv",
-  "231":  "prd_ufvq57wq",
-  "341":  "prd_fo5ys2n1",
-  "462":  "prd_rgwg2qf6",
-  "583":  "prd_vj42z12q",
-  "693":  "prd_4rbtwer4",
-  "814":  "prd_483m519x",
-  "1045": "prd_68vx0fu7",
-  "1188": "prd_wlolohp0",
-  "1771": "prd_e8rztupv",
-  "2420": "prd_wniygoz1",
-};
+const CHARNIOW_API_KEY = process.env.CHARNIOW_API_KEY;
 
 exports.handler = async (event) => {
   const headers = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Content-Type": "application/json",
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Content-Type': 'application/json'
   };
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 200, headers, body: "" };
+
+  if (event.httpMethod === 'OPTIONS') {
+    return { statusCode: 200, headers, body: '' };
   }
+
+  if (event.httpMethod !== 'POST') {
+    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Méthode non autorisée' }) };
+  }
+
   try {
-    const body = JSON.parse(event.body || "{}");
-    const { playerId, diamonds, amount } = body;
-    const productId = PRODUCTS[String(diamonds)];
-    if (!productId) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "Pack introuvable: " + diamonds }) };
+    const { amount, playerId, diamonds } = JSON.parse(event.body || '{}');
+
+    if (!amount || !playerId || !diamonds) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'amount, playerId, diamonds requis' }) };
     }
-    if (!playerId) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "ID joueur manquant" }) };
-    }
-    const res = await fetch("https://api.chariow.com/v1/checkouts", {
-      method: "POST",
+
+    const response = await fetch('https://api.chariow.com/v1/transactions/create-payment', {
+      method: 'POST',
       headers: {
-        "Authorization": `Bearer ${CHARI0W_API_KEY}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${CHARNIOW_API_KEY}`
       },
       body: JSON.stringify({
-        product_id: productId,
-        metadata: { playerId: String(playerId), diamonds: String(diamonds) },
-        success_url: `https://${STORE_DOMAIN}/success`,
-        custom_fields: [{ name: "playerId", value: String(playerId) }],
-      }),
+        amount,
+        currency: 'MGA',
+        description: `Diamond City - ${diamonds} diamants - Joueur ${playerId}`,
+        callback: 'https://diamond-city-shop-ff.vercel.app/success.html',
+        metadata: { playerId, diamonds }
+      })
     });
-    const data = await res.json();
-    if (!res.ok) {
-      console.log("Chariow error:", data);
-      return { statusCode: 500, headers, body: JSON.stringify({ error: "Erreur Chariow", details: data }) };
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return { statusCode: response.status, headers, body: JSON.stringify({ error: data }) };
     }
-    const checkoutUrl = data.checkout_url || data.url || data.checkout?.url;
-    return { statusCode: 200, headers, body: JSON.stringify({ checkoutUrl }) };
-  } catch (e) {
-    console.log("Erreur:", e);
-    return { statusCode: 500, headers, body: JSON.stringify({ error: e.message }) };
+
+    return { statusCode: 200, headers, body: JSON.stringify({ success: true, payment_url: data.payment_url }) };
+
+  } catch (error) {
+    return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };
   }
 };
