@@ -1,4 +1,4 @@
-const KORA_SECRET = process.env.KORA_API_KEY;
+const KORA_SECRET = process.env.CLE_API_KORA;
 
 const PACKS = {
   "110":  { amount: 800, diamonds: 110 },
