@@ -345,10 +345,14 @@ $("btnPayer").onclick = async () => {
   if ($("btnPayer").disabled) return;
   const sauver = () => { try { localStorage.setItem("dcs_commande", JSON.stringify({uid:etat.uid, pseudo:etat.pseudo, pack:etat.pack.id})); } catch(e){} };
   if (etat.region === "mg"){
-    const lien = CONFIG.LIENS_CHARIOW[etat.pack.id];
-    if (!lien || lien.startsWith("[")) return alert(tr("Lien Chariow non configuré pour ce pack."));
-    sauver(); window.location.href = lien; return;
-  }
+  $("btnPayer").disabled = true;
+  try {
+    const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack: etat.pack.id, player_id: etat.uid, phone: "+" + $("pays").value + $("tel").value.trim()})});
+    const d = await r.json();
+    if (d.payment_url){ sauver(); window.location.href = d.payment_url; return; }
+  } catch(e){}
+  alert("Le paiement est momentanément indisponible, réessaie dans un instant."); maj(); return;
+   }
   $("btnPayer").disabled = true;
   try {
     const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack:etat.pack.id, player_id:etat.uid, phone:"+" + $("pays").value + $("tel").value.trim()})});
