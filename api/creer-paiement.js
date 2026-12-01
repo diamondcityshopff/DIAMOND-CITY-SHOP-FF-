@@ -1,48 +1,62 @@
-// Vercel Serverless Function : /api/creer-paiement
-// Crée un lien de paiement Kora (POST /checkout) pour les clients des pays Kora (prix en F).
-// Clé Kora : Vercel > Settings > Environment Variables > KORA_API_KEY (jamais dans ce fichier).
-const crypto = require('crypto');
-const KORA = 'https://koratopup.com/api/v1';
+// creer-paiement.js - MADA - Version avec vrais Product ID Chariow
+const CHARI0W_API_KEY = process.env.CHARIOW_API_KEY;
+const STORE_DOMAIN = "iqprqmfc.mychariow.com";
 
-// 'method_2' = frais 4 % (moins cher, couverture moins large) ; 'auto' = le plus fiable (frais 8 %, bascule seul sur l'autre).
-const MOYEN = 'method_2';
+const PRODUCTS = {
+  "110":  "prd_fjg4tvxv",
+  "231":  "prd_ufvq57wq",
+  "341":  "prd_fo5ys2n1",
+  "462":  "prd_rgwg2qf6",
+  "583":  "prd_vj42z12q",
+  "693":  "prd_4rbtwer4",
+  "814":  "prd_483m519x",
+  "1045": "prd_68vx0fu7",
+  "1188": "prd_wlolohp0",
+  "1771": "prd_e8rztupv",
+  "2420": "prd_wniygoz1",
+};
 
-// Prix de vente en F : c'est le SERVEUR qui décide du prix, jamais le navigateur.
-const PRIX = {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650};
-// Packs combinés : le 1er pack de la liste est payé par le lien Kora, les suivants sont commandés par api/kora-notification.js
-const RECETTES = {341:[231,110], 462:[231,231], 693:[231,231,231], 814:[583,231], 1045:[583,231,231], 1771:[1188,583]};
-
-module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).end();
-  const cle = process.env.KORA_API_KEY;
-  const { pack, player_id, phone } = req.body || {};
-  const prix = PRIX[pack];
-  if (!cle || !prix || !/^[0-9]{9,15}$/.test(String(player_id)) || !/^\+?[0-9]{8,15}$/.test(String(phone))) {
-    console.error('DIAG : requête refusée (clé Kora ' + (cle ? 'ok' : 'ABSENTE') + ', pack ' + pack + (prix ? ' ok' : ' inconnu') + ', UID/téléphone mal formé ?)');
-    return res.status(400).json({ error: 'invalid_request' });
+exports.handler = async (event) => {
+  const headers = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Content-Type": "application/json",
+  };
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 200, headers, body: "" };
   }
-  const headers = { 'X-API-Key': cle, 'Content-Type': 'application/json' };
   try {
-    const premier = (RECETTES[pack] || [pack])[0];
-    const liste = await (await fetch(KORA + '/products', { headers, signal: AbortSignal.timeout(20000) })).json();
-    const produit = (liste.products || []).find((p) => p.game === 'Free Fire' && String(p.name).replace(/\D/g, '') === String(premier));
-    if (!produit) { console.error('DIAG : article Kora introuvable pour ' + premier + ' diamants. Articles reçus : ' + (liste.error ? JSON.stringify(liste.error) : (liste.products || []).map((p) => p.game + ' / ' + p.name).join(' ; '))); return res.status(200).json({ error: 'indisponible' }); }
-
-    const hote = 'https://' + req.headers.host;
-    const reference = 'DCS-' + pack + '-' + crypto.randomBytes(4).toString('hex'); // le pack est lu plus tard dans la référence
-    const r = await fetch(KORA + '/checkout', {
-      method: 'POST', headers, signal: AbortSignal.timeout(30000),
+    const body = JSON.parse(event.body || "{}");
+    const { playerId, diamonds, amount } = body;
+    const productId = PRODUCTS[String(diamonds)];
+    if (!productId) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "Pack introuvable: " + diamonds }) };
+    }
+    if (!playerId) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "ID joueur manquant" }) };
+    }
+    const res = await fetch("https://api.chariow.com/v1/checkouts", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${CHARI0W_API_KEY}`,
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({
-        product_id: produit.id, player_id: String(player_id), price: prix, reference, payment_method: MOYEN,
-        customer: { phone: String(phone).startsWith('+') ? phone : '+' + phone },
-        return_url: hote + '/', callback_url: hote + '/api/kora-notification',
+        product_id: productId,
+        metadata: { playerId: String(playerId), diamonds: String(diamonds) },
+        success_url: `https://${STORE_DOMAIN}/success`,
+        custom_fields: [{ name: "playerId", value: String(playerId) }],
       }),
     });
-    const d = await r.json();
-    if (d.error || !d.payment_url) { console.error('DIAG : /checkout refusé : ' + JSON.stringify(d.error || d)); return res.status(200).json({ error: 'indisponible' }); }
-    return res.status(200).json({ payment_url: d.payment_url });
+    const data = await res.json();
+    if (!res.ok) {
+      console.log("Chariow error:", data);
+      return { statusCode: 500, headers, body: JSON.stringify({ error: "Erreur Chariow", details: data }) };
+    }
+    const checkoutUrl = data.checkout_url || data.url || data.checkout?.url;
+    return { statusCode: 200, headers, body: JSON.stringify({ checkoutUrl }) };
   } catch (e) {
-    console.error('DIAG : erreur réseau : ' + e.message);
-    return res.status(200).json({ error: 'indisponible' });
+    console.log("Erreur:", e);
+    return { statusCode: 500, headers, body: JSON.stringify({ error: e.message }) };
   }
 };
