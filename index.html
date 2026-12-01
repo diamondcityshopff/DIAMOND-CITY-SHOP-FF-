@@ -342,9 +342,11 @@ function appliquerLangue(){
 
 // Payer : Madagascar -> lien Chariow ; autres pays -> lien de paiement Kora (créé par ton serveur)
 $("btnPayer").onclick = async () => {
-  if ($("btnPayer").disabled) return;
-  const sauver = () => { try { localStorage.setItem("dcs_commande", JSON.stringify({uid:etat.uid, pseudo:etat.pseudo, pack:etat.pack.id})); } catch(e){} };
-  if (etat.region === "mg"){
+if (etat.region === "mg"){
+  const lien = CONFIG.LIENS_CHARIOW[etat.pack.id];
+  if (!lien || lien.startsWith("")) return;
+  sauver(); window.location.href = lien; return;
+   }
   $("btnPayer").disabled = true;
   try {
     const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack: etat.pack.id, player_id: etat.uid, phone: "+" + $("pays").value + $("tel").value.trim()})});
