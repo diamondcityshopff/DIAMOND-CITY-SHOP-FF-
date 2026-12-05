@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tableau de bord</title>
+<style>
+:root{--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--y:#FFC400;--ok:#2FD67B;--ko:#FF5A5A;--b:#1E6BFF}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px;max-width:760px;margin:auto}
+h1{font-size:20px;margin:0 0 4px}.m{color:var(--m);font-size:13px}
+input,button{font:inherit;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;padding:13px;width:100%}
+button{cursor:pointer;font-weight:800;background:var(--y);color:#1a1400;border:0;margin-top:10px}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.t{background:var(--p);border:2px solid var(--l);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;color:#fff;margin:0;font-weight:700}
+.t b{display:block;font-size:22px}.t span{font-size:11px;color:var(--m);font-weight:400}.t.on{border-color:var(--y)}
+.c{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin-top:8px}
+.c .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.s{font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px}
+.pending_payment{background:#3a3108;color:var(--y)}.processing{background:#0e1c3d;color:#7fb0ff}.delivered{background:#0d2a1c;color:var(--ok)}.failed{background:#3a1010;color:var(--ko)}.expired{background:#222;color:var(--m)}
+.c .l{color:var(--m);font-size:13px;margin-top:4px;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="connexion">
+<h1>Tableau de bord</h1><p class="m">Entre ton code privé.</p>
+<input id="code" type="password" autocomplete="current-password" placeholder="Code">
+<button id="ok" type="button">Entrer</button><p class="m" id="err" style="color:var(--ko)"></p>
+</div>
+
+<div id="tableau" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center"><div><h1>Commandes en direct</h1><div class="m" id="qui"></div><div class="m" id="etat">…</div></div><button id="quitter" type="button" style="width:auto;padding:8px 14px;background:#252C3F;color:#fff;margin:0">Quitter</button></div>
+<div class="tuiles" id="tuiles"></div>
+<div id="liste"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const GROUPES = [["tout","Toutes"],["pending_payment","En attente de paiement"],["processing","En cours"],["delivered","Livrées"],["failed","Échecs"],["expired","Expirées"]];
+const LIB = {pending_payment:"En attente de paiement", processing:"En cours", delivered:"Livrée", failed:"Échec", expired:"Expirée"};
+let code = sessionStorage.getItem("adm") || "", filtre = "tout", cache = [], minuteur = null;
+
+function origine(ref){ return ref.startsWith("DCS-") ? "Pays Kora" : ref.startsWith("DIAG-") ? "Test" : ref ? "Madagascar" : "—"; }
+function heure(d){ return d ? new Date(d).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit"}) : "—"; }
+
+function rendre(){
+  const n = k => k === "tout" ? cache.length : cache.filter(o => o.statut === k).length;
+  $("tuiles").textContent = "";
+  GROUPES.forEach(([k, nom]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "t" + (filtre === k ? " on" : "");
+    b.innerHTML = "<b>" + n(k) + "</b><span></span>"; b.querySelector("span").textContent = nom;
+    b.onclick = () => { filtre = k; rendre(); }; $("tuiles").appendChild(b);
+  });
+  const L = $("liste"); L.textContent = "";
+  const lignes = cache.filter(o => filtre === "tout" || o.statut === filtre).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!lignes.length) { L.innerHTML = '<p class="m">Aucune commande dans cette catégorie.</p>'; return; }
+  lignes.forEach(o => {
+    const d = document.createElement("div"); d.className = "c";
+    const h = document.createElement("div"); h.className = "h";
+    const t = document.createElement("b"); t.textContent = o.article || "Commande";
+    const s = document.createElement("span"); s.className = "s " + o.statut; s.textContent = LIB[o.statut] || o.statut;
+    h.append(t, s);
+    const l = document.createElement("div"); l.className = "l";
+    l.textContent = heure(o.date) + " · " + origine(o.reference) + " · " + (o.pseudo || "—") + " · UID " + (o.uid || "—")
+      + (o.montant ? " · " + Number(o.montant).toLocaleString("fr-FR") + " F" : "") + (o.gain != null ? " · gain " + Number(o.gain).toLocaleString("fr-FR") + " F" : "")
+      + " · réf. " + (o.reference || o.id);
+    d.append(h, l); L.appendChild(d);
+  });
+}
+
+async function charger(){
+  try {
+    const r = await fetch("/api/admin-commandes", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code})});
+    if (r.status === 401) return sortir("Code incorrect.");
+    const d = await r.json();
+    if (d.admin) $("qui").textContent = "Connecté : " + d.admin;
+    if (d.erreur){ $("etat").textContent = "Kora ne répond pas, nouvel essai…"; return; }
+    cache = d.commandes || []; $("etat").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " · automatique toutes les 5 s"; rendre();
+  } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
+}
+function demarrer(){ $("connexion").hidden = true; $("tableau").hidden = false; charger(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); }
+function sortir(msg){ clearInterval(minuteur); sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
+$("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); };
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("ok").click(); });
+$("quitter").onclick = () => sortir("");
+if (code) demarrer();
+</script>
+</body>
+</html>
