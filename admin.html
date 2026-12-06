@@ -4,27 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07090F">
 <title>Administration — Diamond City Shop FF</title>
 <style>
 :root{--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--y:#FFC400;--ok:#2FD67B;--ko:#FF5A5A;--b:#1E6BFF}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:#fff;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-.w{max-width:820px;margin:auto;padding:16px}
-h1{font-size:22px;margin:0 0 4px;line-height:1.2}h2{font-size:16px;margin:22px 0 10px}.m{color:var(--m);font-size:13px}
+.w{max-width:880px;margin:auto;padding:0 16px 24px}
+h1{font-size:22px;margin:0 0 4px;line-height:1.2}h2{font-size:16px;margin:24px 0 10px}.m{color:var(--m);font-size:13px}
 input,button{font:inherit;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;padding:14px;width:100%}
 button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;border:0;margin-top:12px}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.lc{width:100%;max-width:420px;background:var(--p);border:1px solid var(--l);border-radius:22px;padding:28px 22px;text-align:center}
-.lc svg{display:block;margin:0 auto 14px}
-.lc .sous{color:var(--y);font-weight:800;letter-spacing:.5px;font-size:13px;margin:0 0 18px}
-.ent{display:flex;align-items:center;gap:12px;padding:6px 0 12px;border-bottom:1px solid var(--l)}
-.ent>div{flex:1}.q{width:auto;padding:9px 14px;background:#252C3F;margin:0;font-size:13px}
+.lg{position:relative;display:block;border-radius:50%;overflow:hidden;background:#000;flex:none}
+.lg svg{position:absolute;inset:22%;width:56%;height:56%}.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 480px at 50% -8%,#12306b66,transparent),var(--bg)}
+.lc{width:100%;max-width:420px;background:var(--p);border:1px solid var(--l);border-radius:24px;padding:30px 22px 22px;text-align:center;box-shadow:0 20px 60px #0009}
+.ring{width:104px;height:104px;margin:0 auto 16px;border-radius:50%;padding:4px;background:linear-gradient(135deg,var(--b),var(--y));box-shadow:0 0 28px #1e6bff55}
+.ring .lg{width:100%;height:100%}
+.lc .sous{color:var(--y);font-weight:800;letter-spacing:.6px;font-size:12px;margin:0 0 20px}
+.champ{position:relative}.champ input{padding-right:52px}.champ button{position:absolute;right:6px;top:6px;width:42px;height:42px;padding:0;border:0;background:transparent;font-size:18px}
+.sec{margin:14px 0 0}
+.haut{position:sticky;top:0;z-index:5;background:#07090Fe8;backdrop-filter:blur(8px);border-bottom:1px solid var(--l)}
+.haut .w{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.haut .lg{width:42px;height:42px;box-shadow:0 0 0 2px var(--l)}
+.marque{flex:1;min-width:0;line-height:1.2}.marque b{display:block;letter-spacing:.4px}.marque span{color:var(--y);font-size:11px;font-weight:800;letter-spacing:.8px}
+.moi{display:flex;align-items:center;gap:8px;background:var(--p);border:1px solid var(--l);border-radius:99px;padding:4px 12px 4px 4px;font-size:13px;font-weight:700}
+.av{width:28px;height:28px;border-radius:50%;background:var(--b);display:grid;place-items:center;font-size:13px}
+.q{width:auto;padding:9px 12px;background:#252C3F;margin:0;font-size:13px}
+.accueil{padding:18px 0 4px}.accueil .d{color:var(--m);font-size:13px;margin-top:2px}
 .badge{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
 .fond{background:var(--y);color:#1a1400}.equipe{background:#0e1c3d;color:#7fb0ff}
 .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:cl 1.6s infinite}@keyframes cl{50%{opacity:.25}}
 .grille{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .k{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:14px}
-.k small{display:block;color:var(--m);font-size:12px}.k b{display:block;font-size:22px;margin-top:2px}.k.or{border-color:#7a5d12}.k.or b{color:var(--y)}.k .p{font-size:12px;color:var(--m);margin-top:2px}
+.k small{display:block;color:var(--m);font-size:12px}.k b{display:block;font-size:22px;margin-top:2px}.k.or{border-color:#7a5d12;background:linear-gradient(160deg,#241d05,var(--p))}.k.or b{color:var(--y)}.k .p{font-size:12px;color:var(--m);margin-top:2px}
 .per{display:flex;gap:8px;margin:0 0 12px}.per button{padding:9px 6px;font-size:13px;background:var(--p);border:2px solid var(--l);font-weight:700}.per button.on{border-color:var(--y)}
 .tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .t{background:var(--p);border:2px solid var(--l);border-radius:14px;padding:10px 6px;text-align:center;color:#fff;margin:0;font-weight:700}
@@ -35,38 +47,44 @@ button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;bord
 .pending_payment{background:#3a3108;color:var(--y)}.processing{background:#0e1c3d;color:#7fb0ff}.delivered{background:#0d2a1c;color:var(--ok)}.failed{background:#3a1010;color:var(--ko)}.expired{background:#222;color:var(--m)}
 .c .l{color:var(--m);font-size:13px;margin-top:4px;word-break:break-word}.c .g{margin-top:6px;font-size:13px}.c .g b{color:var(--y)}
 .tab{width:100%;border-collapse:collapse;font-size:14px}.tab td,.tab th{padding:8px 6px;border-bottom:1px solid var(--l);text-align:right}.tab th{color:var(--m);font-weight:600;font-size:12px}.tab td:first-child,.tab th:first-child{text-align:left}
+.pied{text-align:center;color:var(--m);font-size:12px;padding:26px 16px;border-top:1px solid var(--l);margin-top:28px}
+@media(min-width:700px){.grille{grid-template-columns:repeat(4,1fr)}.tuiles{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body>
 
 <div id="connexion" class="login"><div class="lc">
-<svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#10141F" stroke-width="1.2" fill="none"/></svg>
+<div class="ring"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#000" stroke-width="1.2" fill="none"/></svg><img class="logo" alt="Logo Diamond City Shop"></span></div>
 <h1>Bienvenue sur le tableau de bord</h1>
 <p class="sous">DIAMOND CITY SHOP FF · ADMINISTRATION</p>
-<input id="code" type="password" autocomplete="current-password" placeholder="Ton code personnel">
+<div class="champ"><input id="code" type="password" autocomplete="current-password" placeholder="Ton code personnel"><button id="voir" type="button" aria-label="Afficher ou masquer le code">👁</button></div>
 <button class="go" id="ok" type="button">Se connecter</button>
-<p class="m" id="err" style="color:var(--ko);min-height:18px"></p>
-<p class="m">Accès réservé à l’équipe.</p>
+<p class="m" id="err" style="color:var(--ko);min-height:18px;margin:10px 0 0"></p>
+<p class="m sec">🔒 Connexion sécurisée · Accès réservé à l’équipe</p>
 </div></div>
 
-<div id="tableau" hidden><div class="w">
-<div class="ent">
-<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#10141F" stroke-width="1.2" fill="none"/></svg>
-<div><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div></div>
+<div id="tableau" hidden>
+<div class="haut"><div class="w">
+<span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#000" stroke-width="1.2" fill="none"/></svg><img class="logo" alt="Logo Diamond City Shop"></span>
+<div class="marque"><b>DIAMOND CITY SHOP FF</b><span>ADMINISTRATION</span></div>
+<div class="moi"><span class="av" id="av">?</span><span id="nom"></span></div>
 <button class="q" id="quitter" type="button">Quitter</button>
-</div>
+</div></div>
+
+<div class="w">
+<div class="accueil"><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div><div class="d" id="date"></div></div>
 <div class="m" style="margin:10px 0"><span class="pt"></span><span id="etat">…</span></div>
 
 <section id="finances" hidden>
 <h2>💰 Finances (fondateur)</h2>
 <div class="per" id="per"></div>
 <div class="grille">
-<div class="k or"><small>Gain net (pays Kora)</small><b id="kGain">—</b><div class="p" id="kGainP"></div></div>
-<div class="k"><small>Ventes encaissées (pays Kora)</small><b id="kCA">—</b><div class="p" id="kCAp"></div></div>
-<div class="k"><small>Frais de paiement Kora</small><b id="kFrais">—</b></div>
-<div class="k"><small>Coût des livraisons Madagascar</small><b id="kMada">—</b><div class="p" id="kMadaP"></div></div>
+<div class="k or"><small>💎 Gain net (pays Kora)</small><b id="kGain">—</b><div class="p" id="kGainP"></div></div>
+<div class="k"><small>🧾 Ventes encaissées (pays Kora)</small><b id="kCA">—</b><div class="p" id="kCAp"></div></div>
+<div class="k"><small>💳 Frais de paiement Kora</small><b id="kFrais">—</b></div>
+<div class="k"><small>🇲🇬 Coût des livraisons Madagascar</small><b id="kMada">—</b><div class="p" id="kMadaP"></div></div>
 </div>
-<h2>Gain par pack (pays Kora)</h2>
+<h2>📊 Gain par pack (pays Kora)</h2>
 <table class="tab"><thead><tr><th>Pack</th><th>Ventes</th><th>Gain moyen</th><th>Gain total</th></tr></thead><tbody id="parPack"></tbody></table>
 <p class="m">Calculé sur les 50 dernières commandes chez Kora. Gain net = prix payé − prix Kora − frais (petits packs des combinés déduits). Madagascar : votre gain = revenus Chariow − coût indiqué ci-dessus.</p>
 </section>
@@ -75,10 +93,16 @@ button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;bord
 <div class="m" id="jour"></div>
 <div class="tuiles" id="tuiles"></div>
 <div id="liste"></div>
-</div></div>
+</div>
+<div class="pied">© <span id="an"></span> DIAMOND CITY SHOP FF · Espace administration · Données Kora en direct</div>
+</div>
 
 <script>
+const LOGO = "data:image/webp;base64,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";
 const $ = id => document.getElementById(id);
+document.querySelectorAll("img.logo").forEach(i => { i.onerror = () => i.remove(); i.src = LOGO; });
+$("an").textContent = new Date().getFullYear();
+$("voir").onclick = () => { const c = $("code"); c.type = c.type === "password" ? "text" : "password"; };
 const GROUPES = [["tout","Toutes"],["pending_payment","En attente"],["processing","En cours"],["delivered","Livrées"],["failed","Échecs"],["expired","Expirées"]];
 const LIB = {pending_payment:"En attente de paiement", processing:"En cours", delivered:"Livrée", failed:"Échec", expired:"Expirée"};
 const PERIODES = [["jour","Aujourd’hui"],["sept","7 jours"],["tout","Tout"]];
@@ -147,7 +171,7 @@ async function charger(){
     if (r.status === 401) return sortir("Code incorrect.");
     const d = await r.json();
     if (d.admin){
-      role = d.role; $("salut").textContent = "Bienvenue, " + d.admin;
+      role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
       $("finances").hidden = role !== "fondateur";
     }
@@ -155,7 +179,7 @@ async function charger(){
     ventes = d.ventes || []; $("etat").textContent = "En direct · mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " (toutes les 5 s)"; rendre();
   } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
 }
-function demarrer(){ $("connexion").hidden = true; $("tableau").hidden = false; charger(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); }
+function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); }
 function sortir(msg){ clearInterval(minuteur); sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
 $("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); };
