@@ -4,20 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090F">
-<title>Diamond City Shop FF — Madagascar</title> <link rel="icon" type="image/png" href="/favicon.png">
+<title>Diamond City Shop FF — Madagascar</title>
 <style>
 :root{--b:#1E6BFF;--y:#FFC400;--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--ok:#2FD67B;--ko:#FF5A5A}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:96px}
 .w{max-width:760px;margin:auto;padding:0 16px}
 header{position:sticky;top:0;z-index:5;background:#07090Fee;border-bottom:1px solid var(--l)}
-header .w{display:flex;align-items:center;gap:10px;height:58px;font-weight:900;letter-spacing:.5px}
-header small{margin-left:auto;color:var(--y);font-weight:700}
+header .w{display:flex;align-items:center;gap:11px;height:60px}
+.brand{line-height:1.15;min-width:0}.brand b{display:block;font-size:15px;font-weight:900;letter-spacing:.6px;white-space:nowrap}.brand span{display:block;color:var(--y);font-size:10px;font-weight:800;letter-spacing:1.1px;white-space:nowrap}
 .card{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:16px;margin-top:14px}
 .top{display:flex;gap:14px;align-items:center}
 .ico{width:96px;height:96px;border-radius:18px;background:#0b101b;border:2px solid var(--y);box-shadow:0 0 18px #ffc40040;overflow:hidden;display:grid;place-items:center;flex:none}
 .top .gt{margin:0 0 6px;font-size:28px;font-weight:800;line-height:1.2}
-.hero h1{font-size:24px;line-height:1.2;margin:18px 0 8px}.hero p{color:var(--m);margin:0}
+.hero{position:relative;overflow:hidden;margin-top:14px;padding:13px 14px 12px 18px;border:1px solid var(--l);border-radius:18px;background:linear-gradient(135deg,#0e1c3d 0%,var(--p) 72%)}
+.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--y)}
+.hero h1{font-size:18px;line-height:1.25;font-weight:800;margin:0 0 6px}.hero h1 span{color:var(--y)}
+.hero p{color:#c9d3e6;margin:0;font-size:13px;line-height:1.45}
 .pays p{color:var(--m);margin:0;line-height:1.7}
 .faq h3{font-size:16px;margin:0 0 6px}.faq p{color:var(--m);margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:12px;color:var(--m);border:1px solid var(--l);border-radius:99px;padding:3px 10px}
@@ -63,11 +66,11 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <body>
 <header><div class="w">
 <img src="data:image/webp;base64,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" alt="Logo Diamond City Shop" width="46" height="46" style="width:46px;height:46px;border-radius:50%;display:block;flex:none">
-DIAMOND CITY SHOP <small>FF · Madagascar</small></div></header>
+<div class="brand"><b>DIAMOND CITY SHOP</b><span>FF · RECHARGE FREE FIRE</span></div></div></header>
 
 <main class="w">
 <div class="hero">
-<h1>Recharge Free Fire - Diamants FF Mena / Rapide en 1 Minute</h1>
+<h1>Recharge <span>Free Fire</span> - Diamants FF en <span>1 Minute</span></h1>
 <p>Recharge tes diamants Free Fire partout en Afrique. Paiement simple avec Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</p>
 </div>
 <div class="ok" id="succes" role="status" hidden>✅ Paiement réussi, tes diamants arrivent dans 5 minutes sur le compte <span id="succesPseudo">de ton UID</span>.</div>
