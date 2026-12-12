@@ -1,11 +1,46 @@
 // Vercel Serverless Function : /api/admin-commandes
 // Alimente la page privée /admin.html : lit les 50 dernières commandes chez Kora (lecture seule).
-// Variables Vercel : KORA_API_KEY et ADMIN_CODES (Nom:code ou Nom:code:fondateur)
+// Variables Vercel :
+// KORA_API_KEY = ta clé Kora
+// ADMIN_CODES = un code par personne : Nom:code ou, pour le fondateur, Nom:code:fondateur
+// ex. Aina:mon-code-long-1:fondateur,Kelly:autre-code-long-2
+// (sans virgule ni deux-points dans les codes ; pour retirer quelqu'un : supprimer sa partie puis Redeploy)
+// Seul le fondateur reçoit les montants et les gains. Les recharges faites par un admin (références ADM-...)
+// sont vues en détail par leur auteur et par le fondateur ; les autres admins les voient anonymisées.
 const crypto = require('crypto');
 const KORA = 'https://koratopup.com/api/v1';
 const RECETTES = { 341: [231, 110], 462: [231, 231], 693: [231, 231, 231], 814: [583, 231], 1045: [583, 231, 231], 1771: [1188, 583] };
 const empreinte = (s) => crypto.createHash('sha256').update(String(s)).digest();
-const h3 = (nom) => crypto.createHash('sha256').update(String(nom)).digest('hex').slice(0, 3);
+const h3 = (nom) => crypto.createHash('sha256').update(String(nom)).digest('hex').slice(0, 3); // même calcul que admin-recharge.js
+
+// ---- Stockage des gains (Redis Upstash, créé dans Vercel > Storage) : facultatif ----
+const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const stockage = () => !!(KV_URL && KV_TOKEN);
+async function redis(commande) {
+  const r = await fetch(KV_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + KV_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(commande), signal: AbortSignal.timeout(8000) });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d.result;
+}
+async function redisLot(commandes) {
+  const r = await fetch(KV_URL + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + KV_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(commandes), signal: AbortSignal.timeout(8000) });
+  return r.json();
+}
+// Seules les ventes livrées de la boutique et des recharges admin comptent dans les gains. GAIN_DEPUIS (ex. 2026-12-12) ignore les commandes plus anciennes.
+function ventesGagnantes(ventes) {
+  const depuis = process.env.GAIN_DEPUIS ? new Date(process.env.GAIN_DEPUIS) : null;
+  return ventes.filter((v) => v.origine === 'kora' && v.statut === 'delivered' && v.gain != null && !(depuis && v.date && new Date(v.date) < depuis));
+}
+// Chaque vente n'est comptée qu'une seule fois (SET NX), puis ajoutée au total cumulé des gains
+const LUA = "if redis.call('SET',KEYS[1],ARGV[1],'NX') then redis.call('INCRBY',KEYS[2],ARGV[1]) end return 1";
+async function synchro(ventes) {
+  if (!stockage()) return;
+  const lot = ventesGagnantes(ventes);
+  if (!lot.length) return;
+  await redisLot(lot.map((v) => ['EVAL', LUA, '2', 'dcs:v:' + v.base, 'dcs:pool', String(Math.round(v.gain))]));
+}
+let dernierSync = 0;
 
 function administrateurs() {
   const brut = process.env.ADMIN_CODES || (process.env.ADMIN_CODE ? 'Admin:' + process.env.ADMIN_CODE + ':fondateur' : '');
@@ -89,6 +124,10 @@ module.exports = async (req, res) => {
     const r = await fetch(KORA + '/orders', { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(20000) });
     const d = await r.json();
     const liste = d.orders || d.data || (Array.isArray(d) ? d : []);
+    if (stockage() && Date.now() - dernierSync > 60000) { // enregistre les nouveaux gains (au plus 1 fois par minute)
+      dernierSync = Date.now();
+      try { await synchro(regrouper(liste, true)); } catch (e) { console.error('GAINS : ' + e.message); }
+    }
     const ventes = regrouper(liste, admin.fondateur).map((v) => {
       const { adm, visible, ...reste } = v;
       if (!adm) return reste;                                   // vente du site : inchangée
@@ -108,3 +147,6 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ...base, ventes: [], erreur: 'kora' });
   }
 };
+
+// Partagé avec /api/admin-gains
+Object.assign(module.exports, { regrouper, synchro, ventesGagnantes, redis, redisLot, stockage, administrateurs, empreinte });
