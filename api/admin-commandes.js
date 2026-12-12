@@ -22,14 +22,14 @@ function regrouper(liste, argent) {
   for (const o of liste) {
     const ref = String(o.reference || '');
     const k = /^(DCS|ADM)-(\d+)-([a-f0-9]+)(?:-(\d+))?$/.exec(ref);
-    let base, pack = null, idx = null, origine, adm = null;
+    let base, pack = null, idx = null, origine, adm = null, visible = false;
     if (k) {
       base = k[1] + '-' + k[2] + '-' + k[3]; pack = Number(k[2]); idx = k[4] ? Number(k[4]) : null; origine = 'kora';
-      if (k[1] === 'ADM') adm = k[3].slice(0, 3);
+      if (k[1] === 'ADM') { adm = k[3].slice(0, 3); visible = k[3].charAt(3) === '1'; }
     }
     else if (ref.startsWith('DIAG-')) { base = ref; origine = 'test'; }
     else { base = ref ? ref.replace(/-\d{1,2}$/, '') : String(o.id); origine = 'madagascar'; }
-    if (!groupes.has(base)) groupes.set(base, { base, origine, pack, adm, parent: null, enfants: [] });
+    if (!groupes.has(base)) groupes.set(base, { base, origine, pack, adm, visible, parent: null, enfants: [] });
     const g = groupes.get(base);
     if (origine === 'kora' && idx === null) g.parent = o; else g.enfants.push(o);
   }
@@ -50,7 +50,7 @@ function regrouper(liste, argent) {
     }
     const total = g.origine === 'kora' ? g.pack : g.enfants.reduce((s, e) => s + nbDiamants(e.product && e.product.name), 0);
     const v = {
-      base: g.base, origine: g.origine, adm: g.adm, statut,
+      base: g.base, origine: g.origine, adm: g.adm, visible: g.visible, statut,
       article: total ? total + ' Diamants' : (premier.product && premier.product.name) || 'Commande',
       pack: total || null, uid: premier.player_id || '', pseudo: tous.map((e) => e.player_name).find(Boolean) || '',
       date: tous.map((e) => e.created_at).filter(Boolean).sort()[0] || null,
@@ -90,13 +90,17 @@ module.exports = async (req, res) => {
     const d = await r.json();
     const liste = d.orders || d.data || (Array.isArray(d) ? d : []);
     const ventes = regrouper(liste, admin.fondateur).map((v) => {
-      const { adm, ...reste } = v;
-      if (!adm) return reste;
+      const { adm, visible, ...reste } = v;
+      if (!adm) return reste;                                   // vente du site : inchangée
       const auteur = liste_admins.find((a) => h3(a.nom) === adm);
+      const nom = auteur ? auteur.nom : '?';
       if (admin.fondateur || (auteur && auteur.nom === admin.nom)) {
-        return { ...reste, origine: 'admin', auteur: auteur ? auteur.nom : '?' };
+        return { ...reste, origine: 'admin', auteur: nom, anon: !visible }; // fondateur ou auteur : tout est visible
       }
-      return { origine: 'admin', statut: reste.statut, article: reste.article, pack: null, uid: 'anonyme', pseudo: 'anonyme', date: reste.date, auteur: 'Équipe' };
+      const commun = { origine: 'admin', statut: reste.statut, article: reste.article, pack: null, date: reste.date };
+      // Recharge d'un autre admin : visible (UID, pseudo, nom) si l'auteur l'a choisi, sinon anonyme. Jamais de montant.
+      if (visible) return { ...commun, uid: reste.uid, pseudo: reste.pseudo, auteur: nom };
+      return { ...commun, uid: 'anonyme', pseudo: 'anonyme', auteur: 'Équipe' };
     });
     return res.status(200).json({ ...base, ventes });
   } catch (e) {
