@@ -49,6 +49,12 @@ button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;bord
 .tab{width:100%;border-collapse:collapse;font-size:14px}.tab td,.tab th{padding:8px 6px;border-bottom:1px solid var(--l);text-align:right}.tab th{color:var(--m);font-weight:600;font-size:12px}.tab td:first-child,.tab th:first-child{text-align:left}
 .pied{text-align:center;color:var(--m);font-size:12px;padding:26px 16px;border-top:1px solid var(--l);margin-top:28px}
 .c input{margin-top:8px}.c .go{margin-top:10px}.c input:first-child{margin-top:0}
+.sub{color:var(--y);font-size:13px;font-weight:700;margin:-4px 0 10px}
+.qv{font-weight:800;margin:14px 0 2px}
+.opt{display:flex;gap:12px;align-items:flex-start;background:#080b13;border:2px solid var(--l);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;font-weight:400}
+.opt:has(input:checked){border-color:var(--y)}
+.c .opt input{width:20px;height:20px;margin:2px 0 0;padding:0;flex:none;accent-color:#FFC400}
+.opt b{display:block}.opt small{color:var(--m);font-size:12px}
 @media(min-width:700px){.grille{grid-template-columns:repeat(4,1fr)}.tuiles{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
@@ -91,13 +97,17 @@ button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;bord
 </section>
 
 <section id="recharge">
-<h2>⚡ Recharger un joueur (prix admin)</h2>
+<h2>⚡ Recharger</h2>
+<div class="sub">🏷️ Vous avez le prix admin</div>
 <div class="c">
 <input id="rUid" type="text" inputmode="numeric" placeholder="UID du joueur Free Fire" autocomplete="off">
 <button class="go" id="rVer" type="button">Vérifier l’UID</button>
 <p class="m" id="rMsg" style="min-height:18px;margin:8px 0 0"></p>
 <div id="rEtape" hidden>
 <div class="tuiles" id="rPacks"></div>
+<div class="qv">Votre recharge est :</div>
+<label class="opt"><input type="radio" name="rVis" value="anon" checked><span><b>🔒 Anonyme</b><small>Les autres admins voient la livraison, sans l’UID ni le pseudo du joueur.</small></span></label>
+<label class="opt"><input type="radio" name="rVis" value="vis"><span><b>👁 Afficher ma recharge</b><small>Les autres admins voient l’UID, le pseudo du joueur et ton nom.</small></span></label>
 <input id="rTel" type="tel" inputmode="tel" placeholder="Numéro Mobile Money (ex : +2250700000000)" autocomplete="tel">
 <button class="go" id="rPay" type="button">Payer et recharger</button>
 </div>
@@ -123,7 +133,7 @@ const LIB = {pending_payment:"En attente de paiement", processing:"En cours", de
 const PERIODES = [["jour","Aujourd’hui"],["sept","7 jours"],["tout","Tout"]];
 let code = sessionStorage.getItem("adm") || "", filtre = "tout", periode = "jour", ventes = [], role = "equipe", minuteur = null;
 const F = n => Number(n).toLocaleString("fr-FR") + " F";
-const origine = v => v.origine === "kora" ? "Pays Kora" : v.origine === "test" ? "Test" : v.origine === "admin" ? "Recharge admin" + (role === "fondateur" && v.auteur ? " (" + v.auteur + ")" : "") : "Madagascar";
+const origine = v => v.origine === "kora" ? "Pays Kora" : v.origine === "test" ? "Test" : v.origine === "admin" ? "Recharge admin" + (v.auteur && v.auteur !== "Équipe" ? " (" + v.auteur + ")" : "") + (v.anon ? " · 🔒 anonyme" : "") : "Madagascar";
 const heure = d => d ? new Date(d).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
 const debut = p => { const d = new Date(); if (p === "jour") d.setHours(0,0,0,0); else if (p === "sept") { d.setDate(d.getDate() - 7); } else return new Date(0); return d; };
 const dansPeriode = v => !v.date || new Date(v.date) >= debut(periode);
@@ -200,9 +210,19 @@ function sortir(msg){ clearInterval(minuteur); sessionStorage.removeItem("adm");
 let rUid = "", rPack = "";
 const rMsg = (t, ko) => { $("rMsg").textContent = t; $("rMsg").style.color = ko ? "var(--ko)" : "var(--m)"; };
 async function apiRecharge(action, extra){
-  const r = await fetch("/api/admin-recharge", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})});
+  let r;
+  try { r = await fetch("/api/admin-recharge", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})}); }
+  catch(e){ throw new Error("reseau"); }
   if (r.status === 401){ sortir("Code incorrect."); throw new Error("401"); }
-  return r.json();
+  let d = null; try { d = await r.json(); } catch(e){}
+  if (!d) throw new Error("http" + r.status);
+  return d;
+}
+function erreurRecharge(e){
+  if (e.message === "401") return;
+  if (e.message === "reseau") return rMsg("Pas de connexion internet, réessaie.", true);
+  if (e.message === "http404") return rMsg("Service de recharge introuvable (erreur 404) : le fichier api/admin-recharge.js n’est pas en ligne.", true);
+  rMsg("Erreur du serveur (" + e.message.replace("http", "") + "). Réessaie dans un instant.", true);
 }
 function dessinerPacks(packs){
   const P = $("rPacks"); P.textContent = ""; rPack = "";
@@ -224,7 +244,7 @@ $("rVer").onclick = async () => {
     if (d.checked && d.valid === false) rMsg("UID introuvable.", true);
     else if (!d.packs) rMsg("Vérification indisponible, réessaie dans un instant.", true);
     else { rUid = uid; rMsg("✅ Joueur : " + (d.player_name || "pseudo non affiché") + (d.checked ? "" : " (non vérifié)")); dessinerPacks(d.packs); $("rEtape").hidden = false; }
-  } catch(e){ if (e.message !== "401") rMsg("Connexion perdue, réessaie.", true); }
+  } catch(e){ erreurRecharge(e); }
   $("rVer").disabled = false;
 };
 $("rPay").onclick = async () => {
@@ -233,10 +253,10 @@ $("rPay").onclick = async () => {
   if (!/^\+?[0-9]{8,15}$/.test(phone)) return rMsg("Numéro Mobile Money invalide.", true);
   rMsg("Création du lien de paiement…"); $("rPay").disabled = true;
   try {
-    const d = await apiRecharge("payer", {uid: rUid, pack: rPack, phone});
+    const d = await apiRecharge("payer", {uid: rUid, pack: rPack, phone, visible: document.querySelector('input[name="rVis"]:checked').value === "vis"});
     if (d.payment_url && /^https:\/\//.test(d.payment_url)) { rMsg("Redirection vers le paiement…"); location.href = d.payment_url; return; }
     rMsg(d.erreur === "indisponible" ? "Pack indisponible chez Kora pour le moment." : "Erreur, réessaie.", true);
-  } catch(e){ if (e.message !== "401") rMsg("Connexion perdue, réessaie.", true); }
+  } catch(e){ erreurRecharge(e); }
   $("rPay").disabled = false;
 };
 
