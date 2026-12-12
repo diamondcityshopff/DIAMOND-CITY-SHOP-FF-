@@ -55,6 +55,17 @@ button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;bord
 .opt:has(input:checked){border-color:var(--y)}
 .c .opt input{width:20px;height:20px;margin:2px 0 0;padding:0;flex:none;accent-color:#FFC400}
 .opt b{display:block}.opt small{color:var(--m);font-size:12px}
+select,textarea{font:inherit;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;padding:14px;width:100%}
+textarea{resize:vertical;min-height:70px}
+.c select,.c textarea{margin-top:8px}.lab{display:block;font-weight:800;font-size:14px;margin:16px 0 0}
+.gb{display:flex;align-items:center;gap:10px;text-align:left;margin-top:24px;background:linear-gradient(160deg,#241d05,var(--p));border:1px solid #7a5d12;font-size:16px}
+.gs{flex:1;text-align:right;color:var(--m);font-size:12px;font-weight:600}
+.nb{background:var(--ko);color:#fff;border-radius:99px;font-size:12px;padding:2px 9px}
+.barre{height:12px;border-radius:99px;background:#1b2236;overflow:hidden;margin:10px 0 8px}
+.barre i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--y));transition:width .6s}
+.ligne{display:flex;gap:8px}.ligne button{flex:1;width:auto}
+.non{background:#3a1010;color:var(--ko);border:0;margin-top:10px}
+#gainPanel .grille{margin:12px 0}
 @media(min-width:700px){.grille{grid-template-columns:repeat(4,1fr)}.tuiles{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
@@ -110,6 +121,45 @@ button{cursor:pointer;font-weight:800}.go{background:var(--y);color:#1a1400;bord
 <label class="opt"><input type="radio" name="rVis" value="vis"><span><b>👁 Afficher ma recharge</b><small>Les autres admins voient l’UID, le pseudo du joueur et ton nom.</small></span></label>
 <input id="rTel" type="tel" inputmode="tel" placeholder="Numéro Mobile Money (ex : +2250700000000)" autocomplete="tel">
 <button class="go" id="rPay" type="button">Payer et recharger</button>
+</div>
+</div>
+</section>
+
+<section id="gain">
+<button class="gb" id="gainBtn" type="button"><span>💰 Gain</span><span class="gs" id="gainSub"></span><span class="nb" id="gainNb" hidden></span></button>
+<div id="gainPanel" hidden>
+<div class="c">
+<div class="h"><b>Gains de l’équipe</b><span class="m" id="gPct"></span></div>
+<div class="barre"><i id="gBarre"></i></div>
+<p class="m" id="gTxt" style="margin:0"></p>
+</div>
+<div class="grille" id="gChiffres"></div>
+<p class="m" id="gRegle"></p>
+<p class="m" id="gInfo" style="color:var(--y);font-weight:700"></p>
+<div class="c" id="gForm" hidden>
+<b>Réclamer ma part</b>
+<span class="lab">Montant</span>
+<input id="gMontant" type="text" inputmode="numeric" placeholder="Montant en F" autocomplete="off">
+<div class="m" id="gBornes" style="margin-top:6px"></div>
+<span class="lab">Pays du numéro</span>
+<select id="gPays"><option value="">Choisir le pays…</option></select>
+<span class="lab">Moyen de réception</span>
+<select id="gMoyen" disabled><option value="">Choisir d’abord le pays</option></select>
+<span class="lab">Numéro qui recevra l’argent</span>
+<input id="gNum" type="tel" inputmode="tel" placeholder="Numéro" autocomplete="tel">
+<span class="lab">Message pour le fondateur (facultatif)</span>
+<textarea id="gMsg" maxlength="300" placeholder="Ex : paiement avant dimanche, s’il te plaît"></textarea>
+<button class="go" id="gOk" type="button">Réclamer</button>
+<p class="m" id="gRes" style="min-height:18px;margin:8px 0 0"></p>
+</div>
+<h2>📨 Mes demandes</h2>
+<div id="gMes"></div>
+<div id="gFond" hidden>
+<h2>📥 Demandes des admins</h2>
+<p class="m" id="gFondMsg" style="min-height:16px;margin:0"></p>
+<div id="gDemandes"></div>
+<h2>👥 Parts de l’équipe</h2>
+<table class="tab"><thead><tr><th>Admin</th><th>Part</th><th>Réclamé</th><th>Reste</th></tr></thead><tbody id="gEquipe"></tbody></table>
 </div>
 </div>
 </section>
@@ -204,8 +254,8 @@ async function charger(){
     ventes = d.ventes || []; $("etat").textContent = "En direct · mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " (toutes les 5 s)"; rendre();
   } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
 }
-function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); }
-function sortir(msg){ clearInterval(minuteur); sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
+function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); }, 20000); }
+function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 /* ---- Recharge par un admin ---- */
 let rUid = "", rPack = "";
 const rMsg = (t, ko) => { $("rMsg").textContent = t; $("rMsg").style.color = ko ? "var(--ko)" : "var(--m)"; };
@@ -258,6 +308,116 @@ $("rPay").onclick = async () => {
     rMsg(d.erreur === "indisponible" ? "Pack indisponible chez Kora pour le moment." : "Erreur, réessaie.", true);
   } catch(e){ erreurRecharge(e); }
   $("rPay").disabled = false;
+};
+
+/* ---- Gain : parts des admins ---- */
+let gOuvert = false, gEtat = null, gMinuteur = null, gSigDem = "", gSigMes = "";
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const GST = {attente:["En attente","pending_payment"], paye:["Payé","delivered"], refuse:["Refusé","failed"]};
+const GERR = {stockage:"Les réclamations ne sont pas encore activées (stockage Vercel).", verrou:"Le retrait n’est pas encore débloqué.", attente:"Tu as déjà une demande en attente.", montant:"Montant trop bas (voir le minimum).", dispo:"Montant supérieur à ta part disponible.", pays:"Choisis le pays.", moyen:"Choisis le moyen de réception.", numero:"Numéro invalide pour ce pays.", introuvable:"Demande introuvable.", deja:"Cette demande est déjà traitée."};
+async function apiGain(action, extra){
+  let r;
+  try { r = await fetch("/api/admin-gains", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})}); }
+  catch(e){ throw new Error("reseau"); }
+  if (r.status === 401){ sortir("Code incorrect."); throw new Error("401"); }
+  let d = null; try { d = await r.json(); } catch(e){}
+  if (!d) throw new Error("http" + r.status);
+  return d;
+}
+async function chargerGain(){
+  try { const d = await apiGain("etat"); if (d.erreur) throw new Error("serveur"); gEtat = d; rendreGain(); }
+  catch(e){ if (e.message !== "401") $("gInfo").textContent = e.message === "http404" ? "Service des gains introuvable : le fichier api/admin-gains.js n’est pas en ligne." : "Gains indisponibles pour le moment, réessaie."; }
+}
+function carteDemande(x, fond){
+  const d = el("div", "c"), h = el("div", "h");
+  h.append(el("b", null, (fond ? x.admin + " · " : "") + F(x.montant)), el("span", "s " + GST[x.statut][1], GST[x.statut][0]));
+  d.appendChild(h);
+  d.appendChild(el("div", "l", heure(x.date) + " · " + x.pays + " · " + x.methode + " · " + x.indicatif + " " + x.numero));
+  if (x.message) d.appendChild(el("div", "l", "✉️ " + x.message));
+  if (x.reponse) d.appendChild(el("div", "l", "💬 Fondateur : " + x.reponse));
+  if (fond && x.statut === "attente"){
+    const inp = el("input"); inp.type = "text"; inp.maxLength = 300; inp.placeholder = "Message pour " + x.admin + " (facultatif)"; inp.style.marginTop = "10px";
+    const ligne = el("div", "ligne"), ok = el("button", "go", "✅ Payé"), non = el("button", "non", "❌ Refuser");
+    ok.type = non.type = "button";
+    const agir = async decision => {
+      ok.disabled = non.disabled = true; $("gFondMsg").textContent = "";
+      try { const r = await apiGain("traiter", {id: x.id, decision, reponse: inp.value}); if (r.erreur) $("gFondMsg").textContent = GERR[r.erreur] || "Erreur, réessaie."; gSigDem = ""; await chargerGain(); }
+      catch(e){ ok.disabled = non.disabled = false; $("gFondMsg").textContent = "Connexion perdue, réessaie."; }
+    };
+    ok.onclick = () => agir("paye"); non.onclick = () => agir("refuse");
+    ligne.append(ok, non); d.append(inp, ligne);
+  }
+  return d;
+}
+function rendreGain(){
+  const d = gEtat; if (!d) return;
+  const fond = !!d.equipe;
+  const pool = Math.max(0, d.pool), pct = Math.min(100, Math.round(pool / d.seuil * 100));
+  $("gainSub").textContent = F(pool) + " / " + F(d.seuil);
+  const nb = fond ? (d.attente || 0) : 0; $("gainNb").hidden = !nb; $("gainNb").textContent = nb + " demande" + (nb > 1 ? "s" : "");
+  $("gBarre").style.width = pct + "%";
+  $("gPct").textContent = F(pool) + " / " + F(d.seuil) + (d.provisoire ? " (provisoire)" : "");
+  $("gTxt").textContent = d.debloque ? "✅ Retrait débloqué : chaque admin peut réclamer sa part." : "Le retrait s’ouvre à partir de " + F(d.seuil) + " de gains. Encore " + F(d.seuil - pool) + " à atteindre.";
+  const g = $("gChiffres"); g.textContent = "";
+  [["💎 Gains cumulés", F(pool), "avant partage"], ["🧮 Votre part", F(d.part), "gains ÷ " + d.parts + " admins"], ["📤 Déjà réclamé", F(d.reclame), ""], ["✅ Disponible", d.debloque ? F(d.dispo) : "🔒", d.debloque ? "minimum " + F(d.minimum) : "dès " + F(d.seuil) + " de gains"]].forEach(([a, b, c], i) => {
+    const k = el("div", "k" + (i === 3 ? " or" : "")); k.append(el("small", null, a), el("b", null, b), el("div", "p", c)); g.appendChild(k);
+  });
+  $("gRegle").textContent = "Les gains sont divisés en " + d.parts + " parts égales, une par admin : chacun prend sa part après la division. Exemple : " + F(d.seuil) + " de gains = " + F(d.minimum) + " par admin (le minimum à réclamer) ; " + F(d.seuil * d.parts) + " de gains = " + F(d.seuil) + " par admin.";
+  let info = "";
+  if (!d.stockage) info = fond ? "⚠️ Le stockage n’est pas activé : active Upstash (Redis) dans Vercel > Storage, puis redéploie. Les réclamations s’ouvriront ensuite." : "Les réclamations ne sont pas encore activées. Préviens le fondateur.";
+  else if (!d.debloque) info = "🔒 Encore " + F(d.seuil - pool) + " de gains pour débloquer les réclamations.";
+  else if (d.enAttente) info = "⏳ Ta demande est en attente chez le fondateur.";
+  else if (d.dispo < d.minimum) info = "Ta part disponible (" + F(d.dispo) + ") est sous le minimum de " + F(d.minimum) + ". Reviens quand elle l’aura atteint.";
+  $("gInfo").textContent = info;
+  const peut = d.stockage && d.debloque && !d.enAttente && d.dispo >= d.minimum;
+  $("gForm").hidden = !peut;
+  if (peut){
+    $("gBornes").textContent = "Minimum " + F(d.minimum) + " · Maximum " + F(d.dispo);
+    const sel = $("gPays");
+    if (sel.options.length === 1) Object.entries(d.pays).forEach(([k, p]) => { const o = el("option", null, p.nom); o.value = k; sel.appendChild(o); });
+  }
+  const sm = JSON.stringify(d.mes || []);
+  if (sm !== gSigMes){
+    gSigMes = sm; const M = $("gMes"); M.textContent = "";
+    if (!(d.mes || []).length) M.appendChild(el("p", "m", "Aucune demande pour le moment."));
+    (d.mes || []).forEach(x => M.appendChild(carteDemande(x, false)));
+  }
+  $("gFond").hidden = !fond;
+  if (fond){
+    const sd = JSON.stringify(d.demandes || []);
+    if (sd !== gSigDem){
+      gSigDem = sd; const L = $("gDemandes"); L.textContent = "";
+      const liste = (d.demandes || []).slice().sort((a, b) => (a.statut === "attente" ? 0 : 1) - (b.statut === "attente" ? 0 : 1));
+      if (!liste.length) L.appendChild(el("p", "m", "Aucune demande pour le moment."));
+      liste.forEach(x => L.appendChild(carteDemande(x, true)));
+    }
+    const T = $("gEquipe"); T.textContent = "";
+    (d.equipe || []).forEach(m => { const tr = document.createElement("tr"); [m.nom, F(m.part), F(m.reclame), F(m.reste)].forEach(x => tr.appendChild(el("td", null, x))); T.appendChild(tr); });
+  }
+}
+$("gainBtn").onclick = () => { gOuvert = !gOuvert; $("gainPanel").hidden = !gOuvert; if (gOuvert) chargerGain(); };
+$("gPays").onchange = () => {
+  const p = gEtat && gEtat.pays[$("gPays").value], m = $("gMoyen");
+  m.textContent = ""; m.disabled = !p;
+  if (!p){ const o = el("option", null, "Choisir d’abord le pays"); o.value = ""; m.appendChild(o); $("gNum").placeholder = "Numéro"; return; }
+  const o0 = el("option", null, "Choisir le moyen…"); o0.value = ""; m.appendChild(o0);
+  p.moyens.forEach(x => { const o = el("option", null, x); o.value = x; m.appendChild(o); });
+  $("gNum").placeholder = "Numéro (" + p.indicatif + ")";
+};
+$("gOk").onclick = async () => {
+  const montant = Number($("gMontant").value.replace(/\s/g, "")), res = $("gRes");
+  const bad = t => { res.textContent = t; res.style.color = "var(--ko)"; };
+  if (!Number.isInteger(montant) || montant <= 0) return bad("Entre un montant valide.");
+  if (!$("gPays").value) return bad(GERR.pays);
+  if (!$("gMoyen").value) return bad(GERR.moyen);
+  if (!/^[0-9 .\-]{8,14}$/.test($("gNum").value)) return bad(GERR.numero);
+  res.textContent = "Envoi au fondateur…"; res.style.color = "var(--m)"; $("gOk").disabled = true;
+  try {
+    const r = await apiGain("reclamer", {montant, pays: $("gPays").value, methode: $("gMoyen").value, numero: $("gNum").value, message: $("gMsg").value});
+    if (r.ok){ res.textContent = "✅ Demande envoyée au fondateur."; res.style.color = "var(--ok)"; $("gMontant").value = ""; $("gMsg").value = ""; gSigMes = ""; await chargerGain(); }
+    else bad(GERR[r.erreur] || "Erreur, réessaie.");
+  } catch(e){ if (e.message !== "401") bad("Connexion perdue, réessaie."); }
+  $("gOk").disabled = false;
 };
 
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
