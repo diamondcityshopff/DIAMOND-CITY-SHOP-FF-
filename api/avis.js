@@ -1,0 +1,97 @@
+// Vercel Serverless Function : /api/avis
+// Avis clients : laissés APRÈS une recharge livrée (sans connexion), affichés après validation du fondateur.
+// GET  /api/avis                 -> avis publiés (public)
+// POST {action:'envoyer', order, note, texte}   -> un client envoie son avis (une fois par commande)
+// POST {action:'liste'|'moderer', code, ...}    -> fondateur : voir tous les avis, publier ou supprimer
+// Demande le stockage Redis (Vercel > Storage > Upstash) et la variable KORA_API_KEY.
+const crypto = require('crypto');
+const cmd = require('./admin-commandes.js');
+const { redis, stockage, administrateurs, empreinte } = cmd;
+const KORA = 'https://koratopup.com/api/v1';
+const net = (t, n) => String(t || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const interdit = /(https?:|www\.|\.com|\.net|\.org|\.ci\b|wa\.me|t\.me|\+?\d[\d\s.-]{7,})/i; // liens et numéros de téléphone
+
+async function lireAvis() {
+  const r = await redis(['HGETALL', 'dcs:avis']);
+  const paires = Array.isArray(r) ? r : Object.entries(r || {}).flat();
+  const liste = [];
+  for (let i = 1; i < paires.length; i += 2) { try { liste.push(JSON.parse(paires[i])); } catch (e) { /* ignoré */ } }
+  return liste.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  // Petit message « LONELY vient de recharger 231 💎 » : dernières recharges livrées du site (pseudo de jeu seulement, jamais l'UID)
+  if (req.method === 'GET' && new URL(req.url, 'http://x').searchParams.get('recentes')) {
+    try {
+      const cle = process.env.KORA_API_KEY;
+      if (!cle) return res.status(200).json({ recentes: [] });
+      const r = await fetch(KORA + '/orders', { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(15000) });
+      const d = await r.json();
+      const liste = d.orders || d.data || (Array.isArray(d) ? d : []);
+      const recentes = liste
+        .filter((o) => /^DCS-\d+-[a-f0-9]+$/.test(o.reference || '') && o.status === 'delivered')
+        .map((o) => ({ pseudo: net(o.player_name, 24), pack: Number(/^DCS-(\d+)-/.exec(o.reference)[1]), date: o.delivered_at || o.created_at }))
+        .filter((o) => o.pseudo && o.date)
+        .sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 3);
+      res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
+      return res.status(200).json({ recentes });
+    } catch (e) { return res.status(200).json({ recentes: [] }); }
+  }
+  if (!stockage()) return res.status(200).json({ erreur: 'stockage', avis: [], total: 0, moyenne: 0 });
+  try {
+    // Avis publiés (public) : seulement pseudo de jeu, note, petit mot, pack, date. Jamais l'UID.
+    if (req.method === 'GET') {
+      const ok = (await lireAvis()).filter((a) => a.statut === 'ok');
+      const moyenne = ok.length ? Math.round(ok.reduce((s, a) => s + a.note, 0) / ok.length * 10) / 10 : 0;
+      return res.status(200).json({ total: ok.length, moyenne, avis: ok.slice(0, 12).map((a) => ({ pseudo: a.pseudo, note: a.note, texte: a.texte, pack: a.pack, date: a.date })) });
+    }
+    if (req.method !== 'POST') return res.status(405).end();
+    const b = req.body || {};
+
+    // Un client laisse son avis : la commande doit être livrée, et on n'accepte qu'un avis par commande
+    if (b.action === 'envoyer') {
+      const id = String(b.order || '');
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) return res.status(400).json({ erreur: 'requete' });
+      const note = Number(b.note), texte = net(b.texte, 200);
+      if (!Number.isInteger(note) || note < 1 || note > 5) return res.status(400).json({ erreur: 'note' });
+      if (interdit.test(texte)) return res.status(200).json({ erreur: 'texte' });
+      if (await redis(['GET', 'dcs:avisdej:' + id])) return res.status(200).json({ erreur: 'deja' });
+      const cle = process.env.KORA_API_KEY;
+      if (!cle) return res.status(500).json({ erreur: 'config' });
+      const r = await fetch(KORA + '/orders/' + encodeURIComponent(id), { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(15000) });
+      if (r.status === 404) return res.status(200).json({ erreur: 'introuvable' });
+      const d = await r.json().catch(() => ({}));
+      const o = d.order || d;
+      const m = /^DCS-(\d+)-/.exec((o && o.reference) || '');
+      if (!m) return res.status(200).json({ erreur: 'introuvable' });
+      if (o.status !== 'delivered') return res.status(200).json({ erreur: 'pas_livree' });
+      const avisId = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+      if (!(await redis(['SET', 'dcs:avisdej:' + id, avisId, 'NX']))) return res.status(200).json({ erreur: 'deja' });
+      const avis = { id: avisId, pseudo: net(o.player_name, 24) || 'Joueur', note, texte, pack: Number(m[1]), date: new Date().toISOString(), statut: 'attente' };
+      await redis(['HSET', 'dcs:avis', avisId, JSON.stringify(avis)]);
+      return res.status(200).json({ ok: true });
+    }
+
+    // Modération : réservée au fondateur
+    if (b.action === 'liste' || b.action === 'moderer') {
+      const admins = administrateurs();
+      const f = empreinte(b.code || '');
+      const admin = admins.find((a) => crypto.timingSafeEqual(f, empreinte(a.code)));
+      if (!admin) { await new Promise((ok) => setTimeout(ok, 800)); return res.status(401).json({ erreur: 'code' }); }
+      if (!admin.fondateur) return res.status(403).json({ erreur: 'fondateur' });
+      if (b.action === 'liste') return res.status(200).json({ avis: (await lireAvis()).slice(0, 100) });
+      const id = String(b.id || '');
+      const brut = await redis(['HGET', 'dcs:avis', id]);
+      if (!brut) return res.status(200).json({ erreur: 'introuvable' });
+      if (b.decision === 'supprimer') await redis(['HDEL', 'dcs:avis', id]);
+      else if (b.decision === 'ok') { const a = JSON.parse(brut); a.statut = 'ok'; await redis(['HSET', 'dcs:avis', id, JSON.stringify(a)]); }
+      else return res.status(400).json({ erreur: 'requete' });
+      return res.status(200).json({ ok: true });
+    }
+    return res.status(400).json({ erreur: 'action' });
+  } catch (e) {
+    console.error('AVIS : ' + e.message);
+    return res.status(200).json({ erreur: 'indisponible' });
+  }
+};
