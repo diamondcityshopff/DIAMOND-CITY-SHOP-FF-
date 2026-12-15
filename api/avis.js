@@ -2,7 +2,7 @@
 // Avis clients : laissés APRÈS une recharge livrée (sans connexion), affichés après validation du fondateur.
 // GET  /api/avis                 -> avis publiés (public)
 // POST {action:'envoyer', order, note, texte}   -> un client envoie son avis (une fois par commande)
-// POST {action:'liste'|'moderer', code, ...}    -> fondateur : voir tous les avis, publier ou supprimer
+// POST {action:'liste'|'moderer', code, ...}    -> admins et fondateur : voir tous les avis, publier ou supprimer
 // Demande le stockage Redis (Vercel > Storage > Upstash) et la variable KORA_API_KEY.
 const crypto = require('crypto');
 const cmd = require('./admin-commandes.js');
@@ -73,13 +73,12 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    // Modération : réservée au fondateur
+    // Modération : réservée aux admins et au fondateur (code personnel)
     if (b.action === 'liste' || b.action === 'moderer') {
       const admins = administrateurs();
       const f = empreinte(b.code || '');
       const admin = admins.find((a) => crypto.timingSafeEqual(f, empreinte(a.code)));
       if (!admin) { await new Promise((ok) => setTimeout(ok, 800)); return res.status(401).json({ erreur: 'code' }); }
-      if (!admin.fondateur) return res.status(403).json({ erreur: 'fondateur' });
       if (b.action === 'liste') return res.status(200).json({ avis: (await lireAvis()).slice(0, 100) });
       const id = String(b.id || '');
       const brut = await redis(['HGET', 'dcs:avis', id]);
