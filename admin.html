@@ -164,6 +164,12 @@ textarea{resize:vertical;min-height:70px}
 </div>
 </section>
 
+<section id="avisMod" hidden>
+<h2>⭐ Avis clients <span class="nb" id="avisNb" hidden></span></h2>
+<p class="m" id="avisMsg" style="min-height:16px;margin:0"></p>
+<div id="avisListeA"></div>
+</section>
+
 <h2>📦 Commandes</h2>
 <div class="m" id="jour"></div>
 <div class="tuiles" id="tuiles"></div>
@@ -248,14 +254,15 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      $("finances").hidden = role !== "fondateur";
+      $("finances").hidden = role !== "fondateur"; $("avisMod").hidden = role !== "fondateur";
+      if (role === "fondateur" && !avisOk){ avisOk = true; chargerAvisMod(); }
     }
     if (d.erreur){ $("etat").textContent = "Kora ne répond pas, nouvel essai…"; return; }
     ventes = d.ventes || []; $("etat").textContent = "En direct · mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " (toutes les 5 s)"; rendre();
   } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
 }
-function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); }, 20000); }
-function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
+function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden && role === "fondateur") chargerAvisMod(); }, 20000); }
+function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 /* ---- Recharge par un admin ---- */
 let rUid = "", rPack = "";
 const rMsg = (t, ko) => { $("rMsg").textContent = t; $("rMsg").style.color = ko ? "var(--ko)" : "var(--m)"; };
@@ -419,6 +426,45 @@ $("gOk").onclick = async () => {
   } catch(e){ if (e.message !== "401") bad("Connexion perdue, réessaie."); }
   $("gOk").disabled = false;
 };
+
+/* ---- Avis clients (fondateur) ---- */
+let avisOk = false, avisSig = "";
+async function apiAvis(action, extra){
+  let r;
+  try { r = await fetch("/api/avis", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})}); }
+  catch(e){ throw new Error("reseau"); }
+  if (r.status === 401){ sortir("Code incorrect."); throw new Error("401"); }
+  let d = null; try { d = await r.json(); } catch(e){}
+  if (!d) throw new Error("http" + r.status);
+  return d;
+}
+async function chargerAvisMod(){
+  try {
+    const d = await apiAvis("liste"); if (d.erreur === "stockage") { $("avisMsg").textContent = "Active d’abord le stockage Vercel (Upstash) pour recevoir les avis."; return; }
+    if (d.erreur) return;
+    const sig = JSON.stringify(d.avis || []); if (sig === avisSig) return; avisSig = sig;
+    const att = (d.avis || []).filter(a => a.statut !== "ok"), pub = (d.avis || []).filter(a => a.statut === "ok");
+    $("avisNb").hidden = !att.length; $("avisNb").textContent = att.length + " à valider";
+    const L = $("avisListeA"); L.textContent = "";
+    if (!(d.avis || []).length) L.appendChild(el("p", "m", "Aucun avis pour le moment."));
+    [...att, ...pub].forEach(a => {
+      const c = el("div", "c"), h = el("div", "h");
+      h.append(el("b", null, a.pseudo + " · " + "★".repeat(a.note) + "☆".repeat(5 - a.note)), el("span", "s " + (a.statut === "ok" ? "delivered" : "pending_payment"), a.statut === "ok" ? "Publié" : "À valider"));
+      c.appendChild(h);
+      if (a.texte) c.appendChild(el("div", "l", "“" + a.texte + "”"));
+      c.appendChild(el("div", "l", a.pack + " 💎 · " + heure(a.date)));
+      const ligne = el("div", "ligne"), btns = [];
+      if (a.statut !== "ok"){ const ok = el("button", "go", "✅ Publier"); ok.type = "button"; ok.onclick = () => modererAvis(a.id, "ok", btns); btns.push(ok); ligne.appendChild(ok); }
+      const non = el("button", "non", a.statut === "ok" ? "🗑 Retirer" : "🗑 Supprimer"); non.type = "button"; non.onclick = () => modererAvis(a.id, "supprimer", btns); btns.push(non); ligne.appendChild(non);
+      c.appendChild(ligne); L.appendChild(c);
+    });
+  } catch(e){}
+}
+async function modererAvis(id, decision, btns){
+  btns.forEach(b => b.disabled = true); $("avisMsg").textContent = "";
+  try { const r = await apiAvis("moderer", {id, decision}); if (r.erreur) $("avisMsg").textContent = "Erreur, réessaie."; avisSig = ""; await chargerAvisMod(); }
+  catch(e){ btns.forEach(b => b.disabled = false); $("avisMsg").textContent = "Connexion perdue, réessaie."; }
+}
 
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
 $("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); };
