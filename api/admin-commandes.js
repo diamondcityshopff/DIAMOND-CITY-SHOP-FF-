@@ -34,11 +34,19 @@ function ventesGagnantes(ventes) {
 }
 // Chaque vente n'est comptée qu'une seule fois (SET NX), puis ajoutée au total cumulé des gains
 const LUA = "if redis.call('SET',KEYS[1],ARGV[1],'NX') then redis.call('INCRBY',KEYS[2],ARGV[1]) end return 1";
+// Top clients du mois : chaque vente livrée du site (DCS-...) ajoute le montant payé et 1 recharge au joueur, pour le mois de la vente
+const LUA_TOP = "if redis.call('SET',KEYS[1],'1','NX') then redis.call('ZINCRBY',KEYS[2],ARGV[1],ARGV[2]) redis.call('HINCRBY',KEYS[3],ARGV[2],1) redis.call('HSET',KEYS[4],ARGV[2],ARGV[3]) redis.call('EXPIRE',KEYS[2],8000000) redis.call('EXPIRE',KEYS[3],8000000) redis.call('EXPIRE',KEYS[4],8000000) end return 1";
 async function synchro(ventes) {
   if (!stockage()) return;
   const lot = ventesGagnantes(ventes);
-  if (!lot.length) return;
-  await redisLot(lot.map((v) => ['EVAL', LUA, '2', 'dcs:v:' + v.base, 'dcs:pool', String(Math.round(v.gain))]));
+  if (lot.length) await redisLot(lot.map((v) => ['EVAL', LUA, '2', 'dcs:v:' + v.base, 'dcs:pool', String(Math.round(v.gain))]));
+  const tops = ventes.filter((v) => /^DCS-/.test(v.base) && v.statut === 'delivered' && v.montant > 0 && v.uid && v.date);
+  if (tops.length) {
+    await redisLot(tops.map((v) => {
+      const m = String(v.date).slice(0, 7); // AAAA-MM
+      return ['EVAL', LUA_TOP, '4', 'dcs:topv:' + v.base, 'dcs:top:' + m, 'dcs:topn:' + m, 'dcs:topp:' + m, String(Math.round(v.montant)), String(v.uid), String(v.pseudo || 'Joueur').slice(0, 24)];
+    }));
+  }
 }
 let dernierSync = 0;
 
@@ -52,6 +60,7 @@ function administrateurs() {
 
 const nbDiamants = (nom) => { const m = /(\d[\d\s.]*)\s*diam/i.exec(nom || ''); return m ? Number(m[1].replace(/[\s.]/g, '')) : 0; };
 
+// Regroupe les commandes Kora en « ventes » (un pack combiné = plusieurs commandes Kora = une seule vente)
 function regrouper(liste, argent) {
   const groupes = new Map();
   for (const o of liste) {
@@ -60,7 +69,7 @@ function regrouper(liste, argent) {
     let base, pack = null, idx = null, origine, adm = null, visible = false;
     if (k) {
       base = k[1] + '-' + k[2] + '-' + k[3]; pack = Number(k[2]); idx = k[4] ? Number(k[4]) : null; origine = 'kora';
-      if (k[1] === 'ADM') { adm = k[3].slice(0, 3); visible = k[3].charAt(3) === '1'; }
+      if (k[1] === 'ADM') { adm = k[3].slice(0, 3); visible = k[3].charAt(3) === '1'; } // 3 premiers caractères = quel admin, 4e = visible (1) ou anonyme (0)
     }
     else if (ref.startsWith('DIAG-')) { base = ref; origine = 'test'; }
     else { base = ref ? ref.replace(/-\d{1,2}$/, '') : String(o.id); origine = 'madagascar'; }
@@ -98,7 +107,7 @@ function regrouper(liste, argent) {
         v.montant = p.customer_price != null ? p.customer_price : null;
         v.frais = frais;
         v.cout = (g.parent.price || 0) + coutEnfants;
-        v.gain = statut === 'delivered' && p.gain != null ? p.gain - coutEnfants : null;
+        v.gain = statut === 'delivered' && p.gain != null ? p.gain - coutEnfants : null; // gain net, petits packs déduits
       } else { v.cout = coutEnfants; v.montant = null; v.gain = null; }
     }
     ventes.push(v);
@@ -116,7 +125,7 @@ module.exports = async (req, res) => {
   const admin = liste_admins.find((a) => crypto.timingSafeEqual(fourni, empreinte(a.code)));
   if (!admin) {
     console.error('ADMIN : code incorrect');
-    await new Promise((ok) => setTimeout(ok, 800));
+    await new Promise((ok) => setTimeout(ok, 800)); // ralentit les essais au hasard
     return res.status(401).json({ erreur: 'code' });
   }
   const base = { admin: admin.nom, role: admin.fondateur ? 'fondateur' : 'equipe' };
