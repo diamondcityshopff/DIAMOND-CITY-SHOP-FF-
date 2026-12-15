@@ -86,6 +86,19 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 .avx-f .stars{display:flex;gap:6px;margin:6px 0 12px}.avx-f .stars button{background:none;border:0;padding:0;font-size:36px;line-height:1;color:#3a4258;cursor:pointer}.avx-f .stars button.on{color:var(--y)}
 .avx-f textarea{width:100%;min-height:84px;padding:12px;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;font:inherit;font-size:15px;resize:vertical}
 .avx-f .note{color:var(--m);font-size:12px;margin:8px 0 0}
+.tpc{margin-top:30px}.tpc h2{margin-bottom:4px}.tpc .sous{color:var(--m);font-size:13px;margin:0 0 6px}
+.tpc-r{display:flex;align-items:center;gap:12px;background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin-top:8px}
+.tpc-r.n1{border-color:#7a5d12;background:linear-gradient(160deg,#241d05,var(--p))}
+.tpc-r .rg{width:34px;text-align:center;font-size:24px;font-weight:900;color:var(--m);flex:none}
+.tpc-r .nm{flex:1;min-width:0}.tpc-r .nm b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpc-r .nm small{color:var(--m);font-size:12px}
+.tpc-r .mt{font-weight:900;color:var(--y);white-space:nowrap}
+.tpc-moi{margin-top:10px;border:1px solid #7a5d12;background:#2a2108;border-radius:14px;padding:12px 14px;font-size:14px;color:#ffe9a8;line-height:1.5}
+.tpc-moi b{color:#fff}.tpc-bar{height:8px;border-radius:99px;background:#1b2236;overflow:hidden;margin-top:8px}.tpc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--y))}
+.acc{background:var(--p);border:1px solid var(--l);border-radius:14px;margin-top:10px;overflow:hidden}
+.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;font-weight:800;font-size:15px}
+.acc summary::-webkit-details-marker{display:none}.acc summary:after{content:"＋";color:var(--y);font-size:20px;line-height:1;flex:none}
+.acc[open]{border-color:#7a5d12}.acc[open] summary:after{content:"−"}
+.acc .acc-b{padding:0 14px 14px;color:var(--m);font-size:14px;line-height:1.6}.acc .acc-b p{margin:0 0 6px}
 .avx-toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:9;display:flex;align-items:center;gap:10px;background:#0d2a1c;border:1px solid #1f6b46;border-radius:14px;padding:11px 14px;font-size:14px;box-shadow:0 10px 30px #000a;animation:avxUp .4s ease}
 @keyframes avxUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .avx-toast i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}.avx-toast span{color:#d7f5e5;min-width:0}.avx-toast b{color:var(--ok)}.avx-toast small{color:var(--m);margin-left:auto;white-space:nowrap}
@@ -99,7 +112,7 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <main class="w">
 <div class="bandeau" id="bandeau" hidden>⏳ Réapprovisionnement en cours : les recharges reprennent très bientôt. Merci de ta patience.</div>
 <div class="hero">
-<h1>Recharge <span>Free Fire</span> - Diamants FF Rapide et Fiable en <span>1 Minute</span></h1>
+<h1>Recharge <span>Free Fire</span> - Diamants FF Pas Cher et Rapide en <span>1 Minute</span></h1>
 <p>Recharge tes diamants Free Fire partout en Afrique. Paiement simple avec Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</p>
 </div>
 <div class="ok" id="succes" role="status" hidden>✅ Paiement réussi, tes diamants arrivent dans 5 minutes sur le compte <span id="succesPseudo">de ton UID</span>.</div>
@@ -141,6 +154,7 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <button class="go" id="btnVerif" type="button" style="width:100%;margin-top:10px;background:var(--b);color:#fff">VÉRIFIER MON UID JOUEUR</button>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
 <div class="found" id="found" hidden><span>✅</span><b>Joueur trouvé :</b><span id="pseudo"></span></div>
+<div class="tpc-moi" id="tpcMoi" hidden></div>
 <div class="rec" id="recBox" hidden><small>📌 TES COMPTES RÉCENTS</small><div id="recents"></div></div>
 </div>
 
@@ -163,23 +177,24 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 
 <div id="pP" class="card" hidden><h2>Pass &amp; abonnements</h2><p class="msg">Bientôt disponible.</p></div>
 
-<h2 style="margin-top:30px">Comment ça marche</h2>
-<div class="card" style="margin-top:0">1. Entre ton ID, ton pseudo s’affiche.<br>2. Choisis ta recharge.<br>3. Paie en Mobile Money et reçois tes diamants.</div>
+<section class="tpc" id="tpcBox" hidden><h2>🏆 Top clients du mois</h2><p class="sous" id="tpcSous"></p><div id="tpcListe"></div></section>
 
 <section class="avx" id="avxBox" hidden><h2>⭐ Avis de nos clients</h2><p class="sous" id="avxSous"></p><div id="avxListe"></div></section>
-<section class="card pays" style="margin-top:26px">
-<h2>Recharge Free Fire disponible dans ton pays</h2>
-<p>Côte d’Ivoire - Madagascar - Sénégal - Mali - Cameroun - Bénin - Togo - Guinée - Burkina Faso - Niger - RDC - Gabon</p>
+
+<section style="margin-top:30px">
+<details class="acc"><summary>🔎 Où trouver mon UID joueur ?</summary><div class="acc-b"><p>1. Ouvre Free Fire.</p><p>2. Va sur ton profil (touche ton avatar, en haut à gauche).</p><p>3. Ton UID est la suite de chiffres affichée sous ton pseudo. Copie-le sans espace.</p><p>4. Colle-le dans la case « ID Free Fire » puis appuie sur « Vérifier mon UID joueur ».</p></div></details>
+<details class="acc"><summary>Comment ça marche</summary><div class="acc-b">1. Entre ton ID, ton pseudo s’affiche.<br>2. Choisis ta recharge.<br>3. Paie en Mobile Money et reçois tes diamants.</div></details>
+<details class="acc"><summary>Recharge Free Fire disponible dans ton pays</summary><div class="acc-b">Côte d’Ivoire - Madagascar - Sénégal - Mali - Cameroun - Bénin - Togo - Guinée - Burkina Faso - Niger - RDC - Gabon</div></details>
 </section>
 
 <section style="margin-top:26px">
 <h2>Questions fréquentes - Recharge Free Fire</h2>
-<div class="card faq"><h3>Comment recharger mes diamants Free Fire ?</h3><p>Choisis ton pack, entre ton ID Free Fire, paie avec Orange Money, Wave, MTN MoMo, MVola ou Airtel Money, et reçois tes diamants en 1 minute.</p></div>
-<div class="card faq"><h3>La recharge Free Fire est-elle disponible dans mon pays ?</h3><p>Oui, nous livrons en Côte d’Ivoire, Madagascar, Sénégal, Mali, Cameroun et dans plusieurs pays d’Afrique.</p></div>
-<div class="card faq"><h3>Combien de temps pour recevoir mes diamants ?</h3><p>En général moins d’1 minute après la validation du paiement.</p></div>
-<div class="card faq"><h3>Quels moyens de paiement acceptez-vous ?</h3><p>Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</p></div>
-<div class="card faq"><h3>Comment trouver mon UID ?</h3><p>Ouvre Free Fire et va sur ton profil : ton UID est affiché sous ton pseudo. Copie-le sans espace.</p></div>
-<div class="card faq"><h3>Et si je me trompe d’UID ?</h3><p>C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.</p></div>
+<details class="acc"><summary>Comment recharger mes diamants Free Fire ?</summary><div class="acc-b">Choisis ton pack, entre ton ID Free Fire, paie avec Orange Money, Wave, MTN MoMo, MVola ou Airtel Money, et reçois tes diamants en 1 minute.</div></details>
+<details class="acc"><summary>La recharge Free Fire est-elle disponible dans mon pays ?</summary><div class="acc-b">Oui, nous livrons en Côte d’Ivoire, Madagascar, Sénégal, Mali, Cameroun et dans plusieurs pays d’Afrique.</div></details>
+<details class="acc"><summary>Combien de temps pour recevoir mes diamants ?</summary><div class="acc-b">En général moins d’1 minute après la validation du paiement.</div></details>
+<details class="acc"><summary>Quels moyens de paiement acceptez-vous ?</summary><div class="acc-b">Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</div></details>
+<details class="acc"><summary>Comment trouver mon UID ?</summary><div class="acc-b">Ouvre Free Fire et va sur ton profil : ton UID est affiché sous ton pseudo. Copie-le sans espace.</div></details>
+<details class="acc"><summary>Et si je me trompe d’UID ?</summary><div class="acc-b">C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.</div></details>
 </section>
 </main>
 
@@ -286,7 +301,7 @@ rendreComptes();
 
 // Saisie de l'UID (la vérification se lance avec le bouton)
 $("uid").addEventListener("input", () => {
-  etat.uid = etat.pseudo = null; etat.ok = false; $("found").hidden = true; clearTimeout(timer); seq++;
+  etat.uid = etat.pseudo = null; etat.ok = false; $("found").hidden = true; $("tpcMoi").hidden = true; clearTimeout(timer); seq++;
   const v = $("uid").value;
   if (!v) { msg(""); maj(); return; }
   if (/[^0-9]/.test(v)) { msg("❌ UID invalide : chiffres seulement, sans espace ni lettre.", "ko"); maj(); return; }
@@ -312,7 +327,7 @@ async function verifier(){
     if (mine !== seq) return;
     if (r.valid === true){
       etat.uid = uid; etat.pseudo = r.player_name || ("UID " + uid); etat.ok = true;
-      $("pseudo").textContent = etat.pseudo; $("found").hidden = false; msg("");
+      $("pseudo").textContent = etat.pseudo; $("found").hidden = false; msg(""); monClassement(uid);
       ecrireComptes([{uid:uid, pseudo:etat.pseudo}].concat(lireComptes().filter(k => k.uid !== uid))); rendreComptes();
     } else if (r.valid === false){
       msg("❌ UID introuvable, vérifie ton ID Free Fire.", "ko");
@@ -352,7 +367,7 @@ function maj(){
 // Choix du pays : Afrique (paiement Kora, prix en F) ou Madagascar (paiement Chariow, prix en Ar)
 function setRegion(r){
   etat.region = r; etat.pack = null; etat.paiement = null;
-  document.body.classList.remove("srvsoon"); $("soon").hidden = true; $("rE").classList.remove("sel"); $("rB").classList.remove("sel");
+  document.body.classList.remove("srvsoon"); $("tpcMoi").hidden = true; $("soon").hidden = true; $("rE").classList.remove("sel"); $("rB").classList.remove("sel");
   $("rA").classList.toggle("sel", r === "af"); $("rM").classList.toggle("sel", r === "mg");
   $("lang").hidden = r !== "mg"; if (r !== "mg") langue = "fr";
   $("pay").hidden = r !== "mg"; $("telBox").hidden = r === "mg";
@@ -444,7 +459,7 @@ $("btnPayer").onclick = async () => {
 // Retour de paiement : Kora = ?order=...&reference=... (suivi en direct) ; Chariow = ?paiement=ok
 const q = new URLSearchParams(location.search);
 async function suivre(){
-  document.querySelectorAll(".hero,#bandeau,.top,.warn,.srv,.lang,.tabs,#pD,#pP,.bar,#avxGrp,#avxBox,#soon").forEach(e => e.hidden = true);
+  document.querySelectorAll(".hero,#bandeau,.top,.warn,.srv,.lang,.tabs,#pD,#pP,.bar,#avxGrp,#avxBox,#tpcBox,#tpcMoi,#soon").forEach(e => e.hidden = true);
   $("suivi").hidden = false; let essais = 0;
   const E = {
     pending_payment:["⏳","Vérification du paiement…","Merci de patienter quelques instants."],
@@ -552,6 +567,52 @@ $("avxOk").onclick = async () => {
   $("avxOk").disabled = false;
 };
 chargerAvis();
+
+// ---- Top clients du mois ----
+const tpcF = n => Number(n).toLocaleString("fr-FR") + " F";
+async function chargerTop(){
+  try {
+    const d = await (await fetch("/api/top")).json();
+    if (d.erreur || !d.mois) return;
+    const mois = new Date(d.mois + "-15T12:00:00").toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
+    $("tpcSous").textContent = mois.charAt(0).toUpperCase() + mois.slice(1) + " · Les clients qui ont le plus rechargé ce mois-ci.";
+    const L = $("tpcListe"); L.textContent = "";
+    if (!d.top.length){ const p = document.createElement("p"); p.className = "sous"; p.textContent = "Personne n’est encore dans le classement ce mois-ci : recharge et prends la 1re place !"; L.appendChild(p); }
+    const med = ["🥇","🥈","🥉","4","5"];
+    d.top.forEach((t, i) => {
+      const r = document.createElement("div"); r.className = "tpc-r" + (i === 0 ? " n1" : "");
+      const rg = document.createElement("span"); rg.className = "rg"; rg.textContent = med[i];
+      const nm = document.createElement("div"); nm.className = "nm";
+      const b = document.createElement("b"); b.textContent = t.pseudo; const sm = document.createElement("small"); sm.textContent = t.nb + " recharge" + (t.nb > 1 ? "s" : "");
+      nm.append(b, sm);
+      const mt = document.createElement("span"); mt.className = "mt"; mt.textContent = tpcF(t.depense);
+      r.append(rg, nm, mt); L.appendChild(r);
+    });
+    $("tpcBox").hidden = false;
+  } catch(e){}
+}
+// Situation du joueur dont l'UID vient d'être vérifié (serveur Afrique seulement)
+async function monClassement(uid){
+  const box = $("tpcMoi"); box.hidden = true;
+  if (etat.region !== "af") return;
+  try {
+    const d = await (await fetch("/api/top", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid})})).json();
+    if (d.erreur || etat.uid !== uid) return;
+    box.textContent = "";
+    const l = document.createElement("div");
+    const b = t => { const x = document.createElement("b"); x.textContent = t; return x; };
+    if (!d.depense){ l.append("📈 Ce mois-ci : aucune recharge pour l’instant. Recharge pour entrer dans le ", b("top 5"), " !"); }
+    else if (d.dansTop){ l.append("🎉 Tu es ", b("n°" + d.rang), " du mois · ", b(tpcF(d.depense)), " dépensés · ", b(d.nb + " recharge" + (d.nb > 1 ? "s" : ""))); }
+    else {
+      l.append("📈 Ce mois-ci : ", b(tpcF(d.depense)), " dépensés · ", b(d.nb + " recharge" + (d.nb > 1 ? "s" : "")), ".");
+      if (d.manque){ l.append(" Il te manque ", b(tpcF(d.manque)), " pour entrer dans le top 5."); }
+    }
+    box.appendChild(l);
+    if (d.depense && !d.dansTop && d.cinquieme){ const bar = document.createElement("div"); bar.className = "tpc-bar"; const i = document.createElement("i"); i.style.width = Math.min(100, Math.round(d.depense / d.cinquieme * 100)) + "%"; bar.appendChild(i); box.appendChild(bar); }
+    box.hidden = false;
+  } catch(e){}
+}
+chargerTop();
 </script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
