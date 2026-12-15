@@ -254,14 +254,14 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      $("finances").hidden = role !== "fondateur"; $("avisMod").hidden = role !== "fondateur";
-      if (role === "fondateur" && !avisOk){ avisOk = true; chargerAvisMod(); }
+      $("finances").hidden = role !== "fondateur"; $("avisMod").hidden = false;
+      if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
     if (d.erreur){ $("etat").textContent = "Kora ne répond pas, nouvel essai…"; return; }
     ventes = d.ventes || []; $("etat").textContent = "En direct · mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " (toutes les 5 s)"; rendre();
   } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
 }
-function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden && role === "fondateur") chargerAvisMod(); }, 20000); }
+function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden) chargerAvisMod(); }, 20000); }
 function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 /* ---- Recharge par un admin ---- */
 let rUid = "", rPack = "";
@@ -427,7 +427,7 @@ $("gOk").onclick = async () => {
   $("gOk").disabled = false;
 };
 
-/* ---- Avis clients (fondateur) ---- */
+/* ---- Avis clients (admins et fondateur) ---- */
 let avisOk = false, avisSig = "";
 async function apiAvis(action, extra){
   let r;
