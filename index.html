@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090F">
 <title>Diamond City Shop FF — Madagascar</title>
+<meta name="description" content="Recharge Free Fire en Afrique : diamants FF livrés en quelques minutes. Paiement Mobile Money : Orange Money, Wave, MTN MoMo, MVola, Airtel Money.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Recharge Free Fire - Diamants FF rapides et fiables">
+<meta property="og:description" content="Recharge tes diamants Free Fire en quelques minutes avec Orange Money, Wave, MTN MoMo, MVola et Airtel Money.">
 <style>
 :root{--b:#1E6BFF;--y:#FFC400;--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--ok:#2FD67B;--ko:#FF5A5A}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -126,9 +131,59 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 .tbl .tx{color:#dbe3f2;min-width:140px;word-break:break-word}
 .tbl .dt{color:var(--m);font-size:12px;white-space:nowrap}
 .tbl-vide{color:var(--m);text-align:center;padding:22px 12px}
+
+/* ===== Refonte serveurs / pays / packs / récap ===== */
+.srv.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+.sv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:12px 8px 10px;min-height:88px;border:2px solid var(--l);border-radius:16px;background:linear-gradient(160deg,#131a2b,var(--p));color:#fff;font:inherit;cursor:pointer}
+.sv .fl{font-size:30px;line-height:1.1}.sv b{font-size:15px}.sv small{color:var(--m);font-size:12px}
+.sv.sel{border-color:var(--b);background:linear-gradient(160deg,#10285a,#0e1c3d);box-shadow:0 0 0 1px var(--b),0 8px 24px #1e6bff33}
+.sv.sel:after{content:"✓";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--b);font-size:12px;font-weight:900;display:grid;place-items:center}
+.sv:disabled{cursor:not-allowed;background:#090c13;border:2px dashed #1d2436;color:#566078;filter:grayscale(1)}
+.sv:disabled small{color:#566078}
+.sv-bt{position:absolute;top:8px;right:8px;background:#1a1f2e;color:#8b95ad;border:1px solid #2a3248;border-radius:99px;font-size:10px;font-weight:800;padding:1px 8px}
+#paysBox label{margin:0 0 10px}
+.cty{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ct{border:2px solid var(--l);background:#0b101b;color:#fff;border-radius:12px;padding:8px 2px;font:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:68px}
+.ct .fl{font-size:22px;line-height:1.1}.ct b{font-size:10.5px;line-height:1.2}.ct small{font-size:10px;color:var(--m)}
+.ct.usd small{color:var(--ok)}
+.ct.sel{border-color:var(--y);background:#241d05;box-shadow:0 0 0 1px var(--y)}
+.pk{background:linear-gradient(170deg,#111a2e,#0b101b);border-radius:16px;gap:6px;padding:14px 6px 12px}
+.pk svg{filter:drop-shadow(0 0 8px #1e6bff90)}
+.pk b{font-size:16px}
+.pk span{background:#241d05;border:1px solid #7a5d12;border-radius:99px;padding:3px 8px;font-size:12.5px;white-space:nowrap}
+.pk.sel{background:linear-gradient(170deg,#2b2306,#0b101b)}
+.pk.sel:after{content:"✓";position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--y);color:#1a1400;font-size:11px;font-weight:900;display:grid;place-items:center}
+.card.recap{padding:0;overflow:hidden}
+.card.recap h2{margin:0;padding:14px 16px;background:#0b101b;border-bottom:1px solid var(--l);font-size:16px}
+.card.recap>div{padding:10px 16px;border-bottom:1px solid #1a2134}
+.card.recap>div.tot{margin:0;padding:14px 16px;border:0;background:#241d05}
+.telr{display:flex;gap:8px;align-items:stretch}
+.telr .pre{display:flex;align-items:center;padding:0 14px;border:1px solid #34405c;border-radius:12px;background:#0b101b;font-weight:800;white-space:nowrap}
+.telr input{flex:1;min-width:0}
+.prx-toast{position:fixed;left:12px;right:12px;top:70px;margin:auto;z-index:9;max-width:340px;display:flex;gap:9px;align-items:flex-start;background:#2a2108;border:1px solid #7a5d12;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#ffe9a8;box-shadow:0 10px 30px #000a;animation:prxIn .35s ease}
+@keyframes prxIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.prx-toast b{display:block;color:#fff;font-size:13px}
+.prx-toast button{background:none;border:0;color:#ffe9a8;font-size:18px;line-height:1;padding:0 0 0 4px;cursor:pointer}
+
+/* ===== Étapes : un seul tableau à la fois ===== */
+.stp{display:none}
+body[data-step="1"] .s1,body[data-step="2"] .s2,body[data-step="3"] .s3,body[data-step="4"] .s4{display:block;animation:stpIn .25s ease}
+@keyframes stpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body:not([data-step="1"]) :is(.hero,.top,.warn,.tabs,#avxGrp){display:none!important}
+body:not([data-step="4"]) .bar{display:none!important}
+.wz{display:flex;align-items:center;gap:10px;margin-top:14px}
+.wz-b{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:#fff;font:inherit;font-size:18px;cursor:pointer;padding:0}
+.wz ol{list-style:none;margin:0;padding:0;flex:1;display:flex;gap:6px}
+.wz li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--m);font-size:11px;font-weight:800;position:relative}
+.wz li i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#1b2236;border:2px solid var(--l);font-size:12px;color:#fff;position:relative;z-index:1}
+.wz li:not(:last-child):after{content:"";position:absolute;top:12px;left:calc(50% + 15px);right:calc(-50% + 15px);height:2px;background:var(--l)}
+.wz li.on{color:#fff}.wz li.on i{background:var(--y);border-color:var(--y);color:#1a1400}
+.wz li.done i{background:var(--ok);border-color:var(--ok);color:#06260f}.wz li.done:after{background:var(--ok)}
+.sel-pays{width:100%;padding:14px;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;font:inherit;font-size:16px;margin-bottom:12px}
+.sel-pays:focus{outline:2px solid var(--b)}
 </style>
 </head>
-<body>
+<body data-step="1">
 <header><div class="w">
 <img src="data:image/webp;base64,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" alt="Logo Diamond City Shop" width="46" height="46" style="width:46px;height:46px;border-radius:50%;display:block;flex:none">
 <div class="brand"><b>DIAMOND CITY SHOP</b><span>FF · RECHARGE FREE FIRE</span></div><button class="mnu-b" id="mnuB" type="button" aria-label="Menu" aria-haspopup="dialog"><i></i></button></div></header>
@@ -136,7 +191,7 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <main class="w">
 <div class="bandeau" id="bandeau" hidden>⏳ Réapprovisionnement en cours : les recharges reprennent très bientôt. Merci de ta patience.</div>
 <div class="hero">
-<h1>Recharge <span>Free Fire</span> - Diamants FF Rapide et Fiable  en <span>1 Minute</span></h1>
+<h1>Recharge <span>Free Fire</span> - Diamants FF Rapide et Fiable en <span>quelques minutes</span></h1>
 <p>Recharge tes diamants Free Fire partout en Afrique. Paiement simple avec Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</p>
 </div>
 <div class="ok" id="succes" role="status" hidden>✅ Paiement réussi, tes diamants arrivent dans 5 minutes sur le compte <span id="succesPseudo">de ton UID</span>.</div>
@@ -164,28 +219,38 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 
 <div class="avx-grp" id="avxGrp" hidden><div class="tx"><b>💬 Rejoins la communauté</b><small>Promos, tirages au sort et nouveautés en premier</small></div><a id="avxLien" href="#" target="_blank" rel="noopener">Rejoindre</a></div>
 <div class="warn">⚠️ Choisis le <b>serveur de ton compte</b>, sinon la recharge échoue. En Afrique, c’est <b>MENA</b>.</div>
-<div class="srv"><button class="chip sel" id="rA" type="button">🌍 Afrique (MENA)</button><button class="chip" id="rM" type="button">🇲🇬 Madagascar (MENA)</button><button class="chip" id="rE" type="button">🇪🇺 Europe</button><button class="chip" id="rB" type="button">🇧🇷 Brésil</button></div>
+<div class="wz" id="wz"><button class="wz-b" id="wzBack" type="button" aria-label="Retour" hidden>←</button><ol id="wzSteps"><li data-s="1"><i>1</i><span>Serveur</span></li><li data-s="2"><i>2</i><span>Joueur</span></li><li data-s="3"><i>3</i><span>Pack</span></li><li data-s="4"><i>4</i><span>Paiement</span></li></ol></div>
+<div class="card stp s1" id="svCard"><h2>Choisis ton serveur</h2>
+<div class="srv sg">
+<button class="sv sel" id="rA" type="button"><span class="fl">🌍</span><b>Afrique</b><small>Serveur MENA</small></button>
+<button class="sv" id="rM" type="button"><span class="fl">🇲🇬</span><b>Madagascar</b><small>Serveur MENA</small></button>
+<button class="sv" id="rE" type="button" disabled aria-disabled="true"><span class="sv-bt">Bientôt</span><span class="fl">🇪🇺</span><b>Europe</b><small>Pas encore disponible</small></button>
+<button class="sv" id="rB" type="button" disabled aria-disabled="true"><span class="sv-bt">Bientôt</span><span class="fl">🇧🇷</span><b>Brésil</b><small>Pas encore disponible</small></button>
+</div>
+</div>
 <div class="soon" id="soon" hidden>⏳ Serveur bientôt disponible</div>
 <div class="lang" id="lang" hidden><button class="chip sel" id="lF" type="button">🇫🇷 Français</button><button class="chip" id="lM" type="button">🇲🇬 Malagasy</button></div>
 
 <div class="tabs"><button class="tab on" id="tabD" type="button">💎 Diamants</button><button class="tab" id="tabP" type="button">🎟️ Pass &amp; abonnements</button></div>
 
 <div id="pD">
-<div class="card">
-<h2>1. Vérifie ton UID joueur</h2>
+<div class="card stp s2">
+<h2>Vérifie ton UID joueur</h2>
 <label for="uid">ID Free Fire (9 à 15 chiffres)</label>
 <input id="uid" inputmode="numeric" autocomplete="off" placeholder="Ex : 1234567890" maxlength="20">
 <button class="go" id="btnVerif" type="button" style="width:100%;margin-top:10px;background:var(--b);color:#fff">VÉRIFIER MON UID JOUEUR</button>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
 <div class="found" id="found" hidden><span>✅</span><b>Joueur trouvé :</b><span id="pseudo"></span></div>
+<button class="go" id="uidNext" type="button" hidden style="width:100%;margin-top:10px">CONTINUER</button>
 <div class="tpc-moi" id="tpcMoi" hidden></div>
 <div class="rec" id="recBox" hidden><small>📌 TES COMPTES RÉCENTS</small><div id="recents"></div></div>
 </div>
 
-<div class="card off" id="s2"><h2>2. Choisis ta recharge</h2><div class="packs" id="packs"></div></div>
+<div class="card off stp s3" id="s2"><h2>Choisis ta recharge</h2><div class="packs" id="packs"></div></div>
 
-<div class="card recap"><h2>Récapitulatif de ta commande</h2>
+<div class="card recap stp s4"><h2>Récapitulatif de ta commande</h2>
 <div><span>Serveur</span><b id="rServeur">Afrique (MENA)</b></div>
+<div><span>Pays</span><b id="rPays">—</b></div>
 <div><span>Recharge</span><b id="rRecharge">—</b></div>
 <div><span>ID</span><b id="rId">—</b></div>
 <div><span>Pseudo</span><b id="rPseudo">—</b></div>
@@ -193,8 +258,8 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <div class="tot"><span>Total</span><b id="rTotal">—</b></div>
 </div>
 
-<div class="card off" id="s3"><h2>3. Choisis ton moyen de paiement</h2><div class="pay" id="pay"></div>
-<div id="telBox" hidden><label for="pays">Ton pays</label><select id="pays" style="width:100%;padding:14px;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;font-size:16px;margin-bottom:10px"><option value="225">🇨🇮 Côte d’Ivoire (+225)</option><option value="221">🇸🇳 Sénégal (+221)</option><option value="237">🇨🇲 Cameroun (+237)</option><option value="228">🇹🇬 Togo (+228)</option><option value="229">🇧🇯 Bénin (+229)</option><option value="226">🇧🇫 Burkina Faso (+226)</option><option value="223">🇲🇱 Mali (+223)</option><option value="227">🇳🇪 Niger (+227)</option><option value="224">🇬🇳 Guinée (+224)</option><option value="245">🇬🇼 Guinée-Bissau (+245)</option><option value="233">🇬🇭 Ghana (+233)</option><option value="241">🇬🇦 Gabon (+241)</option><option value="243">🇨🇩 RDC (+243)</option><option value="235">🇹🇩 Tchad (+235)</option><option value="236">🇨🇫 Centrafrique (+236)</option></select><label for="tel">Numéro Mobile Money (sans l’indicatif)</label><input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ex : 0700000000" maxlength="12"></div>
+<div class="card off stp s4" id="s3"><h2>Choisis ton moyen de paiement</h2><div class="pay" id="pay"></div>
+<div id="telBox" hidden><label for="pays">Ton pays</label><select id="pays" class="sel-pays"><option value="">Choisis ton pays</option></select><label for="tel">Numéro Mobile Money (sans l’indicatif)</label><div class="telr"><span class="pre" id="telPre">🌍 +…</span><input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ton numéro" maxlength="12"></div></div>
 <div class="msg" id="payNote" style="text-align:center">Tu termines le paiement sur la page sécurisée Chariow.</div></div>
 
 </div>
@@ -208,21 +273,26 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <section style="margin-top:30px">
 <details class="acc"><summary>🔎 Où trouver mon UID joueur ?</summary><div class="acc-b"><p>1. Ouvre Free Fire.</p><p>2. Va sur ton profil (touche ton avatar, en haut à gauche).</p><p>3. Ton UID est la suite de chiffres affichée sous ton pseudo. Copie-le sans espace.</p><p>4. Colle-le dans la case « ID Free Fire » puis appuie sur « Vérifier mon UID joueur ».</p></div></details>
 <details class="acc"><summary>Comment ça marche</summary><div class="acc-b">1. Entre ton ID, ton pseudo s’affiche.<br>2. Choisis ta recharge.<br>3. Paie en Mobile Money et reçois tes diamants.</div></details>
-<details class="acc"><summary>Recharge Free Fire disponible dans ton pays</summary><div class="acc-b">Côte d’Ivoire - Madagascar - Sénégal - Mali - Cameroun - Bénin - Togo - Guinée - Burkina Faso - Niger - RDC - Gabon</div></details>
+<details class="acc"><summary>Recharge Free Fire disponible dans ton pays</summary><div class="acc-b">Côte d’Ivoire - Madagascar - Sénégal - Mali - Cameroun - Bénin - Togo - Guinée - Burkina Faso - Niger - RDC - Gabon - Ghana - Tchad - Centrafrique - Guinée-Bissau - Kenya</div></details>
 </section>
 
 <section style="margin-top:26px">
 <h2>Questions fréquentes - Recharge Free Fire</h2>
-<details class="acc"><summary>Comment recharger mes diamants Free Fire ?</summary><div class="acc-b">Choisis ton pack, entre ton ID Free Fire, paie avec Orange Money, Wave, MTN MoMo, MVola ou Airtel Money, et reçois tes diamants en 1 minute.</div></details>
+<details class="acc"><summary>Comment recharger mes diamants Free Fire ?</summary><div class="acc-b">Choisis ton pack, entre ton ID Free Fire, paie avec Orange Money, Wave, MTN MoMo, MVola ou Airtel Money, et reçois tes diamants en quelques minutes.</div></details>
 <details class="acc"><summary>La recharge Free Fire est-elle disponible dans mon pays ?</summary><div class="acc-b">Oui, nous livrons en Côte d’Ivoire, Madagascar, Sénégal, Mali, Cameroun et dans plusieurs pays d’Afrique.</div></details>
-<details class="acc"><summary>Combien de temps pour recevoir mes diamants ?</summary><div class="acc-b">En général moins d’1 minute après la validation du paiement.</div></details>
+<details class="acc"><summary>Combien de temps pour recevoir mes diamants ?</summary><div class="acc-b">En général environ 5 minutes après la confirmation du paiement.</div></details>
 <details class="acc"><summary>Quels moyens de paiement acceptez-vous ?</summary><div class="acc-b">Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</div></details>
 <details class="acc"><summary>Comment trouver mon UID ?</summary><div class="acc-b">Ouvre Free Fire et va sur ton profil : ton UID est affiché sous ton pseudo. Copie-le sans espace.</div></details>
+<details class="acc"><summary>Comment contacter le support ?</summary><div class="acc-b">Écris-nous sur le chat en bas à droite du site, ou sur WhatsApp au 0544530596 (lien en bas de page).</div></details>
 <details class="acc"><summary>Et si je me trompe d’UID ?</summary><div class="acc-b">C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.</div></details>
 </section>
 </main>
 
-<footer>© Diamond City Shop FF — Madagascar</footer>
+<footer>
+<div style="margin-bottom:10px"><a href="https://wa.me/2250544530596?text=Bonjour%20DIAMOND%20CITY%20SHOP%20FF%2C%20j%27ai%20besoin%20d%27aide%20pour%20ma%20recharge." target="_blank" rel="noopener" style="color:#25D366;font-weight:800;text-decoration:none">💬 Support WhatsApp : 0544530596</a></div>
+<div style="margin-bottom:10px"><a href="https://www.facebook.com/share/1CoDAALZgo/" target="_blank" rel="noopener" style="color:#4c8dff;font-weight:800;text-decoration:none">👍 Notre page Facebook</a></div>
+<div>© Diamond City Shop FF — Madagascar</div>
+</footer>
 
 <div class="voile" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitre"><div class="boite">
 <div class="spin" aria-hidden="true"></div>
@@ -234,6 +304,8 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 <button class="lien" id="pauseClose" type="button">Fermer</button>
 </div></div>
 
+
+<div class="prx-toast" id="prxToast" hidden role="status"><div><b>⚠️ Important</b><span id="prxTxt"></span></div><button type="button" id="prxX" aria-label="Fermer">×</button></div>
 
 <div class="mnu-v" id="mnuV" hidden role="dialog" aria-modal="true" aria-labelledby="mnuT"><div class="mnu-p">
 <div class="mnu-h"><button id="mnuBack" type="button" aria-label="Retour" hidden>←</button><b id="mnuT">Menu</b><button id="mnuX" type="button" aria-label="Fermer">×</button></div>
@@ -254,6 +326,8 @@ const CONFIG = {
   DEMO_MODE: false,
   // true = MODE PAUSE : à activer quand le fournisseur est en pause. Les clients voient le message « Réapprovisionnement en cours » et ne peuvent pas payer.
   PAUSE: false,
+  // Petit message avant le paiement (il disparaît tout seul après 8 secondes). Laisse "" pour ne rien afficher.
+  MESSAGE_PRIX: "Les prix des dollars ont augmenté, donc il y a un léger changement sur les prix. La commande reste toujours automatique. Merci pour ta compréhension.",
   // Lien de ton groupe WhatsApp ou Telegram (ex : "https://chat.whatsapp.com/XXXX"). Laisse vide pour cacher le bouton.
   LIEN_GROUPE: "",
   // ⚠️ NE METS JAMAIS ta clé Kora dans ce fichier : elle est dans Vercel (KORA_API_KEY).
@@ -279,24 +353,40 @@ const CONFIG = {
 const IDS = [110,231,341,462,583,693,814,1045,1188,1771,2420];
 const PRIX = {
   mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
-  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650}
+  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650},
+  // RDC : prix en dollars (USD). Base : 3 700 F = 7,20 USD (pack 583). Vérifie chaque prix sur la page de paiement et corrige ici si besoin.
+  usd: {110:1.56, 231:3.31, 341:4.67, 462:6.23, 583:7.20, 693:8.56, 814:10.02, 1045:13.82, 1188:14.89, 1771:20.43, 2420:26.56},
+  // Kenya : prix en shillings (KES). Base : 2 520 KES = pack 583 (capture de la page de paiement). Vérifie chaque prix sur la page de paiement et corrige ici si besoin.
+  kes: {110:545, 231:1158, 341:1635, 462:2179, 583:2520, 693:2997, 814:3508, 1045:4836, 1188:5210, 1771:7151, 2420:9297}
 };
 const PAIEMENTS = ["MVola","Orange Money","Airtel Money","Carte","Crypto"];
+// Pays du serveur Afrique. c = indicatif. Pour un pays avec sa propre monnaie (RDC, Kenya...), ajoute-le dans LOCAL avec sa table de prix dans PRIX.
+const PAYS = [
+  {c:"225",n:"Côte d’Ivoire",f:"🇨🇮"},{c:"221",n:"Sénégal",f:"🇸🇳"},{c:"237",n:"Cameroun",f:"🇨🇲"},
+  {c:"228",n:"Togo",f:"🇹🇬"},{c:"229",n:"Bénin",f:"🇧🇯"},{c:"226",n:"Burkina Faso",f:"🇧🇫"},
+  {c:"223",n:"Mali",f:"🇲🇱"},{c:"227",n:"Niger",f:"🇳🇪"},{c:"224",n:"Guinée",f:"🇬🇳"},
+  {c:"245",n:"Guinée-Bissau",f:"🇬🇼"},{c:"233",n:"Ghana",f:"🇬🇭"},{c:"241",n:"Gabon",f:"🇬🇦"},
+  {c:"243",n:"RDC",f:"🇨🇩"},{c:"254",n:"Kenya",f:"🇰🇪"},{c:"235",n:"Tchad",f:"🇹🇩"},{c:"236",n:"Centrafrique",f:"🇨🇫"}
+];
 
 /* ==========================================================
    LOGIQUE DU SITE
    ========================================================== */
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString("fr-FR") + (etat.region === "mg" ? " Ar" : " F");
-let etat = {uid:null, pseudo:null, ok:false, pack:null, paiement:null, region:"af"}, seq = 0, timer = null, langue = "fr";
+const LOCAL = {"243":{dev:"USD", dec:2, t:"usd"}, "254":{dev:"KES", dec:0, t:"kes"}};
+const local = () => etat.region === "af" ? LOCAL[etat.pays] : null;
+const fmt = n => { const L = local(); return L ? n.toLocaleString("fr-FR", {minimumFractionDigits:L.dec, maximumFractionDigits:L.dec}) + " " + L.dev : n.toLocaleString("fr-FR") + (etat.region === "mg" ? " Ar" : " F"); };
+const prixDe = id => { if (etat.region === "mg") return PRIX.mg[id]; const L = local(); return L ? PRIX[L.t][id] : PRIX.af[id]; };
+let etat = {uid:null, pseudo:null, ok:false, pack:null, paiement:null, region:"af", pays:null}, seq = 0, timer = null, langue = "fr";
+let prxVu = {pack:false, pret:false}, prxTimer = null;
 
 function renderPacks(){
   $("packs").textContent = "";
   IDS.forEach(id => {
-    const prix = PRIX[etat.region][id], b = document.createElement("button");
-    b.type = "button"; b.className = "pk";
+    const prix = prixDe(id), b = document.createElement("button");
+    b.type = "button"; b.className = "pk" + (etat.pack && etat.pack.id === id ? " sel" : "");
     b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>";
-    b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); };
+    b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => goStep(4), 250); };
     $("packs").appendChild(b);
   });
 }
@@ -380,17 +470,18 @@ async function verifierJoueur(uid){
 
 // Met à jour le récapitulatif, la barre du bas et le bouton PAYER
 function maj(){
-  const mg = etat.region === "mg", telOk = /^[0-9]{8,12}$/.test($("tel").value.trim());
-  const pret = etat.ok && etat.pack && (mg ? etat.paiement : telOk);
+  const mg = etat.region === "mg", telOk = /^[0-9]{8,12}$/.test($("tel").value.trim()), paysOk = mg || !!etat.pays;
+  const pret = etat.ok && paysOk && etat.pack && (mg ? etat.paiement : telOk);
   $("s2").classList.toggle("off", !etat.ok); $("s3").classList.toggle("off", !etat.ok);
   $("rServeur").textContent = mg ? "Madagascar (MENA)" : "Afrique (MENA)";
+  $("rPays").textContent = mg ? "Madagascar" : ((PAYS.find(x => x.c === etat.pays) || {}).n || "—");
   $("rRecharge").textContent = etat.pack ? etat.pack.id + " Diamants" : "—";
   $("rId").textContent = etat.uid || "—"; $("rPseudo").textContent = etat.pseudo || "—";
   $("rTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "—";
   $("rPay").textContent = mg ? (etat.paiement || "—") : "Paiement Mobile Money";
   $("barTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "Choisis ta recharge";
-  $("btnPayer").disabled = !pret;
-  $("aide").textContent = pret ? "Tu seras redirigé vers le paiement sécurisé." : !etat.ok ? "Vérifie ton UID joueur pour continuer." : !etat.pack ? "Choisis ta recharge." : mg ? "Choisis un moyen de paiement." : "Entre ton numéro Mobile Money.";
+  $("btnPayer").disabled = !pret; if (pret) annoncePrix("pret"); $("uidNext").hidden = !etat.ok;
+  $("aide").textContent = pret ? "Tu seras redirigé vers le paiement sécurisé." : !paysOk ? "Choisis ton pays." : !etat.ok ? "Vérifie ton UID joueur pour continuer." : !etat.pack ? "Choisis ta recharge." : mg ? "Choisis un moyen de paiement." : "Entre ton numéro Mobile Money.";
   appliquerLangue();
 }
 
@@ -405,7 +496,42 @@ function setRegion(r){
   $("payNote").textContent = r === "mg" ? "Tu termines le paiement sur la page sécurisée Chariow." : "Tu termines le paiement sur la page sécurisée.";
   renderPacks(); maj();
 }
-$("rA").onclick = () => setRegion("af"); $("rM").onclick = () => setRegion("mg");
+$("rA").onclick = () => { setRegion("af"); setTimeout(() => goStep(2), 250); };
+$("rM").onclick = () => { setRegion("mg"); setTimeout(() => goStep(2), 250); };
+
+// Pays (serveur Afrique) : le prix et l'indicatif suivent le pays choisi
+PAYS.forEach(p => {
+  const o = document.createElement("option"), L = LOCAL[p.c]; o.value = p.c;
+  o.textContent = p.f + " " + p.n + " (+" + p.c + ")" + (L ? " · prix en " + L.dev : ""); $("pays").appendChild(o);
+});
+$("pays").onchange = () => setPays($("pays").value);
+function setPays(code){
+  const p = PAYS.find(x => x.c === code);
+  etat.pays = p ? code : null; $("pays").value = p ? code : "";
+  $("telPre").textContent = p ? p.f + " +" + code : "🌍 +…";
+  if (etat.pack) etat.pack.prix = prixDe(etat.pack.id);
+  renderPacks(); maj();
+}
+// Numéro complet : le 0 de tête est retiré pour la RDC, le Ghana et le Kenya (format international)
+function numeroComplet(){ let n = $("tel").value.trim(); if (["243","233","254"].includes(etat.pays)) n = n.replace(/^0+/, ""); return "+" + etat.pays + n; }
+// Petit message avant le paiement : visible 8 secondes
+function annoncePrix(cle){
+  if (!CONFIG.MESSAGE_PRIX || prxVu[cle]) return; prxVu[cle] = true;
+  $("prxTxt").textContent = CONFIG.MESSAGE_PRIX; $("prxToast").hidden = false;
+  clearTimeout(prxTimer); prxTimer = setTimeout(() => { $("prxToast").hidden = true; }, 8000);
+}
+$("prxX").onclick = () => { $("prxToast").hidden = true; clearTimeout(prxTimer); };
+
+// Étapes : serveur+pays -> joueur -> pack -> paiement. Un seul tableau à la fois, au même endroit.
+let etape = 1;
+function goStep(n){
+  etape = n; document.body.dataset.step = String(n);
+  document.querySelectorAll("#wzSteps li").forEach(li => { const k = +li.dataset.s; li.classList.toggle("on", k === n); li.classList.toggle("done", k < n); });
+  $("wzBack").hidden = n === 1; window.scrollTo({top:0, behavior:"smooth"});
+}
+$("wzBack").onclick = () => goStep(Math.max(1, etape - 1));
+$("uidNext").onclick = () => goStep(3);
+goStep(1);
 // Serveurs Europe et Brésil : pas encore ouverts, on affiche seulement « Serveur bientôt disponible »
 function bientot(id){
   ["rA","rM","rE","rB"].forEach(x => $(x).classList.remove("sel")); $(id).classList.add("sel");
@@ -424,11 +550,11 @@ const MG = {
 "⚠️ Choisis le":"⚠️ Fidio ny","serveur de ton compte":"server-n'ny kaontinao",
 ", sinon la recharge échoue. En Afrique, c’est":", raha tsy izany dia tsy mandeha ny famenoana. Any Afrika, dia",
 "🌍 Afrique (MENA)":"🌍 Afrika (MENA)","🎟️ Pass & abonnements":"🎟️ Pass sy famandrihana","Pass & abonnements":"Pass sy famandrihana",
-"1. Vérifie ton UID joueur":"1. Hamarino ny UID-nao","ID Free Fire (9 à 15 chiffres)":"ID Free Fire (isa 9 hatramin'ny 15)",
+"Vérifie ton UID joueur":"Hamarino ny UID-nao","ID Free Fire (9 à 15 chiffres)":"ID Free Fire (isa 9 hatramin'ny 15)",
 "VÉRIFIER MON UID JOUEUR":"HAMARINO NY UID-KO","Joueur trouvé :":"Hita ny mpilalao :","📌 TES COMPTES RÉCENTS":"📌 NY KAONTINAO VAO NANAO",
-"2. Choisis ta recharge":"2. Fidio ny famenoana","Récapitulatif de ta commande":"Famintinan'ny baikonao",
+"Récapitulatif de ta commande":"Famintinan'ny baikonao",
 "Serveur":"Server","Recharge":"Famenoana","Pseudo":"Solon'anarana","Paiement":"Fandoavana","Total":"Fitambarany",
-"3. Choisis ton moyen de paiement":"3. Fidio ny fomba fandoavana",
+"Choisis ton moyen de paiement":"Fidio ny fomba fandoavana",
 "Numéro Mobile Money (ex : +2250700000000)":"Laharana Mobile Money (oh : +2250700000000)","Paiement Mobile Money":"Fandoavana Mobile Money",
 "Tu termines le paiement sur la page sécurisée Chariow.":"Ho tapitra ao amin'ny pejy azo antoka Chariow ny fandoavana.",
 "Tu termines le paiement sur la page sécurisée.":"Ho tapitra ao amin'ny pejy azo antoka ny fandoavana.",
@@ -443,7 +569,7 @@ const MG = {
 "C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.":"Izany no mahatonga ny solon'anaranao hiseho alohan'ny fandoavana : hamarino fa ianao tokoa. Raha misy ahiahy, soraty anay ao amin'ny chat alohan'ny handoavana.",
 "Tu seras redirigé vers le paiement sécurisé.":"Horesahina any amin'ny fandoavana azo antoka ianao.","Vérifie ton UID joueur pour continuer.":"Hamarino ny UID-nao mba hanohizana.",
 "Choisis ta recharge.":"Fidio ny famenoana.","Choisis un moyen de paiement.":"Fidio ny fomba fandoavana.","Entre ton numéro Mobile Money.":"Ampidiro ny laharana Mobile Money-nao.",
-"Choisis ta recharge":"Fidio ny famenoana","PAYER":"HANDOA",
+"Choisis ta recharge":"Fidio ny famenoana","PAYER":"HANDOA","Choisis ton serveur":"Fidio ny server-nao","Choisis ton pays":"Fidio ny firenenao","Ton pays":"Ny firenenao","CONTINUER":"TOHIZO","Joueur":"Mpilalao","Afrique":"Afrika","Serveur MENA":"Server MENA","Bientôt":"Tsy ho ela","Pas encore disponible":"Tsy mbola misy","Pays":"Firenena","Choisis ton pays.":"Fidio ny firenenao.","Ton pays : le prix et le paiement s’adaptent à ton pays":"Ny firenenao : mifanaraka amin'ny firenenao ny vidiny sy ny fandoavana","⚠️ Important":"⚠️ Zava-dehibe",
 "❌ UID invalide : chiffres seulement, sans espace ni lettre.":"❌ UID diso : isa ihany, tsy misy elanelana na litera.",
 "Continue de saisir ton UID (9 à 15 chiffres)…":"Tohizo ny fampidirana ny UID-nao (isa 9 hatramin'ny 15)…",
 "❌ UID trop long : 15 chiffres maximum.":"❌ UID lava loatra : isa 15 ambony indrindra.",
@@ -479,7 +605,7 @@ $("btnPayer").onclick = async () => {
   }
   $("btnPayer").disabled = true;
   try {
-    const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack:etat.pack.id, player_id:etat.uid, phone:"+" + $("pays").value + $("tel").value.trim()})});
+    const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack:etat.pack.id, player_id:etat.uid, phone:numeroComplet()})});
     const d = await r.json();
     if (d.payment_url){ sauver(); window.location.href = d.payment_url; return; }
   } catch(e){}
@@ -489,7 +615,7 @@ $("btnPayer").onclick = async () => {
 // Retour de paiement : Kora = ?order=...&reference=... (suivi en direct) ; Chariow = ?paiement=ok
 const q = new URLSearchParams(location.search);
 async function suivre(){
-  document.querySelectorAll(".hero,#bandeau,.top,.warn,.srv,.lang,.tabs,#pD,#pP,.bar,#avxGrp,#avxBox,#tpcBox,#tpcMoi,#soon").forEach(e => e.hidden = true);
+  document.querySelectorAll(".hero,#bandeau,.top,.warn,#wz,#svCard,.lang,.tabs,#pD,#pP,.bar,#avxGrp,#avxBox,#tpcBox,#tpcMoi,#soon").forEach(e => e.hidden = true);
   $("suivi").hidden = false; let essais = 0;
   const E = {
     pending_payment:["⏳","Vérification du paiement…","Merci de patienter quelques instants."],
