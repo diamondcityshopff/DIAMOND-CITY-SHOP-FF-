@@ -353,14 +353,10 @@ const CONFIG = {
 const IDS = [110,231,341,462,583,693,814,1045,1188,1771,2420];
 const PRIX = {
   mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
-  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650},
-  // RDC : prix en dollars (USD). Base : 3 700 F = 7,20 USD (pack 583). Vérifie chaque prix sur la page de paiement et corrige ici si besoin.
-  usd: {110:1.56, 231:3.31, 341:4.67, 462:6.23, 583:7.20, 693:8.56, 814:10.02, 1045:13.82, 1188:14.89, 1771:20.43, 2420:26.56},
-  // Kenya : prix en shillings (KES). Base : 2 520 KES = pack 583 (capture de la page de paiement). Vérifie chaque prix sur la page de paiement et corrige ici si besoin.
-  kes: {110:545, 231:1158, 341:1635, 462:2179, 583:2520, 693:2997, 814:3508, 1045:4836, 1188:5210, 1771:7151, 2420:9297}
+  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650}
 };
 const PAIEMENTS = ["MVola","Orange Money","Airtel Money","Carte","Crypto"];
-// Pays du serveur Afrique. c = indicatif. Pour un pays avec sa propre monnaie (RDC, Kenya...), ajoute-le dans LOCAL avec sa table de prix dans PRIX.
+// Pays du serveur Afrique. c = indicatif. Les prix restent en F pour tous les pays.
 const PAYS = [
   {c:"225",n:"Côte d’Ivoire",f:"🇨🇮"},{c:"221",n:"Sénégal",f:"🇸🇳"},{c:"237",n:"Cameroun",f:"🇨🇲"},
   {c:"228",n:"Togo",f:"🇹🇬"},{c:"229",n:"Bénin",f:"🇧🇯"},{c:"226",n:"Burkina Faso",f:"🇧🇫"},
@@ -373,7 +369,8 @@ const PAYS = [
    LOGIQUE DU SITE
    ========================================================== */
 const $ = id => document.getElementById(id);
-const LOCAL = {"243":{dev:"USD", dec:2, t:"usd"}, "254":{dev:"KES", dec:0, t:"kes"}};
+// Le site affiche toujours les prix en F : la conversion (USD, KES...) et les frais se voient seulement sur la page de paiement.
+const LOCAL = {};
 const local = () => etat.region === "af" ? LOCAL[etat.pays] : null;
 const fmt = n => { const L = local(); return L ? n.toLocaleString("fr-FR", {minimumFractionDigits:L.dec, maximumFractionDigits:L.dec}) + " " + L.dev : n.toLocaleString("fr-FR") + (etat.region === "mg" ? " Ar" : " F"); };
 const prixDe = id => { if (etat.region === "mg") return PRIX.mg[id]; const L = local(); return L ? PRIX[L.t][id] : PRIX.af[id]; };

@@ -67,6 +67,11 @@ textarea{resize:vertical;min-height:70px}
 .non{background:#3a1010;color:var(--ko);border:0;margin-top:10px}
 #gainPanel .grille{margin:12px 0}
 @media(min-width:700px){.grille{grid-template-columns:repeat(4,1fr)}.tuiles{grid-template-columns:repeat(6,1fr)}}
+.act{display:flex;gap:8px;margin-top:10px}.act button{flex:1;width:auto;padding:9px 10px;font-size:13px;background:#252C3F;border:0}
+.mod{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:20px}
+.mb{width:100%;max-width:420px;background:var(--p);border:1px solid var(--l);border-radius:20px;padding:20px}
+.mb h2{margin:0 0 6px}.mb .go,.mb .non,.mb .gris{margin-top:12px}.mb .d{color:var(--m);font-size:12px;margin:4px 2px 0}
+.gris{background:#252C3F;border:0}
 </style>
 </head>
 <body>
@@ -175,6 +180,18 @@ textarea{resize:vertical;min-height:70px}
 <div class="tuiles" id="tuiles"></div>
 <div id="liste"></div>
 </div>
+<div class="mod" id="supMod" hidden role="dialog" aria-modal="true"><div class="mb">
+<h2>Que faire de cette recharge ?</h2>
+<p class="m" id="supInfo" style="margin:0"></p>
+<button class="go" id="supMasquer" type="button">🙈 Masquer aux admins</button>
+<div class="d" id="supMasquerD">Les admins ne la voient plus. Toi, tu la vois encore (marquée 🙈) et tu peux la rétablir.</div>
+<button class="go" id="supRetablir" type="button" hidden>↩ Rétablir (visible par tous)</button>
+<button class="non" id="supSuppr" type="button">🗑 Supprimer définitivement</button>
+<div class="d">Elle disparaît du tableau de bord pour tout le monde, toi compris. Impossible à annuler.</div>
+<button class="gris" id="supAnnuler" type="button">Annuler</button>
+<p class="m" id="supMsg" style="min-height:16px;margin:10px 0 0"></p>
+<p class="d">La commande reste chez Kora : la livraison continue normalement. Les gains et le Top clients ne changent pas.</p>
+</div></div>
 <div class="pied">© <span id="an"></span> DIAMOND CITY SHOP FF · Espace administration · Données Kora en direct</div>
 </div>
 
@@ -233,13 +250,18 @@ function rendre(){
     const s = document.createElement("span"); s.className = "s " + v.statut; s.textContent = LIB[v.statut] || v.statut;
     h.append(t, s);
     const l = document.createElement("div"); l.className = "l";
-    l.textContent = heure(v.date) + " · " + origine(v) + " · " + (v.pseudo || "—") + " · UID " + (v.uid || "—");
+    l.textContent = heure(v.date) + " · " + origine(v) + " · " + (v.pseudo || "—") + " · UID " + (v.uid || "—") + (v.masque ? " · 🙈 masquée aux admins" : "");
     d.append(h, l);
     if (role === "fondateur" && (v.montant != null || v.cout)) {
       const g = document.createElement("div"); g.className = "g";
       g.textContent = (v.montant != null ? "Payé " + F(v.montant) + " · " : "") + "Coût Kora " + F(v.cout || 0) + (v.gain != null ? " · " : "");
       if (v.gain != null) { const b = document.createElement("b"); b.textContent = "Gain net " + F(v.gain); g.appendChild(b); }
       d.appendChild(g);
+    }
+    if (role === "fondateur") {
+      const a = document.createElement("div"); a.className = "act";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = v.masque ? "🙈 Masquée · gérer" : "🗑 Supprimer / masquer";
+      b.onclick = () => ouvrirSup(v); a.appendChild(b); d.appendChild(a);
     }
     L.appendChild(d);
   });
@@ -465,6 +487,34 @@ async function modererAvis(id, decision, btns){
   try { const r = await apiAvis("moderer", {id, decision}); if (r.erreur) $("avisMsg").textContent = "Erreur, réessaie."; avisSig = ""; await chargerAvisMod(); }
   catch(e){ btns.forEach(b => b.disabled = false); $("avisMsg").textContent = "Connexion perdue, réessaie."; }
 }
+
+/* ---- Fondateur : masquer / supprimer / rétablir une recharge ---- */
+let supCible = null, supConfirm = false;
+function ouvrirSup(v){
+  supCible = v; supConfirm = false; $("supMsg").textContent = "";
+  $("supInfo").textContent = v.article + " · " + (v.pseudo || "—") + " · " + (LIB[v.statut] || v.statut) + " · " + heure(v.date);
+  $("supMasquer").hidden = $("supMasquerD").hidden = !!v.masque; $("supRetablir").hidden = !v.masque;
+  $("supSuppr").textContent = "🗑 Supprimer définitivement"; $("supMod").hidden = false;
+}
+function fermerSup(){ $("supMod").hidden = true; supCible = null; supConfirm = false; }
+async function actionSup(action){
+  if (!supCible) return;
+  const btns = [$("supMasquer"), $("supRetablir"), $("supSuppr")]; btns.forEach(b => b.disabled = true); $("supMsg").textContent = "…";
+  try {
+    const r = await fetch("/api/admin-commandes", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, base: supCible.base})});
+    if (r.status === 401){ fermerSup(); btns.forEach(b => b.disabled = false); return sortir("Code incorrect."); }
+    const d = await r.json().catch(() => ({}));
+    if (d.ok){ fermerSup(); btns.forEach(b => b.disabled = false); await charger(); return; }
+    $("supMsg").textContent = d.erreur === "stockage" ? "Active d’abord le stockage Vercel (Upstash)." : d.erreur === "fondateur" ? "Réservé au fondateur." : "Erreur, réessaie.";
+  } catch(e){ $("supMsg").textContent = "Connexion perdue, réessaie."; }
+  btns.forEach(b => b.disabled = false);
+}
+$("supMasquer").onclick = () => actionSup("masquer");
+$("supRetablir").onclick = () => actionSup("retablir");
+$("supSuppr").onclick = () => { if (!supConfirm){ supConfirm = true; $("supSuppr").textContent = "⚠️ Confirmer : supprimer définitivement"; return; } actionSup("supprimer"); };
+$("supAnnuler").onclick = fermerSup;
+$("supMod").addEventListener("click", e => { if (e.target === $("supMod")) fermerSup(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") fermerSup(); });
 
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
 $("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); };
