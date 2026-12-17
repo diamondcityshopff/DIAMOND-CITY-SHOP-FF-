@@ -115,6 +115,18 @@ function regrouper(liste, argent) {
   return ventes.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
+// Recharges masquées / supprimées par le fondateur (Redis, clé dcs:masque). Kora garde ses commandes : c'est seulement l'affichage du tableau de bord.
+async function lireMasques() {
+  const m = {};
+  if (!stockage()) return m;
+  try {
+    const r = await redis(['HGETALL', 'dcs:masque']);
+    const paires = Array.isArray(r) ? r : Object.entries(r || {}).flat();
+    for (let i = 0; i + 1 < paires.length; i += 2) { try { m[paires[i]] = JSON.parse(paires[i + 1]).mode; } catch (e) { /* ignoré */ } }
+  } catch (e) { console.error('MASQUE : ' + e.message); }
+  return m;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const liste_admins = administrateurs(), cle = process.env.KORA_API_KEY;
@@ -129,6 +141,24 @@ module.exports = async (req, res) => {
     return res.status(401).json({ erreur: 'code' });
   }
   const base = { admin: admin.nom, role: admin.fondateur ? 'fondateur' : 'equipe' };
+
+  // ---- Fondateur seulement : masquer / supprimer définitivement / rétablir une recharge ----
+  const action = req.body && req.body.action;
+  if (action) {
+    if (!admin.fondateur) return res.status(403).json({ erreur: 'fondateur' });
+    if (!stockage()) return res.status(200).json({ erreur: 'stockage' });
+    const cible = String((req.body && req.body.base) || '').slice(0, 120);
+    if (!cible) return res.status(400).json({ erreur: 'requete' });
+    try {
+      if (action === 'masquer' || action === 'supprimer') {
+        await redis(['HSET', 'dcs:masque', cible, JSON.stringify({ mode: action === 'masquer' ? 'masque' : 'supprime', date: new Date().toISOString(), par: admin.nom })]);
+      } else if (action === 'retablir') {
+        const brut = await redis(['HGET', 'dcs:masque', cible]);
+        if (brut && JSON.parse(brut).mode === 'masque') await redis(['HDEL', 'dcs:masque', cible]); // une suppression définitive ne se rétablit pas
+      } else return res.status(400).json({ erreur: 'requete' });
+      return res.status(200).json({ ok: true });
+    } catch (e) { console.error('MASQUE : ' + e.message); return res.status(200).json({ erreur: 'indisponible' }); }
+  }
   try {
     const r = await fetch(KORA + '/orders', { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(20000) });
     const d = await r.json();
@@ -137,8 +167,11 @@ module.exports = async (req, res) => {
       dernierSync = Date.now();
       try { await synchro(regrouper(liste, true)); } catch (e) { console.error('GAINS : ' + e.message); }
     }
-    const ventes = regrouper(liste, admin.fondateur).map((v) => {
+    const masques = await lireMasques();
+    // masquée : seul le fondateur la voit (marquée) ; supprimée : plus personne ne la voit
+    const ventes = regrouper(liste, admin.fondateur).filter((v) => { const m = masques[v.base]; return !m || (m === 'masque' && admin.fondateur); }).map((v) => {
       const { adm, visible, ...reste } = v;
+      if (masques[v.base]) reste.masque = true;
       if (!adm) return reste;                                   // vente du site : inchangée
       const auteur = liste_admins.find((a) => h3(a.nom) === adm);
       const nom = auteur ? auteur.nom : '?';
