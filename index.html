@@ -170,7 +170,8 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 body[data-step="1"] .s1,body[data-step="2"] .s2,body[data-step="3"] .s3,body[data-step="4"] .s4{display:block;animation:stpIn .25s ease}
 @keyframes stpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body:not([data-step="1"]) :is(.hero,.top,.warn,.tabs,#avxGrp){display:none!important}
-body:not([data-step="4"]) .bar{display:none!important}
+body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
+#rc{scroll-margin-top:72px}
 .wz{display:flex;align-items:center;gap:10px;margin-top:14px}
 .wz-b{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:#fff;font:inherit;font-size:18px;cursor:pointer;padding:0}
 .wz ol{list-style:none;margin:0;padding:0;flex:1;display:flex;gap:6px}
@@ -219,7 +220,7 @@ body:not([data-step="4"]) .bar{display:none!important}
 
 <div class="avx-grp" id="avxGrp" hidden><div class="tx"><b>💬 Rejoins la communauté</b><small>Promos, tirages au sort et nouveautés en premier</small></div><a id="avxLien" href="#" target="_blank" rel="noopener">Rejoindre</a></div>
 <div class="warn">⚠️ Choisis le <b>serveur de ton compte</b>, sinon la recharge échoue. En Afrique, c’est <b>MENA</b>.</div>
-<div class="wz" id="wz"><button class="wz-b" id="wzBack" type="button" aria-label="Retour" hidden>←</button><ol id="wzSteps"><li data-s="1"><i>1</i><span>Serveur</span></li><li data-s="2"><i>2</i><span>Joueur</span></li><li data-s="3"><i>3</i><span>Pack</span></li><li data-s="4"><i>4</i><span>Paiement</span></li></ol></div>
+<div class="wz" id="wz"><button class="wz-b" id="wzBack" type="button" aria-label="Retour" hidden>←</button><ol id="wzSteps"><li data-s="1"><i>1</i><span>Serveur</span></li><li data-s="2"><i>2</i><span>Joueur</span></li><li data-s="3"><i>3</i><span>Pack &amp; paiement</span></li></ol></div>
 <div class="card stp s1" id="svCard"><h2>Choisis ton serveur</h2>
 <div class="srv sg">
 <button class="sv sel" id="rA" type="button"><span class="fl">🌍</span><b>Afrique</b><small>Serveur MENA</small></button>
@@ -248,7 +249,7 @@ body:not([data-step="4"]) .bar{display:none!important}
 
 <div class="card off stp s3" id="s2"><h2>Choisis ta recharge</h2><div class="packs" id="packs"></div></div>
 
-<div class="card recap stp s4"><h2>Récapitulatif de ta commande</h2>
+<div class="card recap stp s3" id="rc" hidden><h2>Récapitulatif de ta commande</h2>
 <div><span>Serveur</span><b id="rServeur">Afrique (MENA)</b></div>
 <div><span>Pays</span><b id="rPays">—</b></div>
 <div><span>Recharge</span><b id="rRecharge">—</b></div>
@@ -258,7 +259,7 @@ body:not([data-step="4"]) .bar{display:none!important}
 <div class="tot"><span>Total</span><b id="rTotal">—</b></div>
 </div>
 
-<div class="card off stp s4" id="s3"><h2>Choisis ton moyen de paiement</h2><div class="pay" id="pay"></div>
+<div class="card off stp s3" id="s3" hidden><h2>Choisis ton moyen de paiement</h2><div class="pay" id="pay"></div>
 <div id="telBox" hidden><label for="pays">Ton pays</label><select id="pays" class="sel-pays"><option value="">Choisis ton pays</option></select><label for="tel">Numéro Mobile Money (sans l’indicatif)</label><div class="telr"><span class="pre" id="telPre">🌍 +…</span><input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ton numéro" maxlength="12"></div></div>
 <div class="msg" id="payNote" style="text-align:center">Tu termines le paiement sur la page sécurisée Chariow.</div></div>
 
@@ -383,7 +384,7 @@ function renderPacks(){
     const prix = prixDe(id), b = document.createElement("button");
     b.type = "button"; b.className = "pk" + (etat.pack && etat.pack.id === id ? " sel" : "");
     b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>";
-    b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => goStep(4), 250); };
+    b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150); };
     $("packs").appendChild(b);
   });
 }
@@ -477,7 +478,7 @@ function maj(){
   $("rTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "—";
   $("rPay").textContent = mg ? (etat.paiement || "—") : "Paiement Mobile Money";
   $("barTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "Choisis ta recharge";
-  $("btnPayer").disabled = !pret; if (pret) annoncePrix("pret"); $("uidNext").hidden = !etat.ok;
+  $("btnPayer").disabled = !pret; if (pret) annoncePrix("pret"); $("uidNext").hidden = !etat.ok; $("rc").hidden = $("s3").hidden = !etat.pack; document.body.classList.toggle("avecpack", !!etat.pack);
   $("aide").textContent = pret ? "Tu seras redirigé vers le paiement sécurisé." : !paysOk ? "Choisis ton pays." : !etat.ok ? "Vérifie ton UID joueur pour continuer." : !etat.pack ? "Choisis ta recharge." : mg ? "Choisis un moyen de paiement." : "Entre ton numéro Mobile Money.";
   appliquerLangue();
 }
@@ -566,7 +567,7 @@ const MG = {
 "C’est pour cela que ton pseudo s’affiche avant le paiement : vérifie qu’il s’agit bien de toi. En cas de doute, écris-nous sur le chat avant de payer.":"Izany no mahatonga ny solon'anaranao hiseho alohan'ny fandoavana : hamarino fa ianao tokoa. Raha misy ahiahy, soraty anay ao amin'ny chat alohan'ny handoavana.",
 "Tu seras redirigé vers le paiement sécurisé.":"Horesahina any amin'ny fandoavana azo antoka ianao.","Vérifie ton UID joueur pour continuer.":"Hamarino ny UID-nao mba hanohizana.",
 "Choisis ta recharge.":"Fidio ny famenoana.","Choisis un moyen de paiement.":"Fidio ny fomba fandoavana.","Entre ton numéro Mobile Money.":"Ampidiro ny laharana Mobile Money-nao.",
-"Choisis ta recharge":"Fidio ny famenoana","PAYER":"HANDOA","Choisis ton serveur":"Fidio ny server-nao","Choisis ton pays":"Fidio ny firenenao","Ton pays":"Ny firenenao","CONTINUER":"TOHIZO","Joueur":"Mpilalao","Afrique":"Afrika","Serveur MENA":"Server MENA","Bientôt":"Tsy ho ela","Pas encore disponible":"Tsy mbola misy","Pays":"Firenena","Choisis ton pays.":"Fidio ny firenenao.","Ton pays : le prix et le paiement s’adaptent à ton pays":"Ny firenenao : mifanaraka amin'ny firenenao ny vidiny sy ny fandoavana","⚠️ Important":"⚠️ Zava-dehibe",
+"Choisis ta recharge":"Fidio ny famenoana","PAYER":"HANDOA","Choisis ton serveur":"Fidio ny server-nao","Choisis ton pays":"Fidio ny firenenao","Ton pays":"Ny firenenao","CONTINUER":"TOHIZO","Joueur":"Mpilalao","Pack & paiement":"Pack sy fandoavana","Afrique":"Afrika","Serveur MENA":"Server MENA","Bientôt":"Tsy ho ela","Pas encore disponible":"Tsy mbola misy","Pays":"Firenena","Choisis ton pays.":"Fidio ny firenenao.","Ton pays : le prix et le paiement s’adaptent à ton pays":"Ny firenenao : mifanaraka amin'ny firenenao ny vidiny sy ny fandoavana","⚠️ Important":"⚠️ Zava-dehibe",
 "❌ UID invalide : chiffres seulement, sans espace ni lettre.":"❌ UID diso : isa ihany, tsy misy elanelana na litera.",
 "Continue de saisir ton UID (9 à 15 chiffres)…":"Tohizo ny fampidirana ny UID-nao (isa 9 hatramin'ny 15)…",
 "❌ UID trop long : 15 chiffres maximum.":"❌ UID lava loatra : isa 15 ambony indrindra.",
