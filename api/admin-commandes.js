@@ -60,6 +60,10 @@ function administrateurs() {
 
 const nbDiamants = (nom) => { const m = /(\d[\d\s.]*)\s*diam/i.exec(nom || ''); return m ? Number(m[1].replace(/[\s.]/g, '')) : 0; };
 
+// Identifiants des articles « Free Fire Europe » (remplis depuis la liste des articles Kora)
+let idsEurope = new Set();
+const estCommandeEurope = (e) => /free\s*fire\s*europe/i.test([e.game, e.product && e.product.game, e.product && e.product.name].filter(Boolean).join(' ')) || idsEurope.has(String(e.product_id || (e.product && e.product.id) || ''));
+
 // Regroupe les commandes Kora en « ventes » (un pack combiné = plusieurs commandes Kora = une seule vente)
 function regrouper(liste, argent) {
   const groupes = new Map();
@@ -96,6 +100,7 @@ function regrouper(liste, argent) {
     const v = {
       base: g.base, origine: g.origine, adm: g.adm, visible: g.visible, statut,
       article: total ? total + ' Diamants' : (premier.product && premier.product.name) || 'Commande',
+      europe: tous.some(estCommandeEurope),
       pack: total || null, uid: premier.player_id || '', pseudo: tous.map((e) => e.player_name).find(Boolean) || '',
       date: tous.map((e) => e.created_at).filter(Boolean).sort()[0] || null,
     };
@@ -163,6 +168,7 @@ module.exports = async (req, res) => {
     const r = await fetch(KORA + '/orders', { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(20000) });
     const d = await r.json();
     const liste = d.orders || d.data || (Array.isArray(d) ? d : []);
+    try { const pr = await fetch(KORA + '/products', { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(8000) }); idsEurope = new Set(((await pr.json()).products || []).filter((p) => /free\s*fire\s*europe/i.test([p.game, p.name].join(' '))).map((p) => String(p.id))); } catch (e) { /* le badge se base alors sur le nom de l'article */ }
     if (stockage() && Date.now() - dernierSync > 60000) { // enregistre les nouveaux gains (au plus 1 fois par minute)
       dernierSync = Date.now();
       try { await synchro(regrouper(liste, true)); } catch (e) { console.error('GAINS : ' + e.message); }

@@ -1,13 +1,17 @@
 // Vercel Serverless Function : /api/verifier-joueur
 // Ta clé KoraTopUp reste ICI, côté serveur : Vercel > Settings > Environment Variables > KORA_API_KEY
 const KORA = 'https://koratopup.com/api/v1';
+// Article Europe chez Kora : « Free Fire Europe 110 Diamants » (nom exact). On cherche « Free Fire Europe » dans le jeu ou le nom de l'article.
+const EUROPE = /free\s*fire\s*europe/i;
+const estEurope = (p) => EUROPE.test([p.game, p.name].filter(Boolean).join(' '));
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   const key = process.env.KORA_API_KEY;
   if (!key) return res.status(500).json({ checked: false });
 
-  const { game, player_id } = req.body || {};
+  const { game, player_id, serveur } = req.body || {};
+  const europe = serveur === 'europe';
   if (game !== 'Free Fire' || !/^[0-9]{9,15}$/.test(String(player_id || ''))) {
     return res.status(400).json({ error: 'invalid_request' });
   }
@@ -15,8 +19,9 @@ module.exports = async (req, res) => {
   try {
     // Les vrais product_id sont ceux de GET /products (pas inventés)
     const pr = await fetch(KORA + '/products', { headers, signal: AbortSignal.timeout(20000) });
-    const produit = ((await pr.json()).products || []).find((p) => p.game === 'Free Fire');
-    if (!produit) return res.status(200).json({ checked: false });
+    const liste = (await pr.json()).products || [];
+    const produit = liste.find((p) => (europe ? estEurope(p) : (p.game === 'Free Fire' && !estEurope(p))));
+    if (!produit) { console.error('DIAG : article Free Fire' + (europe ? ' Europe' : '') + ' introuvable. Articles reçus : ' + liste.map((p) => p.game + ' / ' + p.name + (p.region ? ' / ' + p.region : '')).join(' ; ')); return res.status(200).json({ checked: false }); }
 
     const r = await fetch(KORA + '/check-player', {
       method: 'POST', headers, signal: AbortSignal.timeout(20000),
