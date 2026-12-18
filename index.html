@@ -185,6 +185,9 @@ body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
 /* ===== Serveur Europe : petit compte à rebours dans la carte ===== */
 .cdm{display:block;margin-top:3px;font-size:11px;font-weight:800;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sv:disabled .cdm{color:#aab3c8}
+.nv{position:absolute;top:-9px;right:-6px;background:linear-gradient(135deg,#ff3d3d,#ff8a00);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px;padding:3px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(255,80,0,.5);animation:nvp 1.4s ease-in-out infinite;white-space:nowrap;pointer-events:none}
+@keyframes nvp{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.nv{animation:none}}
 </style>
 </head>
 <body data-step="1">
@@ -228,7 +231,7 @@ body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
 <div class="srv sg">
 <button class="sv sel" id="rA" type="button"><span class="fl">🌍</span><b>Afrique</b><small>Serveur MENA</small></button>
 <button class="sv" id="rM" type="button"><span class="fl">🇲🇬</span><b>Madagascar</b><small>Serveur MENA</small></button>
-<button class="sv" id="rE" type="button" disabled aria-disabled="true"><span class="fl">🇪🇺</span><b>Europe</b><small id="euSub">Bientôt disponible</small><span class="cdm" id="euCdm"></span></button>
+<button class="sv" id="rE" type="button" disabled aria-disabled="true"><span class="fl">🇪🇺</span><b>Europe</b><small id="euSub">Bientôt disponible</small><span class="cdm" id="euCdm"></span><span class="nv" id="euNew" hidden>🔥 NOUVEAU</span></button>
 <button class="sv" id="rB" type="button" disabled aria-disabled="true"><span class="fl">🇧🇷</span><b>Brésil</b><small>Pas encore disponible</small></button>
 </div>
 </div>
@@ -671,7 +674,7 @@ function majEurope(){
   const ouvert = europeOuvert(), b = $("rE"), sub = ouvert ? "Disponible ✅" : "Bientôt disponible";
   b.disabled = !ouvert; b.setAttribute("aria-disabled", String(!ouvert));
   if ($("euSub").textContent !== sub) $("euSub").textContent = sub;
-  $("euCdm").hidden = ouvert;
+  $("euCdm").hidden = ouvert; $("euNew").hidden = !ouvert;
   if (ouvert || isNaN(EU_FIN)) return;
   let t = Math.max(0, Math.floor((EU_FIN - Date.now()) / 1000));
   const j = Math.floor(t / 86400); t %= 86400; const h = Math.floor(t / 3600); t %= 3600; const mi = Math.floor(t / 60), se = t % 60, p = n => String(n).padStart(2, "0");
