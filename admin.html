@@ -206,7 +206,7 @@ const LIB = {pending_payment:"En attente de paiement", processing:"En cours", de
 const PERIODES = [["jour","Aujourd’hui"],["sept","7 jours"],["tout","Tout"]];
 let code = sessionStorage.getItem("adm") || "", filtre = "tout", periode = "jour", ventes = [], role = "equipe", minuteur = null;
 const F = n => Number(n).toLocaleString("fr-FR") + " F";
-const origine = v => v.origine === "kora" ? "Pays Kora" : v.origine === "test" ? "Test" : v.origine === "admin" ? "Recharge admin" + (v.auteur && v.auteur !== "Équipe" ? " (" + v.auteur + ")" : "") + (v.anon ? " · 🔒 anonyme" : "") : "Madagascar";
+const origine = v => v.origine === "kora" ? (v.europe ? "🇪🇺 Europe" : "Pays Kora") : v.origine === "test" ? "Test" : v.origine === "admin" ? "Recharge admin" + (v.auteur && v.auteur !== "Équipe" ? " (" + v.auteur + ")" : "") + (v.anon ? " · 🔒 anonyme" : "") : "Madagascar";
 const heure = d => d ? new Date(d).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
 const debut = p => { const d = new Date(); if (p === "jour") d.setHours(0,0,0,0); else if (p === "sept") { d.setDate(d.getDate() - 7); } else return new Date(0); return d; };
 const dansPeriode = v => !v.date || new Date(v.date) >= debut(periode);
@@ -248,6 +248,7 @@ function rendre(){
     const h = document.createElement("div"); h.className = "h";
     const t = document.createElement("b"); t.textContent = v.article;
     const s = document.createElement("span"); s.className = "s " + v.statut; s.textContent = LIB[v.statut] || v.statut;
+    if (v.europe) { const e = document.createElement("span"); e.textContent = "🇪🇺 EUROPE"; e.style.cssText = "background:#1d4ed8;color:#fff;font-weight:800;font-size:12px;padding:3px 8px;border-radius:999px;margin-left:8px;white-space:nowrap"; t.append(e); }
     h.append(t, s);
     const l = document.createElement("div"); l.className = "l";
     l.textContent = heure(v.date) + " · " + origine(v) + " · " + (v.pseudo || "—") + " · UID " + (v.uid || "—") + (v.masque ? " · 🙈 masquée aux admins" : "");
