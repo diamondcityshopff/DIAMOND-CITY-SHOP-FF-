@@ -135,7 +135,7 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 /* ===== Refonte serveurs / pays / packs / récap ===== */
 .srv.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
 .sv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:12px 8px 10px;min-height:88px;border:2px solid var(--l);border-radius:16px;background:linear-gradient(160deg,#131a2b,var(--p));color:#fff;font:inherit;cursor:pointer}
-.sv .fl{font-size:30px;line-height:1.1}.sv b{font-size:15px}.sv small{color:var(--m);font-size:12px}
+.sv .fl{font-size:28px;line-height:1.1}.sv b{font-size:15px}.sv small{color:var(--m);font-size:12px;line-height:1.25}
 .sv.sel{border-color:var(--b);background:linear-gradient(160deg,#10285a,#0e1c3d);box-shadow:0 0 0 1px var(--b),0 8px 24px #1e6bff33}
 .sv.sel:after{content:"✓";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--b);font-size:12px;font-weight:900;display:grid;place-items:center}
 .sv:disabled{cursor:not-allowed;background:#090c13;border:2px dashed #1d2436;color:#566078;filter:grayscale(1)}
@@ -182,6 +182,9 @@ body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
 .wz li.done i{background:var(--ok);border-color:var(--ok);color:#06260f}.wz li.done:after{background:var(--ok)}
 .sel-pays{width:100%;padding:14px;border-radius:12px;border:1px solid #34405c;background:#080b13;color:#fff;font:inherit;font-size:16px;margin-bottom:12px}
 .sel-pays:focus{outline:2px solid var(--b)}
+/* ===== Serveur Europe : petit compte à rebours dans la carte ===== */
+.cdm{display:block;margin-top:3px;font-size:11px;font-weight:800;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv:disabled .cdm{color:#aab3c8}
 </style>
 </head>
 <body data-step="1">
@@ -225,8 +228,8 @@ body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
 <div class="srv sg">
 <button class="sv sel" id="rA" type="button"><span class="fl">🌍</span><b>Afrique</b><small>Serveur MENA</small></button>
 <button class="sv" id="rM" type="button"><span class="fl">🇲🇬</span><b>Madagascar</b><small>Serveur MENA</small></button>
-<button class="sv" id="rE" type="button" disabled aria-disabled="true"><span class="sv-bt">Bientôt</span><span class="fl">🇪🇺</span><b>Europe</b><small>Pas encore disponible</small></button>
-<button class="sv" id="rB" type="button" disabled aria-disabled="true"><span class="sv-bt">Bientôt</span><span class="fl">🇧🇷</span><b>Brésil</b><small>Pas encore disponible</small></button>
+<button class="sv" id="rE" type="button" disabled aria-disabled="true"><span class="fl">🇪🇺</span><b>Europe</b><small id="euSub">Bientôt disponible</small><span class="cdm" id="euCdm"></span></button>
+<button class="sv" id="rB" type="button" disabled aria-disabled="true"><span class="fl">🇧🇷</span><b>Brésil</b><small>Pas encore disponible</small></button>
 </div>
 </div>
 <div class="soon" id="soon" hidden>⏳ Serveur bientôt disponible</div>
@@ -328,6 +331,8 @@ const CONFIG = {
   // true = MODE PAUSE : à activer quand le fournisseur est en pause. Les clients voient le message « Réapprovisionnement en cours » et ne peuvent pas payer.
   PAUSE: false,
   // Petit message avant le paiement (il disparaît tout seul après 8 secondes). Laisse "" pour ne rien afficher.
+  // Serveur Europe : date d'ouverture, heure du téléphone du client (AAAA-MM-JJTHH:MM:SS). Pour décaler l'ouverture, change seulement cette date.
+  EUROPE_DATE: "2026-12-20T00:00:00",
   MESSAGE_PRIX: "Les prix des dollars ont augmenté, donc il y a un léger changement sur les prix. La commande reste toujours automatique. Merci pour ta compréhension.",
   // Lien de ton groupe WhatsApp ou Telegram (ex : "https://chat.whatsapp.com/XXXX"). Laisse vide pour cacher le bouton.
   LIEN_GROUPE: "",
@@ -354,8 +359,11 @@ const CONFIG = {
 const IDS = [110,231,341,462,583,693,814,1045,1188,1771,2420];
 const PRIX = {
   mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
-  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650}
+  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650},
+  // Serveur Europe (s'ouvre à la date EUROPE_DATE). Prix en F.
+  eu: {110:750, 231:1650, 583:3650, 1188:7450, 2420:14250}
 };
+const IDS_EU = [110,231,583,1188,2420];
 const PAIEMENTS = ["MVola","Orange Money","Airtel Money","Carte","Crypto"];
 // Pays du serveur Afrique. c = indicatif. Les prix restent en F pour tous les pays.
 const PAYS = [
@@ -374,13 +382,13 @@ const $ = id => document.getElementById(id);
 const LOCAL = {};
 const local = () => etat.region === "af" ? LOCAL[etat.pays] : null;
 const fmt = n => { const L = local(); return L ? n.toLocaleString("fr-FR", {minimumFractionDigits:L.dec, maximumFractionDigits:L.dec}) + " " + L.dev : n.toLocaleString("fr-FR") + (etat.region === "mg" ? " Ar" : " F"); };
-const prixDe = id => { if (etat.region === "mg") return PRIX.mg[id]; const L = local(); return L ? PRIX[L.t][id] : PRIX.af[id]; };
+const prixDe = id => { if (etat.region === "mg") return PRIX.mg[id]; if (etat.region === "eu") return PRIX.eu[id]; const L = local(); return L ? PRIX[L.t][id] : PRIX.af[id]; };
 let etat = {uid:null, pseudo:null, ok:false, pack:null, paiement:null, region:"af", pays:null}, seq = 0, timer = null, langue = "fr";
 let prxVu = {pack:false, pret:false}, prxTimer = null;
 
 function renderPacks(){
   $("packs").textContent = "";
-  IDS.forEach(id => {
+  (etat.region === "eu" ? IDS_EU : IDS).forEach(id => {
     const prix = prixDe(id), b = document.createElement("button");
     b.type = "button"; b.className = "pk" + (etat.pack && etat.pack.id === id ? " sel" : "");
     b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>";
@@ -462,7 +470,7 @@ async function verifierJoueur(uid){
     if (uid.startsWith("000")) return {valid:false};
     return {valid:true, player_name:"Joueur_" + uid.slice(-4)};
   }
-  const rep = await fetch(CONFIG.API_VERIFY_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({game:"Free Fire", player_id:uid})});
+  const rep = await fetch(CONFIG.API_VERIFY_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(Object.assign({game:"Free Fire", player_id:uid}, etat.region === "eu" ? {serveur:"europe"} : {}))});
   return await rep.json();
 }
 
@@ -471,7 +479,7 @@ function maj(){
   const mg = etat.region === "mg", telOk = /^[0-9]{8,12}$/.test($("tel").value.trim()), paysOk = mg || !!etat.pays;
   const pret = etat.ok && paysOk && etat.pack && (mg ? etat.paiement : telOk);
   $("s2").classList.toggle("off", !etat.ok); $("s3").classList.toggle("off", !etat.ok);
-  $("rServeur").textContent = mg ? "Madagascar (MENA)" : "Afrique (MENA)";
+  $("rServeur").textContent = mg ? "Madagascar (MENA)" : (etat.region === "eu" ? "Europe" : "Afrique (MENA)");
   $("rPays").textContent = mg ? "Madagascar" : ((PAYS.find(x => x.c === etat.pays) || {}).n || "—");
   $("rRecharge").textContent = etat.pack ? etat.pack.id + " Diamants" : "—";
   $("rId").textContent = etat.uid || "—"; $("rPseudo").textContent = etat.pseudo || "—";
@@ -485,9 +493,10 @@ function maj(){
 
 // Choix du pays : Afrique (paiement Kora, prix en F) ou Madagascar (paiement Chariow, prix en Ar)
 function setRegion(r){
+  if ((etat.region === "eu") !== (r === "eu")) $("uid").dispatchEvent(new Event("input")); // le joueur se revérifie quand on change de serveur Europe / autre
   etat.region = r; etat.pack = null; etat.paiement = null;
-  document.body.classList.remove("srvsoon"); $("tpcMoi").hidden = true; $("soon").hidden = true; $("rE").classList.remove("sel"); $("rB").classList.remove("sel");
-  $("rA").classList.toggle("sel", r === "af"); $("rM").classList.toggle("sel", r === "mg");
+  document.body.classList.remove("srvsoon"); $("tpcMoi").hidden = true; $("soon").hidden = true; $("rB").classList.remove("sel");
+  $("rA").classList.toggle("sel", r === "af"); $("rM").classList.toggle("sel", r === "mg"); $("rE").classList.toggle("sel", r === "eu");
   $("lang").hidden = r !== "mg"; if (r !== "mg") langue = "fr";
   $("pay").hidden = r !== "mg"; $("telBox").hidden = r === "mg";
   document.querySelectorAll("#pay .chip").forEach(x => x.classList.remove("sel"));
@@ -535,7 +544,7 @@ function bientot(id){
   ["rA","rM","rE","rB"].forEach(x => $(x).classList.remove("sel")); $(id).classList.add("sel");
   document.body.classList.add("srvsoon"); $("soon").hidden = false; $("lang").hidden = true; langue = "fr"; appliquerLangue();
 }
-$("rE").onclick = () => bientot("rE"); $("rB").onclick = () => bientot("rB");
+$("rB").onclick = () => bientot("rB");
 $("lF").onclick = () => { langue = "fr"; appliquerLangue(); }; $("lM").onclick = () => { langue = "mg"; appliquerLangue(); };
 $("tel").addEventListener("input", () => { $("tel").value = $("tel").value.replace(/\D/g, ""); maj(); });
 
@@ -603,7 +612,7 @@ $("btnPayer").onclick = async () => {
   }
   $("btnPayer").disabled = true;
   try {
-    const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pack:etat.pack.id, player_id:etat.uid, phone:numeroComplet()})});
+    const r = await fetch("/api/creer-paiement", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(Object.assign({pack:etat.pack.id, player_id:etat.uid, phone:numeroComplet()}, etat.region === "eu" ? {serveur:"europe"} : {}))});
     const d = await r.json();
     if (d.payment_url){ sauver(); window.location.href = d.payment_url; return; }
   } catch(e){}
@@ -654,6 +663,22 @@ $("pauseRetry").onclick = () => { fermerPause(); if (!CONFIG.PAUSE) $("btnPayer"
 $("pause").addEventListener("click", e => { if (e.target === $("pause")) fermerPause(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fermerPause(); });
 setRegion("af");
+
+// ---- Serveur Europe : compte à rebours en direct, avec la date du téléphone du client ----
+const EU_FIN = (() => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)$/.exec(CONFIG.EUROPE_DATE || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : NaN; })();
+const europeOuvert = () => !isNaN(EU_FIN) && Date.now() >= EU_FIN;
+function majEurope(){
+  const ouvert = europeOuvert(), b = $("rE"), sub = ouvert ? "Disponible ✅" : "Bientôt disponible";
+  b.disabled = !ouvert; b.setAttribute("aria-disabled", String(!ouvert));
+  if ($("euSub").textContent !== sub) $("euSub").textContent = sub;
+  $("euCdm").hidden = ouvert;
+  if (ouvert || isNaN(EU_FIN)) return;
+  let t = Math.max(0, Math.floor((EU_FIN - Date.now()) / 1000));
+  const j = Math.floor(t / 86400); t %= 86400; const h = Math.floor(t / 3600); t %= 3600; const mi = Math.floor(t / 60), se = t % 60, p = n => String(n).padStart(2, "0");
+  $("euCdm").textContent = j + "j " + p(h) + "h " + p(mi) + "m " + p(se) + "s";
+}
+$("rE").onclick = () => { if (!europeOuvert()) return; setRegion("eu"); setTimeout(() => goStep(2), 250); };
+majEurope(); setInterval(majEurope, 1000);
 
 // ---- Communauté : bouton du groupe + avis clients ----
 if (CONFIG.LIEN_GROUPE){ $("avxLien").href = CONFIG.LIEN_GROUPE; $("avxGrp").hidden = false; }
