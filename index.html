@@ -493,6 +493,8 @@ async function verifier(){
       etat.uid = uid; etat.pseudo = r.player_name || ("UID " + uid); etat.ok = true;
       $("pseudo").textContent = etat.pseudo; $("found").hidden = false; msg(""); monClassement(uid);
       ecrireComptes([{uid:uid, pseudo:etat.pseudo}].concat(lireComptes().filter(k => k.uid !== uid))); rendreComptes();
+    } else if (etat.region === "eu"){
+      msg("⚠️ Cet UID n'existe pas sur le serveur Europe.", "ko");
     } else if (r.valid === false){
       msg("❌ UID introuvable, vérifie ton ID Free Fire.", "ko");
     } else {
@@ -621,6 +623,7 @@ const MG = {
 "Appuie sur « Vérifier mon UID joueur ».":"Tsindrio ny « Hamarino ny UID-ko ».","❌ Entre ton UID Free Fire.":"❌ Ampidiro ny UID Free Fire-nao.",
 "❌ UID invalide : 9 à 15 chiffres, sans espace ni lettre.":"❌ UID diso : isa 9 hatramin'ny 15, tsy misy elanelana na litera.",
 "Vérification en cours...":"Eo am-pamarinana...","❌ UID introuvable, vérifie ton ID Free Fire.":"❌ Tsy hita ny UID, hamarino ny ID Free Fire-nao.",
+"⚠️ Cet UID n'existe pas sur le serveur Europe.":"⚠️ Tsy misy ity UID ity ao amin'ny serveur Europe.",
 "⚠️ Vérification momentanément impossible. Réessaie dans un instant.":"⚠️ Tsy afaka hamarina vetivety. Andramo indray afaka kelikely.",
 "Lien Chariow non configuré pour ce pack.":"Tsy mbola voalamina ny rohy Chariow ho an'ity pack ity.",
 "Le paiement est momentanément indisponible, réessaie dans un instant.":"Tsy azo atao vetivety ny fandoavana. Andramo indray afaka kelikely."
