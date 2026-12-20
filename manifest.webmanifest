@@ -1,0 +1,19 @@
+{
+  "name": "Diamond City Shop FF",
+  "short_name": "DCS FF",
+  "description": "Recharge Free Fire : diamants livrés en quelques minutes. Afrique, Madagascar et Europe.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "fr",
+  "background_color": "#000000",
+  "theme_color": "#07090F",
+  "categories": ["games", "shopping"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

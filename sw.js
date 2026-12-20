@@ -1,0 +1,22 @@
+// DCS FF — service worker minimal et sûr.
+// Il ne touche JAMAIS à /api/ (paiements, vérification UID, admin) ni aux sites externes.
+// Réseau d'abord : le client a toujours la dernière version du site ; le cache ne sert que hors connexion.
+const VERSION = "dcs-v1";
+const SHELL = ["/", "/icon-192.png", "/icon-512.png"];
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname === "/admin.html") return;
+  e.respondWith(
+    fetch(r).then((res) => {
+      if (res.ok && (r.mode === "navigate" || /\.(png|webmanifest|css|js)$/.test(u.pathname))) { const copie = res.clone(); caches.open(VERSION).then((c) => c.put(r, copie)); }
+      return res;
+    }).catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match("/") : Response.error())))
+  );
+});
