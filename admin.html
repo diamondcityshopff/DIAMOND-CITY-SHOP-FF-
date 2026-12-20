@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#07090F">
+<link rel="manifest" href="/manifest-admin.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/admin-icon-192.png">
+<link rel="apple-touch-icon" href="/admin-apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DCS Admin">
 <title>Administration — Diamond City Shop FF</title>
 <style>
 :root{--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--y:#FFC400;--ok:#2FD67B;--ko:#FF5A5A;--b:#1E6BFF}
@@ -600,5 +606,6 @@ $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("ok").clic
 $("quitter").onclick = () => sortir("");
 if (code) demarrer();
 </script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
 </body>
 </html>
