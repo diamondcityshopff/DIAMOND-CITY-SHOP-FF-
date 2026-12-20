@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#07090F">
-<link rel="manifest" href="/manifest-admin.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/admin-icon-192.png">
-<link rel="apple-touch-icon" href="/admin-apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DCS Admin">
 <title>Administration — Diamond City Shop FF</title>
 <style>
 :root{--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--y:#FFC400;--ok:#2FD67B;--ko:#FF5A5A;--b:#1E6BFF}
@@ -129,6 +123,14 @@ textarea{resize:vertical;min-height:70px}
 <div class="w">
 <div class="accueil"><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div><div class="d" id="date"></div><button type="button" class="gris" id="annVoir" hidden style="margin-top:8px;width:auto;padding:6px 12px;font-size:12px">👁 Voir l’annonce des admins</button></div>
 <div class="m" style="margin:10px 0"><span class="pt"></span><span id="etat">…</span></div>
+
+<section id="votes" hidden>
+<h2>🗳️ Sondage (fondateur)</h2>
+<p class="m" id="vQ" style="margin:0 0 10px"></p>
+<div id="vL"></div>
+<p class="m" id="vT" style="margin-top:10px"></p>
+<button type="button" class="gris" id="vR">↻ Actualiser</button>
+</section>
 
 <section id="finances" hidden>
 <h2>💰 Finances (fondateur)</h2>
@@ -325,7 +327,7 @@ function rendre(){
     }
     L.appendChild(d);
   });
-  if (role === "fondateur") finances();
+  if (role === "fondateur") { finances(); votes(); }
 }
 
 /* ---- Annonce aux administrateurs : 15 s, ✕ après 10 s, bouton après 15 s ---- */
@@ -359,7 +361,7 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      $("finances").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
+      $("finances").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
       if (role !== "fondateur" && !sessionStorage.getItem("ann")){ sessionStorage.setItem("ann", "1"); annonce(); }
       if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
@@ -600,12 +602,37 @@ $("supAnnuler").onclick = fermerSup;
 $("supMod").addEventListener("click", e => { if (e.target === $("supMod")) fermerSup(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fermerSup(); });
 
+async function votes() {
+  const L = $("vL"), T = $("vT");
+  try {
+    const r = await fetch("/api/vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+    const j = await r.json();
+    if (!r.ok) { T.textContent = "Résultats indisponibles."; return; }
+    $("vQ").textContent = "Question : " + j.question;
+    const rs = j.resultats || {}; let tot = 0;
+    j.options.forEach(o => tot += Number(rs[o.id]) || 0);
+    const lignes = j.options.map(o => ({ nom: o.nom, n: Number(rs[o.id]) || 0 })).sort((a, b) => b.n - a.n);
+    L.textContent = "";
+    lignes.forEach((x, i) => {
+      const pc = tot ? Math.round(x.n * 100 / tot) : 0;
+      const d = document.createElement("div"); d.style.cssText = "margin:0 0 9px";
+      const t = document.createElement("div"); t.style.cssText = "display:flex;justify-content:space-between;font-size:14px;margin-bottom:3px";
+      const a = document.createElement("span"); a.textContent = (i === 0 && x.n ? "🥇 " : "") + x.nom;
+      const b = document.createElement("b"); b.textContent = x.n + " vote" + (x.n > 1 ? "s" : "") + " · " + pc + " %";
+      t.append(a, b);
+      const barre = document.createElement("div"); barre.style.cssText = "height:8px;border-radius:6px;background:#2a2a2a;overflow:hidden";
+      const q = document.createElement("div"); q.style.cssText = "height:100%;background:#FF6B00;width:" + pc + "%";
+      barre.appendChild(q); d.append(t, barre); L.appendChild(d);
+    });
+    T.textContent = "Total : " + tot + " vote" + (tot > 1 ? "s" : "");
+  } catch (e) { T.textContent = "Résultats indisponibles."; }
+}
+$("vR").onclick = votes;
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
 $("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("ok").click(); });
 $("quitter").onclick = () => sortir("");
 if (code) demarrer();
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
 </body>
 </html>
