@@ -69,6 +69,32 @@ textarea{resize:vertical;min-height:70px}
 @media(min-width:700px){.grille{grid-template-columns:repeat(4,1fr)}.tuiles{grid-template-columns:repeat(6,1fr)}}
 .act{display:flex;gap:8px;margin-top:10px}.act button{flex:1;width:auto;padding:9px 10px;font-size:13px;background:#252C3F;border:0}
 .mod{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:20px}
+.mod.ann{z-index:60;background:#000d}
+.ann .mb{max-width:460px;position:relative;border:1.5px solid var(--y);background:linear-gradient(180deg,#171305,var(--p) 38%);box-shadow:0 0 40px #ffc40033;max-height:92vh;overflow:auto}
+.ann h2{font-size:19px;color:var(--y)}
+.ann p{margin:10px 0;font-size:14px;line-height:1.55;color:#e4e9f5}
+.ann .reg{display:grid;gap:6px;margin:10px 0}
+.ann .reg div{padding:9px 11px;border-radius:12px;font-size:13.5px;line-height:1.45}
+.ann .nok{background:#ff5a5a1c;border:1px solid #ff5a5a55}.ann .oui{background:#2fd67b1c;border:1px solid #2fd67b55}
+.ann ul{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.55;color:#e4e9f5}
+.ann .fin{font-weight:700;color:var(--y)}
+.ann .x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid var(--l);background:#0008;color:#fff;font-size:18px;cursor:pointer}
+.ann .bar{height:8px;border-radius:99px;background:#252C3F;overflow:hidden;margin-top:14px}.ann .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--y),#ff8a00)}
+.ann .cpt{font-size:12px;color:var(--m);text-align:center;margin-top:6px}
+.info-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid #ff8a3d;background:linear-gradient(135deg,#ff4d2e,#ff8a00);color:#fff;font-size:14px;font-weight:800;box-shadow:0 4px 18px #ff5a2e55;animation:infp 2.2s ease-in-out infinite}
+@keyframes infp{0%,100%{box-shadow:0 4px 18px #ff5a2e55}50%{box-shadow:0 4px 26px #ff5a2eaa}}
+@media(prefers-reduced-motion:reduce){.info-b{animation:none}}
+.inf .mb{max-width:460px;border:1.5px solid #ffb02e;background:linear-gradient(180deg,#1a1304,var(--p) 34%);max-height:92vh;overflow:auto}
+.inf h2{color:#ffc400;font-size:19px;margin:0 0 4px}.inf .sb{color:var(--m);font-size:13px;margin:0 0 12px}
+.inf .rg{border-radius:14px;padding:11px 12px;margin:8px 0;font-size:13.5px;line-height:1.5;color:#e4e9f5}
+.inf .rg b{display:block;margin-bottom:3px;font-size:14px}
+.inf .a{background:#1e6bff1c;border:1px solid #1e6bff66}.inf .b{background:#2fd67b1c;border:1px solid #2fd67b66}
+.inf table{width:100%;border-collapse:collapse;margin:6px 0 2px;font-size:12.5px}
+.inf th{color:var(--m);font-weight:700;text-align:left;padding:4px 6px 6px;border-bottom:1px solid var(--l)}
+.inf td{padding:7px 6px;border-bottom:1px solid #252C3F88;color:#e4e9f5}.inf td:last-child{font-weight:800}
+.inf .concl{margin:12px 0 0;padding:11px 12px;border-radius:14px;background:#ffc4001a;border:1px solid #ffc40066;font-size:13.5px;line-height:1.5;color:#fff}
+.inf .sig{margin:12px 0 0;color:var(--m);font-size:13px;text-align:right}.inf .sig b{color:#ffc400;letter-spacing:.5px}
+.vert{background:var(--ok);color:#04150c;border:0;margin-top:14px;font-size:15px}
 .mb{width:100%;max-width:420px;background:var(--p);border:1px solid var(--l);border-radius:20px;padding:20px}
 .mb h2{margin:0 0 6px}.mb .go,.mb .non,.mb .gris{margin-top:12px}.mb .d{color:var(--m);font-size:12px;margin:4px 2px 0}
 .gris{background:#252C3F;border:0}
@@ -95,7 +121,7 @@ textarea{resize:vertical;min-height:70px}
 </div></div>
 
 <div class="w">
-<div class="accueil"><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div><div class="d" id="date"></div></div>
+<div class="accueil"><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div><div class="d" id="date"></div><button type="button" class="gris" id="annVoir" hidden style="margin-top:8px;width:auto;padding:6px 12px;font-size:12px">👁 Voir l’annonce des admins</button></div>
 <div class="m" style="margin:10px 0"><span class="pt"></span><span id="etat">…</span></div>
 
 <section id="finances" hidden>
@@ -118,6 +144,7 @@ textarea{resize:vertical;min-height:70px}
 <div class="c">
 <input id="rUid" type="text" inputmode="numeric" placeholder="UID du joueur Free Fire" autocomplete="off">
 <button class="go" id="rVer" type="button">Vérifier l’UID</button>
+<button class="info-b" id="infB" type="button"><span aria-hidden="true">⚠️</span> Informations importantes</button>
 <p class="m" id="rMsg" style="min-height:18px;margin:8px 0 0"></p>
 <div id="rEtape" hidden>
 <div class="tuiles" id="rPacks"></div>
@@ -180,6 +207,32 @@ textarea{resize:vertical;min-height:70px}
 <div class="tuiles" id="tuiles"></div>
 <div id="liste"></div>
 </div>
+<div class="mod inf" id="infMod" hidden role="dialog" aria-modal="true" aria-labelledby="infT"><div class="mb">
+<h2 id="infT">⚠️ Important</h2>
+<p class="sb">Où faut-il recharger : sur le site principal ou sur le tableau admin ?</p>
+<div class="rg a"><b>🏷️ Le prix admin est plus bas</b>Recharge sur le <b style="display:inline">tableau admin</b>.</div>
+<div class="rg b"><b>🟰 Les prix sont les mêmes</b>Recharge sur le <b style="display:inline">site principal</b>.</div>
+<table><thead><tr><th>Exemple</th><th>Site principal</th><th>Tableau admin</th><th>Recharge</th></tr></thead><tbody>
+<tr><td>583 💎</td><td>3 900 F</td><td>3 500 F</td><td>Tableau admin</td></tr>
+<tr><td>110 💎</td><td>800 F</td><td>800 F</td><td>Site principal</td></tr></tbody></table>
+<div class="concl"><b>En résumé :</b> par défaut, recharge sur le site principal. Utilise le tableau admin seulement quand son prix est <b>plus bas</b> que celui du site principal.</div>
+<p class="sig">Merci pour la compréhension.<br><b>LONELY</b></p>
+<button type="button" class="go vert" id="infOk">Compris</button>
+</div></div>
+<div class="mod ann" id="annMod" hidden role="dialog" aria-modal="true" aria-labelledby="annT"><div class="mb">
+<button type="button" class="x" id="annX" hidden aria-label="Fermer">✕</button>
+<h2 id="annT">📢 Message important aux administrateurs</h2>
+<p><b>Chers administrateurs,</b></p>
+<p>Comme vous l’avez remarqué, notre site a besoin de <b>visibilité</b> et de <b>clients</b>. Sinon, ne venez pas vous plaindre si votre réclamation de gain est refusée ou prend du temps.</p>
+<p>Pour changer ça, il nous faut un <b>maximum de partages</b> :</p>
+<ul><li>Mettez les affiches sur votre <b>statut</b>.</li><li>Parlez du site à vos réufs, mais pas n’importe comment :</li></ul>
+<div class="reg"><div class="nok">🚫 « Réuf, j’ai un site. »</div><div class="oui">✅ « Réuf, j’ai rechargé sur un site, les prix sont bons hein, faut tester ! »</div></div>
+<ul><li>Besoin d’affiches ou de vidéos ? Elles sont toutes disponibles : vous n’avez qu’à <b>publier</b>.</li></ul>
+<p>Même si le site est bien personnalisé et que les prix sont bons, sans partage et sans bouche-à-oreille, <span class="fin">c’est zéro : le site reste dans le brouillon.</span></p>
+<p>Merci pour la compréhension ! 🙏</p>
+<div class="bar" id="annBar"><i></i></div><div class="cpt" id="annCpt"></div>
+<button type="button" class="go" id="annOk" hidden>OK, c’est compris</button>
+</div></div>
 <div class="mod" id="supMod" hidden role="dialog" aria-modal="true"><div class="mb">
 <h2>Que faire de cette recharge ?</h2>
 <p class="m" id="supInfo" style="margin:0"></p>
@@ -269,6 +322,29 @@ function rendre(){
   if (role === "fondateur") finances();
 }
 
+/* ---- Annonce aux administrateurs : 15 s, ✕ après 10 s, bouton après 15 s ---- */
+let annT = null;
+function annonce(){
+  const M = $("annMod"), X = $("annX"), OK = $("annOk"), B = $("annBar"), C = $("annCpt");
+  clearInterval(annT); M.hidden = false; X.hidden = true; OK.hidden = true; B.hidden = false; C.hidden = false; B.firstChild.style.width = "0%";
+  const t0 = Date.now();
+  const fin = () => { clearInterval(annT); M.hidden = true; };
+  X.onclick = fin; OK.onclick = fin;
+  const tour = () => {
+    const s = (Date.now() - t0) / 1000;
+    B.firstChild.style.width = Math.min(100, s / 15 * 100) + "%";
+    X.hidden = s < 10;
+    if (s >= 15){ B.hidden = true; C.hidden = true; OK.hidden = false; clearInterval(annT); }
+    else C.textContent = s < 10 ? "Lis bien ce message… (" + Math.ceil(15 - s) + " s)" : "Encore " + Math.ceil(15 - s) + " s";
+  };
+  tour(); annT = setInterval(tour, 250);
+}
+$("annVoir").onclick = annonce;
+$("infB").onclick = () => { $("infMod").hidden = false; $("infOk").focus(); };
+$("infOk").onclick = () => { $("infMod").hidden = true; };
+$("infMod").addEventListener("click", e => { if (e.target === $("infMod")) $("infMod").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("infMod").hidden = true; });
+
 async function charger(){
   try {
     const r = await fetch("/api/admin-commandes", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code})});
@@ -277,7 +353,8 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      $("finances").hidden = role !== "fondateur"; $("avisMod").hidden = false;
+      $("finances").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
+      if (role !== "fondateur" && !sessionStorage.getItem("ann")){ sessionStorage.setItem("ann", "1"); annonce(); }
       if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
     if (d.erreur){ $("etat").textContent = "Kora ne répond pas, nouvel essai…"; return; }
@@ -285,7 +362,7 @@ async function charger(){
   } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
 }
 function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden) chargerAvisMod(); }, 20000); }
-function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
+function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); sessionStorage.removeItem("ann"); clearInterval(annT); $("annMod").hidden = true; code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 /* ---- Recharge par un admin ---- */
 let rUid = "", rPack = "";
 const rMsg = (t, ko) => { $("rMsg").textContent = t; $("rMsg").style.color = ko ? "var(--ko)" : "var(--m)"; };
