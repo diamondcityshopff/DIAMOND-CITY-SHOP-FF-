@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const { redis, stockage, administrateurs, empreinte } = require('./admin-commandes.js');
 
 const TYPES = { affiche: 'Affiche (images + texte)', video: 'Vidéo + texte' };
-const MAX_IMG = 3, MAX_OCTETS_IMG = 450000; // par image (texte base64), ~330 Ko réels
+const MAX_IMG = 3, MAX_OCTETS_IMG = 260000, MAX_TOTAL = 720000; // texte base64 ; Upstash REST refuse les requêtes > 1 Mo
 const fin = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const lire = (r) => { const p = Array.isArray(r) ? r : Object.entries(r || {}).flat(); const o = {}; for (let i = 0; i + 1 < p.length; i += 2) o[p[i]] = p[i + 1]; return o; };
 
@@ -61,6 +61,14 @@ module.exports = async (req, res) => {
       const l = await tout();
       return res.status(200).json({ demandes: l, attente: l.filter((x) => x.statut === 'attente').length });
     }
+    if (action === 'aff_supprimer') {
+      const id = fin(b.id, 40), brut = await redis(['HGET', 'dcs:aff', id]);
+      if (!brut) return res.status(200).json({ ok: true });
+      const dem = JSON.parse(brut);
+      if (!fond && dem.admin !== admin.nom) return res.status(403).json({ erreur: 'acces' });
+      await redis(['HDEL', 'dcs:aff', id]); await redis(['DEL', 'dcs:affimg:' + id]);
+      return res.status(200).json({ ok: true });
+    }
     if (action === 'aff_images') {
       const id = fin(b.id, 40), brut = await redis(['HGET', 'dcs:aff', id]);
       if (!brut) return res.status(404).json({ erreur: 'introuvable' });
@@ -76,6 +84,7 @@ module.exports = async (req, res) => {
       const dem = JSON.parse(brut);
       const imgs = (Array.isArray(b.images) ? b.images : []).slice(0, MAX_IMG);
       for (const im of imgs) if (typeof im !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(im) || im.length > MAX_OCTETS_IMG) return res.status(200).json({ erreur: 'image' });
+      if (imgs.reduce((t, im) => t + im.length, 0) > MAX_TOTAL) return res.status(200).json({ erreur: 'image' });
       const texte = fin(b.texte, 1500).replace(/ {2,}/g, ' ');
       let lien = fin(b.lien, 300);
       if (lien && !/^https?:\/\//i.test(lien)) lien = '';
