@@ -97,7 +97,7 @@ textarea{resize:vertical;min-height:70px}
 .vert{background:var(--ok);color:#04150c;border:0;margin-top:14px;font-size:15px}
 .mb{width:100%;max-width:420px;background:var(--p);border:1px solid var(--l);border-radius:20px;padding:20px}
 .mb h2{margin:0 0 6px}.mb .go,.mb .non,.mb .gris{margin-top:12px}.mb .d{color:var(--m);font-size:12px;margin:4px 2px 0}
-.gris{background:#252C3F;border:0}
+.gris{background:#252C3F;border:0}.gris.on{outline:2px solid var(--y)}.gris small{font-weight:600;opacity:.7}
 </style>
 </head>
 <body>
@@ -123,6 +123,12 @@ textarea{resize:vertical;min-height:70px}
 <div class="w">
 <div class="accueil"><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div><div class="d" id="date"></div><button type="button" class="gris" id="annVoir" hidden style="margin-top:8px;width:auto;padding:6px 12px;font-size:12px">👁 Voir l’annonce des admins</button></div>
 <div class="m" style="margin:10px 0"><span class="pt"></span><span id="etat">…</span></div>
+
+<section id="activite" hidden>
+<h2>👥 Activité des admins (fondateur)</h2>
+<div id="actL"></div>
+<p class="m" style="margin-top:8px">Une visite = une connexion avec son code (au plus 1 toutes les 30 min).</p>
+</section>
 
 <section id="votes" hidden>
 <h2>🗳️ Sondage (fondateur)</h2>
@@ -200,6 +206,32 @@ textarea{resize:vertical;min-height:70px}
 <div id="gDemandes"></div>
 <h2>👥 Parts de l’équipe</h2>
 <table class="tab"><thead><tr><th>Admin</th><th>Part</th><th>Réclamé</th><th>Reste</th></tr></thead><tbody id="gEquipe"></tbody></table>
+</div>
+</div>
+</section>
+
+<section id="aff">
+<button class="gb" id="affBtn" type="button"><span>📢 Affiche pub</span><span class="gs" id="affSub">Demande une affiche ou une vidéo</span><span class="nb" id="affNb" hidden></span></button>
+<div id="affPanel" hidden>
+<div class="c" id="affForm">
+<div class="h"><b>Demander une affiche publicitaire</b></div>
+<p class="m" style="margin:6px 0 0">Publie tes disponibilités (packs, prix, horaires). Dis-nous ce que tu veux : on s’occupe du reste et on te livre ton visuel prêt à publier, avec le texte.</p>
+<span class="lab">Tu veux quoi ?</span>
+<div class="ligne" style="margin-top:8px"><button type="button" class="gris" id="affT1">🖼️ Affiche<br><small>images + texte</small></button><button type="button" class="gris" id="affT2">🎬 Vidéo<br><small>vidéo + texte</small></button></div>
+<div id="affSuite" hidden>
+<div id="affWaB" hidden><span class="lab">Ton numéro WhatsApp (avec l’indicatif)</span><input id="affWa" type="tel" inputmode="tel" maxlength="20" placeholder="Ex : +225 05 44 00 00 00"><p class="m" style="margin:6px 0 0">On t’envoie la vidéo directement sur ce numéro.</p></div>
+<span class="lab">Tes disponibilités / ce que tu veux (facultatif)</span>
+<textarea id="affMsg" maxlength="400" placeholder="Ex : packs 110 et 583, dispo tous les jours de 8h à 22h"></textarea>
+<button class="go" id="affOk" type="button">Envoyer ma demande</button>
+<p class="m" id="affRes" style="min-height:18px;margin:8px 0 0"></p>
+</div>
+</div>
+<h2>📨 Mes demandes d’affiche</h2>
+<div id="affMes"></div>
+<div id="affFond" hidden>
+<h2>📥 Demandes d’affiches des admins</h2>
+<p class="m" id="affFondMsg" style="min-height:16px;margin:0"></p>
+<div id="affDem"></div>
 </div>
 </div>
 </section>
@@ -361,7 +393,7 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      $("finances").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
+      if (!affInit){ affInit = true; affNb(); } $("finances").hidden = role !== "fondateur"; $("activite").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
       if (role !== "fondateur" && !sessionStorage.getItem("ann")){ sessionStorage.setItem("ann", "1"); annonce(); }
       if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
@@ -369,8 +401,8 @@ async function charger(){
     ventes = d.ventes || []; $("etat").textContent = "En direct · mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " (toutes les 5 s)"; rendre();
   } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
 }
-function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden) chargerAvisMod(); }, 20000); }
-function sortir(msg){ clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); sessionStorage.removeItem("ann"); clearInterval(annT); $("annMod").hidden = true; code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
+function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden) chargerAvisMod(); if (!document.hidden) affNb(); }, 20000); }
+function sortir(msg){ affInit = false; affSig = ""; affOuvert = false; $("affPanel").hidden = true; clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); sessionStorage.removeItem("ann"); clearInterval(annT); $("annMod").hidden = true; code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 /* ---- Recharge par un admin ---- */
 let rUid = "", rPack = "";
 const rMsg = (t, ko) => { $("rMsg").textContent = t; $("rMsg").style.color = ko ? "var(--ko)" : "var(--m)"; };
@@ -602,6 +634,141 @@ $("supAnnuler").onclick = fermerSup;
 $("supMod").addEventListener("click", e => { if (e.target === $("supMod")) fermerSup(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fermerSup(); });
 
+/* ---- Affiche pub : demandes des admins + activité ---- */
+let affInit = false, affType = "", affEtat = null, affSig = "", affOuvert = false;
+const AFF_LIB = {affiche:"🖼️ Affiche", video:"🎬 Vidéo"};
+async function apiExtra(action, extra){
+  let r;
+  try { r = await fetch("/api/admin-extra", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})}); }
+  catch(e){ throw new Error("reseau"); }
+  if (r.status === 401){ sortir("Code incorrect."); throw new Error("401"); }
+  let d = null; try { d = await r.json(); } catch(e){}
+  if (!d) throw new Error("http" + r.status);
+  return d;
+}
+const AFFERR = {stockage:"Stockage Vercel non activé.", whatsapp:"Numéro WhatsApp invalide (avec l’indicatif).", trop:"Tu as déjà 3 demandes en attente.", image:"Image refusée, réessaie.", vide:"Ajoute un texte, une image ou un lien.", indisponible:"Indisponible, réessaie."};
+function choisirType(t){
+  affType = t; $("affSuite").hidden = false; $("affWaB").hidden = t !== "video";
+  $("affT1").classList.toggle("on", t === "affiche"); $("affT2").classList.toggle("on", t === "video");
+}
+$("affT1").onclick = () => choisirType("affiche"); $("affT2").onclick = () => choisirType("video");
+$("affBtn").onclick = () => { affOuvert = !affOuvert; $("affPanel").hidden = !affOuvert; if (affOuvert) affNb(true); };
+$("affOk").onclick = async () => {
+  const res = $("affRes"); if (!affType) return;
+  res.textContent = "Envoi…"; res.style.color = "var(--m)"; $("affOk").disabled = true;
+  try {
+    const d = await apiExtra("aff_demander", {type: affType, whatsapp: $("affWa").value, message: $("affMsg").value});
+    if (d.ok){ res.textContent = "✅ Demande envoyée au fondateur."; res.style.color = "var(--ok)"; $("affMsg").value = ""; affSig = ""; await affNb(true); }
+    else { res.textContent = AFFERR[d.erreur] || "Erreur, réessaie."; res.style.color = "var(--ko)"; }
+  } catch(e){ if (e.message !== "401"){ res.textContent = "Connexion perdue, réessaie."; res.style.color = "var(--ko)"; } }
+  $("affOk").disabled = false;
+};
+function rapetisser(fichier){
+  return new Promise((ok, ko) => {
+    const u = URL.createObjectURL(fichier), im = new Image();
+    im.onload = () => {
+      const m = 1100, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      let q = 0.82, s = c.toDataURL("image/jpeg", q);
+      while (s.length > 420000 && q > 0.3){ q -= 0.1; s = c.toDataURL("image/jpeg", q); }
+      s.length > 440000 ? ko(new Error("lourde")) : ok(s);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error("illisible")); };
+    im.src = u;
+  });
+}
+function lienWa(n){ return "https://wa.me/" + String(n).replace(/\D/g, ""); }
+function carteAff(x, fond){
+  const d = el("div", "c"), h = el("div", "h");
+  h.append(el("b", null, (fond ? x.admin + " · " : "") + (AFF_LIB[x.type] || x.type)), el("span", "s " + (x.statut === "livree" ? "delivered" : "pending_payment"), x.statut === "livree" ? "Livrée" : "En attente"));
+  d.appendChild(h);
+  d.appendChild(el("div", "l", heure(x.date)));
+  if (x.type === "video" && x.whatsapp){
+    const l = el("div", "l", "📱 WhatsApp : "); const a = el("a", null, x.whatsapp); a.href = lienWa(x.whatsapp); a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--y)"; l.appendChild(a); d.appendChild(l);
+  }
+  if (x.message) d.appendChild(el("div", "l", "✉️ " + x.message));
+  if (x.statut === "livree"){
+    if (x.texte){
+      const t = el("div", "l", "📝 " + x.texte); t.style.whiteSpace = "pre-wrap"; d.appendChild(t);
+      const cp = el("button", "gris", "📋 Copier le texte"); cp.type = "button"; cp.style.marginTop = "8px";
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(x.texte); cp.textContent = "✅ Copié"; } catch(e){ cp.textContent = "Copie impossible"; } };
+      d.appendChild(cp);
+    }
+    if (x.lien){ const l = el("div", "l", "🔗 "); const a = el("a", null, x.lien); a.href = x.lien; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.color = "var(--y)"; l.appendChild(a); d.appendChild(l); }
+    if (x.nbImages){
+      const z = el("div"); z.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"; d.appendChild(z);
+      const b = el("button", "gris", "🖼️ Voir / télécharger les images (" + x.nbImages + ")"); b.type = "button"; b.style.marginTop = "8px";
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          const r = await apiExtra("aff_images", {id: x.id}); z.textContent = "";
+          (r.images || []).forEach((s, i) => {
+            const w = el("div"); w.style.cssText = "flex:1 1 140px;max-width:100%";
+            const im = el("img"); im.src = s; im.alt = "Affiche " + (i + 1); im.style.cssText = "width:100%;border-radius:10px;display:block";
+            const a = el("a", "gris", "⬇️ Télécharger"); a.href = s; a.download = "affiche-" + (i + 1) + ".jpg"; a.style.cssText = "display:block;text-align:center;margin-top:6px;padding:9px;border-radius:10px;text-decoration:none";
+            w.append(im, a); z.appendChild(w);
+          }); b.hidden = true;
+        } catch(e){ b.disabled = false; }
+      };
+      d.appendChild(b);
+    }
+  }
+  if (fond && x.statut === "attente"){
+    const t = el("textarea"); t.maxLength = 1500; t.placeholder = "Texte de l’affiche / de la publication pour " + x.admin;
+    const f = el("input"); f.type = "file"; f.accept = "image/*"; f.multiple = true; f.style.marginTop = "8px";
+    const lien = el("input"); lien.type = "url"; lien.maxLength = 300; lien.placeholder = "Lien (facultatif)"; lien.style.marginTop = "8px";
+    const note = el("p", "m", "Jusqu’à 3 images (réduites automatiquement)."); note.style.margin = "6px 0 0";
+    const ok = el("button", "go", "✅ Livrer à " + x.admin); ok.type = "button";
+    ok.onclick = async () => {
+      ok.disabled = true; $("affFondMsg").textContent = "Envoi…";
+      try {
+        const imgs = []; for (const fi of Array.from(f.files).slice(0, 3)) imgs.push(await rapetisser(fi));
+        const r = await apiExtra("aff_livrer", {id: x.id, texte: t.value, lien: lien.value, images: imgs});
+        if (r.erreur){ $("affFondMsg").textContent = AFFERR[r.erreur] || "Erreur, réessaie."; ok.disabled = false; return; }
+        $("affFondMsg").textContent = "✅ Livré."; affSig = ""; await affNb(true);
+      } catch(e){ if (e.message !== "401"){ $("affFondMsg").textContent = e.message === "lourde" || e.message === "illisible" ? "Une image est illisible ou trop lourde." : "Connexion perdue, réessaie."; ok.disabled = false; } }
+    };
+    d.append(t, f, note, lien, ok);
+  }
+  return d;
+}
+async function affNb(force){
+  try {
+    const fond = role === "fondateur";
+    const d = await apiExtra(fond ? "aff_liste" : "aff_mes");
+    if (d.erreur) return;
+    const liste = d.demandes || [], sig = JSON.stringify(liste);
+    const nb = fond ? (d.attente || 0) : liste.filter(x => x.statut === "livree" && !localStorage.getItem("affvu_" + x.id)).length;
+    $("affNb").hidden = !nb; $("affNb").textContent = fond ? nb + " demande" + (nb > 1 ? "s" : "") : nb + " nouveau" + (nb > 1 ? "x" : "");
+    if (affOuvert && !fond) liste.forEach(x => { if (x.statut === "livree") localStorage.setItem("affvu_" + x.id, "1"); });
+    if (affOuvert && (force || sig !== affSig)){
+      affSig = sig; $("affFond").hidden = !fond;
+      const M = $("affMes"), L = $("affDem"), ecrit = document.activeElement && document.activeElement.closest && document.activeElement.closest("#affDem");
+      const mes = liste.filter(x => x.admin === $("nom").textContent);
+      M.textContent = ""; if (!mes.length) M.appendChild(el("p", "m", "Aucune demande pour le moment.")); mes.forEach(x => M.appendChild(carteAff(x, false)));
+      if (fond && (force || !ecrit)){
+        L.textContent = ""; const tri = liste.slice().sort((a, b) => (a.statut === "attente" ? 0 : 1) - (b.statut === "attente" ? 0 : 1));
+        if (!tri.length) L.appendChild(el("p", "m", "Aucune demande pour le moment.")); tri.forEach(x => L.appendChild(carteAff(x, true)));
+      }
+    }
+    if (fond) activite();
+  } catch(e){}
+}
+async function activite(){
+  try {
+    const d = await apiExtra("visites"); if (!d.admins) return;
+    const L = $("actL"); L.textContent = "";
+    d.admins.slice().sort((a, b) => b.visites - a.visites).forEach(a => {
+      const c = el("div", "c"), h = el("div", "h");
+      h.append(el("b", null, a.nom + (a.fondateur ? " (fondateur)" : "")), el("span", "m", a.visites + " visite" + (a.visites > 1 ? "s" : "")));
+      c.appendChild(h); c.appendChild(el("div", "l", a.derniere ? "Dernière visite : " + heure(a.derniere) : "Jamais connecté"));
+      L.appendChild(c);
+    });
+  } catch(e){}
+}
+
 async function votes() {
   const L = $("vL"), T = $("vT");
   try {
@@ -629,7 +796,7 @@ async function votes() {
 }
 $("vR").onclick = votes;
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
-$("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); };
+$("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); fetch("/api/admin-extra", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action:"visite"})}).catch(() => {}); };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("ok").click(); });
 $("quitter").onclick = () => sortir("");
 if (code) demarrer();
