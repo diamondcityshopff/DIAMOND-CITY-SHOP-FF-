@@ -226,10 +226,10 @@ textarea{resize:vertical;min-height:70px}
 <p class="m" id="affRes" style="min-height:18px;margin:8px 0 0"></p>
 </div>
 </div>
-<h2>📨 Mes demandes d’affiche</h2>
+<h2 id="affMesT">📨 Mes demandes d’affiche</h2>
 <div id="affMes"></div>
 <div id="affFond" hidden>
-<h2>📥 Demandes d’affiches des admins</h2>
+<h2 style="margin-top:12px">📥 Demandes d’affiches des admins</h2>
 <p class="m" id="affFondMsg" style="min-height:16px;margin:0"></p>
 <div id="affDem"></div>
 </div>
@@ -652,7 +652,7 @@ function choisirType(t){
   $("affT1").classList.toggle("on", t === "affiche"); $("affT2").classList.toggle("on", t === "video");
 }
 $("affT1").onclick = () => choisirType("affiche"); $("affT2").onclick = () => choisirType("video");
-$("affBtn").onclick = () => { affOuvert = !affOuvert; $("affPanel").hidden = !affOuvert; if (affOuvert) affNb(true); };
+$("affBtn").onclick = () => { affOuvert = !affOuvert; $("affPanel").hidden = !affOuvert; $("affForm").hidden = role === "fondateur"; $("affMesT").hidden = $("affMes").hidden = role === "fondateur"; if (role === "fondateur") $("affPanel").prepend($("affFond")); if (affOuvert) affNb(true); };
 $("affOk").onclick = async () => {
   const res = $("affRes"); if (!affType) return;
   res.textContent = "Envoi…"; res.style.color = "var(--m)"; $("affOk").disabled = true;
@@ -667,13 +667,14 @@ function rapetisser(fichier){
   return new Promise((ok, ko) => {
     const u = URL.createObjectURL(fichier), im = new Image();
     im.onload = () => {
-      const m = 1100, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      let m = 1000, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas");
       c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(u);
-      let q = 0.82, s = c.toDataURL("image/jpeg", q);
-      while (s.length > 420000 && q > 0.3){ q -= 0.1; s = c.toDataURL("image/jpeg", q); }
-      s.length > 440000 ? ko(new Error("lourde")) : ok(s);
+      let q = 0.8, s = c.toDataURL("image/jpeg", q);
+      while (s.length > 230000 && q > 0.35){ q -= 0.1; s = c.toDataURL("image/jpeg", q); }
+      while (s.length > 230000 && c.width > 500){ c.width = Math.round(c.width * 0.8); c.height = Math.round(c.height * 0.8); const g2 = c.getContext("2d"); g2.fillStyle = "#fff"; g2.fillRect(0, 0, c.width, c.height); g2.drawImage(im, 0, 0, c.width, c.height); s = c.toDataURL("image/jpeg", 0.6); }
+      s.length > 255000 ? ko(new Error("lourde")) : ok(s);
     };
     im.onerror = () => { URL.revokeObjectURL(u); ko(new Error("illisible")); };
     im.src = u;
@@ -715,22 +716,31 @@ function carteAff(x, fond){
       d.appendChild(b);
     }
   }
+  if (!fond){
+    const sp = el("button", "non", "🗑 Supprimer ma demande"); sp.type = "button";
+    sp.onclick = async () => {
+      if (!sp.dataset.ok){ sp.dataset.ok = "1"; sp.textContent = "⚠️ Confirmer la suppression"; setTimeout(() => { delete sp.dataset.ok; sp.textContent = "🗑 Supprimer ma demande"; }, 4000); return; }
+      sp.disabled = true;
+      try { const r = await apiExtra("aff_supprimer", {id: x.id}); if (r.ok){ affSig = ""; await affNb(true); } else sp.disabled = false; } catch(e){ sp.disabled = false; }
+    };
+    d.appendChild(sp);
+  }
   if (fond && x.statut === "attente"){
     const t = el("textarea"); t.maxLength = 1500; t.placeholder = "Texte de l’affiche / de la publication pour " + x.admin;
     const f = el("input"); f.type = "file"; f.accept = "image/*"; f.multiple = true; f.style.marginTop = "8px";
     const lien = el("input"); lien.type = "url"; lien.maxLength = 300; lien.placeholder = "Lien (facultatif)"; lien.style.marginTop = "8px";
     const note = el("p", "m", "Jusqu’à 3 images (réduites automatiquement)."); note.style.margin = "6px 0 0";
-    const ok = el("button", "go", "✅ Livrer à " + x.admin); ok.type = "button";
+    const ok = el("button", "go", "✅ Livrer à " + x.admin); ok.type = "button"; const msg = el("p", "m", ""); msg.style.cssText = "min-height:18px;margin:8px 0 0";
     ok.onclick = async () => {
-      ok.disabled = true; $("affFondMsg").textContent = "Envoi…";
+      ok.disabled = true; msg.style.color = "var(--m)"; msg.textContent = "Envoi en cours…"; const dire = (t, bad) => { msg.textContent = t; msg.style.color = bad ? "var(--ko)" : "var(--ok)"; $("affFondMsg").textContent = ""; };
       try {
         const imgs = []; for (const fi of Array.from(f.files).slice(0, 3)) imgs.push(await rapetisser(fi));
         const r = await apiExtra("aff_livrer", {id: x.id, texte: t.value, lien: lien.value, images: imgs});
-        if (r.erreur){ $("affFondMsg").textContent = AFFERR[r.erreur] || "Erreur, réessaie."; ok.disabled = false; return; }
-        $("affFondMsg").textContent = "✅ Livré."; affSig = ""; await affNb(true);
-      } catch(e){ if (e.message !== "401"){ $("affFondMsg").textContent = e.message === "lourde" || e.message === "illisible" ? "Une image est illisible ou trop lourde." : "Connexion perdue, réessaie."; ok.disabled = false; } }
+        if (r.erreur){ dire(AFFERR[r.erreur] || "Erreur, réessaie.", true); ok.disabled = false; return; }
+        dire("✅ Livré."); affSig = ""; await affNb(true);
+      } catch(e){ if (e.message !== "401"){ dire(e.message === "lourde" || e.message === "illisible" ? "Une image est illisible ou trop lourde." : "Connexion perdue, réessaie.", true); ok.disabled = false; } }
     };
-    d.append(t, f, note, lien, ok);
+    d.append(t, f, note, lien, ok, msg);
   }
   return d;
 }
