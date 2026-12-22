@@ -45,6 +45,9 @@ module.exports = async (req, res) => {
       const deja = await redis(['EXISTS', 'dcs:topv:' + base]);
       if (Number(deja)) return res.status(200).json({ erreur: 'deja' });
       await redis(['EVAL', LUA_TOP, '4', 'dcs:topv:' + base, 'dcs:top:' + m, 'dcs:topn:' + m, 'dcs:topp:' + m, String(montant), uid, pseudo]);
+      // « Lonely vient de recharger » : alimente la petite notification du site (24 h, une fois par visiteur)
+      await redis(['LPUSH', 'dcs:feed', JSON.stringify({ id: crypto.randomBytes(5).toString('hex'), pseudo, ts: Date.now() })]);
+      await redis(['LTRIM', 'dcs:feed', '0', '29']);
       return res.status(200).json({ ok: true, mois: m });
     }
 
