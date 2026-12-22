@@ -132,6 +132,10 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 .tbl tr.r5 td{background-image:linear-gradient(100deg,#07261f 30%,#116653 50%,#07261f 70%)}
 @keyframes tblSh{0%{background-position:120% 0}100%{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.tpc-r,.tpc-r::after,.tbl tr.r1 td,.tbl tr.r2 td,.tbl tr.r3 td,.tbl tr.r4 td,.tbl tr.r5 td{animation:none}}
+.rcn{position:fixed;left:12px;bottom:84px;z-index:60;max-width:calc(100vw - 96px);display:flex;align-items:center;gap:10px;background:#10172a;border:1px solid #2f3b5e;border-left:3px solid var(--y,#f5c400);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:13px;line-height:1.35;color:#e8ecf8;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .35s,opacity .35s}
+.rcn.on{transform:none;opacity:1;pointer-events:auto}
+.rcn b{color:#fff}.rcn small{display:block;color:#9aa6c4;font-size:12px}
+@media (prefers-reduced-motion:reduce){.rcn{transition:none}}
 .tpc-moi{margin-top:10px;border:1px solid #7a5d12;background:#2a2108;border-radius:14px;padding:12px 14px;font-size:14px;color:#ffe9a8;line-height:1.5}
 .tpc-moi b{color:#fff}.tpc-bar{height:8px;border-radius:99px;background:#1b2236;overflow:hidden;margin-top:8px}.tpc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--y))}
 .acc{background:var(--p);border:1px solid var(--l);border-radius:14px;margin-top:10px;overflow:hidden}
@@ -1059,5 +1063,43 @@ s0.parentNode.insertBefore(s1,s0);
 <!--End of Tawk.to Script-->
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
 <script>(function(){var l=document.getElementById("lancement");if(!l||!document.documentElement.classList.contains("lance"))return;var f=function(){l.classList.add("fin");setTimeout(function(){document.documentElement.classList.remove("lance")},600)};l.onclick=f;setTimeout(f,2300)})();</script>
+
+<script>
+/* 🔔 « Lonely vient de recharger » : chaque visiteur voit une notification une seule fois, 24 h maximum */
+(function(){
+  var CLE = "dcs_vus", MAX_PAR_VISITE = 3, ouverte = false;
+  function lire(){ try { var v = JSON.parse(localStorage.getItem(CLE) || "{}"); return v && typeof v === "object" ? v : {}; } catch(e){ return {}; } }
+  function ecrire(v){ try { var now = Date.now(); Object.keys(v).forEach(function(k){ if (now - v[k] > 3 * 86400000) delete v[k]; }); localStorage.setItem(CLE, JSON.stringify(v)); } catch(e){} }
+  function depuis(ts){
+    var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (m < 1) return "à l’instant";
+    if (m < 60) return "il y a " + m + " min";
+    var h = Math.round(m / 60); return "il y a " + h + " h";
+  }
+  function montrer(e){
+    var n = document.createElement("div"); n.className = "rcn"; n.setAttribute("role", "status");
+    var ic = document.createElement("span"); ic.textContent = "🔥"; ic.style.fontSize = "20px";
+    var t = document.createElement("div"); var b = document.createElement("b"); b.textContent = e.pseudo;
+    t.append(b, " vient de recharger"); var s = document.createElement("small"); s.textContent = depuis(e.ts); t.appendChild(s);
+    n.append(ic, t); document.body.appendChild(n);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ n.classList.add("on"); }); });
+    var fin = function(){ n.classList.remove("on"); setTimeout(function(){ n.remove(); }, 400); };
+    n.onclick = fin; setTimeout(fin, 6500);
+  }
+  function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
+  async function lancer(){
+    var liste; try { liste = (await (await fetch("/api/recents")).json()).recents || []; } catch(e){ return; }
+    var vus = lire(), a_voir = liste.filter(function(e){ return !vus[e.id]; }).slice(0, MAX_PAR_VISITE), i = 0;
+    function suivant(){
+      if (i >= a_voir.length) return;
+      if (occupe()){ setTimeout(suivant, 5000); return; }
+      var e = a_voir[i++]; vus[e.id] = Date.now(); ecrire(vus); montrer(e);
+      setTimeout(suivant, 22000);
+    }
+    if (a_voir.length) setTimeout(suivant, 4500);
+  }
+  if (!/[?&]lancement/.test(location.search) && !/^\/admin/.test(location.pathname)) lancer();
+})();
+</script>
 </body>
 </html>
