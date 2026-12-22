@@ -211,7 +211,7 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 .stp{display:none}
 body[data-step="1"] .s1,body[data-step="2"] .s2,body[data-step="3"] .s3,body[data-step="4"] .s4{display:block;animation:stpIn .25s ease}
 @keyframes stpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-body:not([data-step="1"]) :is(.hero,.top,.warn,.tabs,#avxGrp){display:none!important}
+body:not([data-step="1"]) :is(.hero,.top,.warn,.tabs,#avxGrp,#inst){display:none!important}
 body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
 #rc{scroll-margin-top:72px}
 .wz{display:flex;align-items:center;gap:10px;margin-top:14px}
@@ -233,10 +233,20 @@ body:not([data-step="3"]) .bar,body:not(.avecpack) .bar{display:none!important}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(7,9,15,.9),rgba(7,9,15,.94)),url(/fond-app.jpg) center top/cover no-repeat;pointer-events:none}
 #lancement{display:none;position:fixed;inset:0;z-index:9999;background:#000 url(/fond-app.jpg) center/contain no-repeat;align-items:flex-end;justify-content:center;opacity:1;transition:opacity .5s ease;cursor:pointer}
 .lance #lancement{display:flex}#lancement.fin{opacity:0;pointer-events:none}
-#lancement i{display:block;width:56%;max-width:260px;height:5px;border-radius:99px;background:#ffffff33;margin-bottom:max(34px,env(safe-area-inset-bottom));overflow:hidden}
+#lancement i{display:block;width:56%;max-width:260px;height:5px;border-radius:99px;background:#ffffff33;margin-bottom:max(12px,env(safe-area-inset-bottom));overflow:hidden}
 #lancement i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#1E6BFF,#6fb6ff);animation:lnc 2.2s linear forwards}
 @keyframes lnc{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#lancement{transition:none}}
+.inst{display:flex;align-items:center;gap:12px;margin-top:14px;background:linear-gradient(120deg,#0b1a3d,#10172a);border:1px solid #2b5fd9;border-radius:16px;padding:12px 14px}
+.inst[hidden]{display:none}
+.inst img{width:44px;height:44px;border-radius:12px;flex:none}
+.inst .it{flex:1;min-width:0;font-size:13px;line-height:1.35;color:#c9d4f0}.inst .it b{display:block;color:#fff;font-size:15px}
+.inst button.ib{background:var(--y,#f5c400);color:#111;border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;flex:none;cursor:pointer}
+.inst button.ix{background:none;border:0;color:#8b97b8;font-size:20px;padding:4px;cursor:pointer;flex:none}
+.insm{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.insm[hidden]{display:none}
+.insm>div{background:#10172a;border:1px solid #2f3b5e;border-radius:18px;padding:18px;max-width:420px;width:100%;color:#e8ecf8;line-height:1.5;font-size:15px;margin-bottom:max(8px,env(safe-area-inset-bottom))}
+.insm b{color:#fff}.insm button{margin-top:12px;width:100%;background:var(--y,#f5c400);color:#111;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px}
 .promo{position:relative;overflow:hidden;margin-top:14px;border-radius:18px;border:1px solid #2b5fd9;background:linear-gradient(90deg,#050a18f2 0%,#050a18cc 48%,#050a1840 100%),url(/fond-app.jpg) center 44%/cover no-repeat;padding:14px 14px 14px 16px;box-shadow:0 6px 22px #1e6bff2e}
 .promo .tg{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(135deg,#ff3d3d,#ff8a00);padding:3px 9px;border-radius:99px;margin-bottom:7px}
 .promo h2{font-size:17px;line-height:1.25;font-weight:800;margin:0 0 4px;max-width:78%}.promo h2 span{color:var(--y)}
@@ -273,6 +283,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 
 <main class="w">
 <div class="bandeau" id="bandeau" hidden>⏳ Réapprovisionnement en cours : les recharges reprennent très bientôt. Merci de ta patience.</div>
+<div class="inst" id="inst" hidden><img src="/icon-192.png" alt=""><div class="it"><b>📲 Installe l’appli DIAMOND CITY SHOP FF</b>Plus rapide, en plein écran, directement sur ton téléphone.</div><button type="button" class="ib" id="instB">Installer</button><button type="button" class="ix" id="instX" aria-label="Fermer">✕</button></div>
 <div class="promo" id="promo"><span class="tg" id="prTg">🔥 NOUVEAU</span><h2 id="prT">Serveur <span>Europe</span> disponible</h2><p id="prP">110 💎 = 750 F · livraison en quelques minutes</p><button type="button" id="prB">Recharger sur Europe</button></div>
 <div class="vote" id="vote" hidden><button type="button" class="vh" id="voteH" aria-expanded="false"><span>🗳️ Quel jeu aimeriez-vous qu’on ajoute en premier ?</span><i id="voteTag">Voter</i></button><div class="vb" id="voteB" hidden></div></div>
 <div class="hero">
@@ -1099,6 +1110,27 @@ s0.parentNode.insertBefore(s1,s0);
     if (a_voir.length) setTimeout(suivant, 4500);
   }
   if (!/[?&]lancement/.test(location.search) && !/^\/admin/.test(location.pathname)) lancer();
+})();
+</script>
+<div class="insm" id="insM" hidden><div><b>Installer l’appli sur iPhone</b><br>1. Appuie sur le bouton <b>Partager</b> ⬆️ en bas de Safari.<br>2. Choisis <b>« Sur l’écran d’accueil »</b>.<br>3. Appuie sur <b>Ajouter</b>.<button type="button" id="insMx">OK, compris</button></div></div>
+<script>
+/* 📲 Bouton « Installer l'appli » : Android/Chrome = installation en 1 clic, iPhone = petit guide. Jamais dans l'appli déjà installée. */
+(function(){
+  var K = "dcs_inst_non", box = document.getElementById("inst"), evt = null;
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (!box || standalone || /[?&]lancement/.test(location.search)) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+  function masque(){ try { var t = Number(localStorage.getItem(K)); return t && Date.now() - t < 7 * 86400000; } catch(e){ return false; } }
+  function montrer(){ if (!masque()) box.hidden = false; }
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); evt = e; montrer(); });
+  window.addEventListener("appinstalled", function(){ box.hidden = true; evt = null; });
+  if (ios) montrer();
+  document.getElementById("instX").onclick = function(){ box.hidden = true; try { localStorage.setItem(K, String(Date.now())); } catch(e){} };
+  document.getElementById("instB").onclick = async function(){
+    if (evt){ evt.prompt(); try { var r = await evt.userChoice; if (r && r.outcome === "accepted") box.hidden = true; } catch(e){} evt = null; }
+    else if (ios){ document.getElementById("insM").hidden = false; }
+  };
+  document.getElementById("insMx").onclick = function(){ document.getElementById("insM").hidden = true; };
 })();
 </script>
 </body>

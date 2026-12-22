@@ -136,7 +136,7 @@ textarea{resize:vertical;min-height:70px}
 <input id="taUid" inputmode="numeric" maxlength="20" placeholder="UID du joueur">
 <input id="taPs" maxlength="24" placeholder="Pseudo" style="margin-top:8px">
 <input id="taMt" inputmode="numeric" maxlength="7" placeholder="Montant payé (F), ex. 800" style="margin-top:8px">
-<input id="taDt" type="date" style="margin-top:8px"><p class="m" style="margin:4px 0 0">Date de la vente (vide = aujourd’hui). Elle sert seulement à choisir le mois du Top.</p>
+<input id="taDt" type="date" style="margin-top:8px"><input id="taHr" type="time" style="margin-top:8px"><p class="m" style="margin:4px 0 0">Date et heure de la recharge (vide = maintenant). L’heure permet d’ajouter 2 recharges le même jour (ex. 22:00 puis 22:10) et sert à la notification « il y a X h ».</p>
 <button class="go" id="taOk" type="button">Ajouter au Top</button>
 <p class="m" id="taRes" style="min-height:18px;margin:8px 0 0"></p>
 </section>
@@ -793,8 +793,13 @@ async function activite(){
 $("taOk").onclick = async () => {
   const r = $("taRes"); r.style.color = "var(--m)"; r.textContent = "Envoi…"; $("taOk").disabled = true;
   try {
-    const d = await apiExtra("top_ajouter", {uid: $("taUid").value, pseudo: $("taPs").value, montant: $("taMt").value, date: $("taDt").value});
-    if (d.ok){ r.style.color = "var(--ok)"; r.textContent = "✅ Ajouté au Top de " + d.mois + "."; $("taMt").value = ""; $("taDt").value = ""; }
+    const d = await apiExtra("top_ajouter", (() => {
+      const dj = new Date(), auj = dj.getFullYear() + "-" + String(dj.getMonth() + 1).padStart(2, "0") + "-" + String(dj.getDate()).padStart(2, "0");
+      const date = $("taDt").value || auj, heure = $("taHr").value;
+      const ts = heure ? new Date(date + "T" + heure).getTime() : (date === auj ? Date.now() : new Date(date + "T12:00").getTime());
+      return {uid: $("taUid").value, pseudo: $("taPs").value, montant: $("taMt").value, date, heure, ts};
+    })());
+    if (d.ok){ r.style.color = "var(--ok)"; r.textContent = "✅ Ajouté au Top de " + d.mois + "."; $("taMt").value = ""; $("taDt").value = ""; $("taHr").value = ""; }
     else { r.style.color = "var(--ko)"; r.textContent = d.erreur === "deja" ? "Cette vente est déjà dans le Top." : d.erreur === "donnees" ? "Vérifie l’UID, le montant et la date." : "Erreur, réessaie."; }
   } catch(e){ if (e.message !== "401"){ r.style.color = "var(--ko)"; r.textContent = "Connexion perdue, réessaie."; } }
   $("taOk").disabled = false;
