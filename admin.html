@@ -130,6 +130,17 @@ textarea{resize:vertical;min-height:70px}
 <p class="m" style="margin-top:8px">Une visite = une connexion avec son code (au plus 1 toutes les 30 min).</p>
 </section>
 
+<section id="topAj" hidden>
+<h2>➕ Ajouter une vente au Top (fondateur)</h2>
+<p class="m" style="margin:0 0 8px">Pour une vente faite hors du site (ex. boutique Kora). Chaque vente compte une seule fois.</p>
+<input id="taUid" inputmode="numeric" maxlength="20" placeholder="UID du joueur">
+<input id="taPs" maxlength="24" placeholder="Pseudo" style="margin-top:8px">
+<input id="taMt" inputmode="numeric" maxlength="7" placeholder="Montant payé (F), ex. 800" style="margin-top:8px">
+<input id="taDt" type="date" style="margin-top:8px"><p class="m" style="margin:4px 0 0">Date de la vente (vide = aujourd’hui). Elle sert seulement à choisir le mois du Top.</p>
+<button class="go" id="taOk" type="button">Ajouter au Top</button>
+<p class="m" id="taRes" style="min-height:18px;margin:8px 0 0"></p>
+</section>
+
 <section id="votes" hidden>
 <h2>🗳️ Sondage (fondateur)</h2>
 <p class="m" id="vQ" style="margin:0 0 10px"></p>
@@ -393,7 +404,7 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      if (!affInit){ affInit = true; affNb(); } $("finances").hidden = role !== "fondateur"; $("activite").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
+      if (!affInit){ affInit = true; affNb(); } $("finances").hidden = role !== "fondateur"; $("activite").hidden = role !== "fondateur"; $("topAj").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
       if (role !== "fondateur" && !sessionStorage.getItem("ann")){ sessionStorage.setItem("ann", "1"); annonce(); }
       if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
@@ -778,6 +789,16 @@ async function activite(){
     });
   } catch(e){}
 }
+
+$("taOk").onclick = async () => {
+  const r = $("taRes"); r.style.color = "var(--m)"; r.textContent = "Envoi…"; $("taOk").disabled = true;
+  try {
+    const d = await apiExtra("top_ajouter", {uid: $("taUid").value, pseudo: $("taPs").value, montant: $("taMt").value, date: $("taDt").value});
+    if (d.ok){ r.style.color = "var(--ok)"; r.textContent = "✅ Ajouté au Top de " + d.mois + "."; $("taMt").value = ""; $("taDt").value = ""; }
+    else { r.style.color = "var(--ko)"; r.textContent = d.erreur === "deja" ? "Cette vente est déjà dans le Top." : d.erreur === "donnees" ? "Vérifie l’UID, le montant et la date." : "Erreur, réessaie."; }
+  } catch(e){ if (e.message !== "401"){ r.style.color = "var(--ko)"; r.textContent = "Connexion perdue, réessaie."; } }
+  $("taOk").disabled = false;
+};
 
 async function votes() {
   const L = $("vL"), T = $("vT");
