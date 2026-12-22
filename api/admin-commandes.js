@@ -35,7 +35,7 @@ function ventesGagnantes(ventes) {
 // Chaque vente n'est comptée qu'une seule fois (SET NX), puis ajoutée au total cumulé des gains
 const LUA = "if redis.call('SET',KEYS[1],ARGV[1],'NX') then redis.call('INCRBY',KEYS[2],ARGV[1]) end return 1";
 // Top clients du mois : chaque vente livrée du site (DCS-...) ajoute le montant payé et 1 recharge au joueur, pour le mois de la vente
-const LUA_TOP = "if redis.call('SET',KEYS[1],'1','NX') then redis.call('ZINCRBY',KEYS[2],ARGV[1],ARGV[2]) redis.call('HINCRBY',KEYS[3],ARGV[2],1) redis.call('HSET',KEYS[4],ARGV[2],ARGV[3]) redis.call('EXPIRE',KEYS[2],8000000) redis.call('EXPIRE',KEYS[3],8000000) redis.call('EXPIRE',KEYS[4],8000000) end return 1";
+const LUA_TOP = "if redis.call('SET',KEYS[1],'1','NX') then redis.call('ZINCRBY',KEYS[2],ARGV[1],ARGV[2]) redis.call('HINCRBY',KEYS[3],ARGV[2],1) redis.call('HSET',KEYS[4],ARGV[2],ARGV[3]) redis.call('EXPIRE',KEYS[2],8000000) redis.call('EXPIRE',KEYS[3],8000000) redis.call('EXPIRE',KEYS[4],8000000) redis.call('LPUSH',KEYS[5],ARGV[4]) redis.call('LTRIM',KEYS[5],0,29) end return 1";
 async function synchro(ventes) {
   if (!stockage()) return;
   const lot = ventesGagnantes(ventes);
@@ -44,7 +44,9 @@ async function synchro(ventes) {
   if (tops.length) {
     await redisLot(tops.map((v) => {
       const m = String(v.date).slice(0, 7); // AAAA-MM
-      return ['EVAL', LUA_TOP, '4', 'dcs:topv:' + v.base, 'dcs:top:' + m, 'dcs:topn:' + m, 'dcs:topp:' + m, String(Math.round(v.montant)), String(v.uid), String(v.pseudo || 'Joueur').slice(0, 24)];
+      const ts = Date.parse(v.date); // « Lonely vient de recharger » : une seule fois par vente (même verrou que le Top), heure = celle de la vente
+      const evt = JSON.stringify({ id: crypto.createHash('sha256').update(v.base).digest('hex').slice(0, 10), pseudo: String(v.pseudo || 'Joueur').slice(0, 24), ts: Number.isFinite(ts) ? ts : Date.now() });
+      return ['EVAL', LUA_TOP, '5', 'dcs:topv:' + v.base, 'dcs:top:' + m, 'dcs:topn:' + m, 'dcs:topp:' + m, 'dcs:feed', String(Math.round(v.montant)), String(v.uid), String(v.pseudo || 'Joueur').slice(0, 24), evt];
     }));
   }
 }
