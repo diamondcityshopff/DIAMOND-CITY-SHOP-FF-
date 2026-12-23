@@ -136,7 +136,7 @@ textarea{resize:vertical;min-height:70px}
 <input id="taUid" inputmode="numeric" maxlength="20" placeholder="UID du joueur">
 <input id="taPs" maxlength="24" placeholder="Pseudo" style="margin-top:8px">
 <input id="taMt" inputmode="numeric" maxlength="7" placeholder="Montant payé (F), ex. 800" style="margin-top:8px">
-<input id="taDt" type="date" style="margin-top:8px"><input id="taHr" type="time" style="margin-top:8px"><p class="m" style="margin:4px 0 0">Date et heure de la recharge (vide = maintenant). L’heure permet d’ajouter 2 recharges le même jour (ex. 22:00 puis 22:10) et sert à la notification « il y a X h ».</p>
+<input id="taPk" type="number" inputmode="numeric" placeholder="Diamants (ex. 110) — facultatif" style="margin-top:8px"><input id="taDt" type="date" style="margin-top:8px"><input id="taHr" type="time" style="margin-top:8px"><p class="m" style="margin:4px 0 0">Date et heure de la recharge (vide = maintenant). L’heure permet d’ajouter 2 recharges le même jour (ex. 22:00 puis 22:10) et sert à la notification « il y a X h ».</p>
 <button class="go" id="taOk" type="button">Ajouter au Top</button>
 <p class="m" id="taRes" style="min-height:18px;margin:8px 0 0"></p>
 </section>
@@ -650,7 +650,7 @@ let affInit = false, affType = "", affEtat = null, affSig = "", affOuvert = fals
 const AFF_LIB = {affiche:"🖼️ Affiche", video:"🎬 Vidéo"};
 async function apiExtra(action, extra){
   let r;
-  try { r = await fetch("/api/admin-extra", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})}); }
+  try { r = await fetch("/api/admin-commandes?f=extra", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})}); }
   catch(e){ throw new Error("reseau"); }
   if (r.status === 401){ sortir("Code incorrect."); throw new Error("401"); }
   let d = null; try { d = await r.json(); } catch(e){}
@@ -797,9 +797,9 @@ $("taOk").onclick = async () => {
       const dj = new Date(), auj = dj.getFullYear() + "-" + String(dj.getMonth() + 1).padStart(2, "0") + "-" + String(dj.getDate()).padStart(2, "0");
       const date = $("taDt").value || auj, heure = $("taHr").value;
       const ts = heure ? new Date(date + "T" + heure).getTime() : (date === auj ? Date.now() : new Date(date + "T12:00").getTime());
-      return {uid: $("taUid").value, pseudo: $("taPs").value, montant: $("taMt").value, date, heure, ts};
+      return {uid: $("taUid").value, pseudo: $("taPs").value, montant: $("taMt").value, pack: $("taPk").value, date, heure, ts};
     })());
-    if (d.ok){ r.style.color = "var(--ok)"; r.textContent = "✅ Ajouté au Top de " + d.mois + "."; $("taMt").value = ""; $("taDt").value = ""; $("taHr").value = ""; }
+    if (d.ok){ r.style.color = "var(--ok)"; r.textContent = "✅ Ajouté au Top de " + d.mois + "."; $("taMt").value = ""; $("taDt").value = ""; $("taHr").value = ""; $("taPk").value = ""; }
     else { r.style.color = "var(--ko)"; r.textContent = d.erreur === "deja" ? "Cette vente est déjà dans le Top." : d.erreur === "donnees" ? "Vérifie l’UID, le montant et la date." : "Erreur, réessaie."; }
   } catch(e){ if (e.message !== "401"){ r.style.color = "var(--ko)"; r.textContent = "Connexion perdue, réessaie."; } }
   $("taOk").disabled = false;
@@ -808,7 +808,7 @@ $("taOk").onclick = async () => {
 async function votes() {
   const L = $("vL"), T = $("vT");
   try {
-    const r = await fetch("/api/vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+    const r = await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
     const j = await r.json();
     if (!r.ok) { T.textContent = "Résultats indisponibles."; return; }
     $("vQ").textContent = "Question : " + j.question;
@@ -832,7 +832,7 @@ async function votes() {
 }
 $("vR").onclick = votes;
 PERIODES.forEach(([k, nom]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = nom; b.className = k === periode ? "on" : ""; b.onclick = () => { periode = k; document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", x === b)); finances(); }; $("per").appendChild(b); });
-$("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); fetch("/api/admin-extra", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action:"visite"})}).catch(() => {}); };
+$("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStorage.setItem("adm", code); $("err").textContent = ""; demarrer(); fetch("/api/admin-commandes?f=extra", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action:"visite"})}).catch(() => {}); };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("ok").click(); });
 $("quitter").onclick = () => sortir("");
 if (code) demarrer();

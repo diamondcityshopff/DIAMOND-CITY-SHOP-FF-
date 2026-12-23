@@ -82,6 +82,12 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:26px 16px}
 .boite{width:100%;max-width:400px;background:var(--p);border:1px solid var(--l);border-radius:22px;padding:26px 20px 18px;text-align:center;box-shadow:0 20px 60px #000a}
 .spin{width:46px;height:46px;margin:0 auto 12px;border:4px solid var(--l);border-top-color:var(--y);border-radius:50%;animation:tourne 1s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
 .boite h3{margin:0 0 10px;font-size:20px}.boite p{color:var(--m);margin:0 0 10px;font-size:14px}.boite .merci{color:#cfe0ff}
+.pz{padding:20px 18px 12px;border-color:#2b5fd9;background:linear-gradient(180deg,#0e1a3a,var(--p) 55%);max-height:calc(100dvh - 32px);overflow-y:auto}
+.pz-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#ffd24a;background:#2a2108;border:1px solid #7a5d12;border-radius:99px;padding:5px 12px;margin-bottom:10px}
+.pz h3{font-size:24px;line-height:1.2;margin:0 0 8px}.pz p{line-height:1.45;font-size:15px;margin:0 0 12px}.pz p b{color:#fff}
+.pz-ok{background:#0b1f17;border:1px solid #1d5a3e;color:#9ff0c6;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin-bottom:12px}
+.pz .wa{margin:0 0 4px}.pz .wa .m{font-size:14px}
+.bandeau.pb{display:flex;align-items:center;gap:10px;text-align:left}.bandeau.pb b{display:block;color:#fff}.bandeau.pb span{font-size:13px;color:#e8d9a4}
 .wa{margin:14px 0 4px;padding:12px;border:1px solid var(--l);border-radius:14px;background:#0b101b}.wa .m{margin:0 0 9px;font-size:13px;color:#cfe0ff}
 .wabtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#06260f;font-weight:900;font-size:17px;border-radius:12px;padding:12px;text-decoration:none}.wabtn svg{width:26px;height:26px;fill:#06260f}
 .lien{width:100%;background:none;border:0;color:var(--m);margin-top:8px;padding:8px;font:inherit;cursor:pointer;text-decoration:underline}
@@ -247,6 +253,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .insm[hidden]{display:none}
 .insm>div{background:#10172a;border:1px solid #2f3b5e;border-radius:18px;padding:18px;max-width:420px;width:100%;color:#e8ecf8;line-height:1.5;font-size:15px;margin-bottom:max(8px,env(safe-area-inset-bottom))}
 .insm b{color:#fff}.insm button{margin-top:12px;width:100%;background:var(--y,#f5c400);color:#111;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px}
+.vinv{position:fixed;top:68px;left:12px;right:12px;margin:0 auto;max-width:420px;z-index:55;display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#0b1a3d,#10172a);border:1px solid #2b5fd9;border-left:4px solid var(--y,#f5c400);border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);transform:translateY(-16px);opacity:0;pointer-events:none;transition:transform .35s,opacity .35s}
+.vinv.on{transform:none;opacity:1;pointer-events:auto}
+.vinv .vt{flex:1;min-width:0;font-size:13px;line-height:1.35;color:#c9d4f0}.vinv .vt b{display:block;color:#fff;font-size:14px}
+.vinv .vb{background:var(--y,#f5c400);color:#111;border:0;border-radius:10px;padding:9px 13px;font-weight:800;font-size:14px;flex:none;cursor:pointer}
+.vinv .vx{background:none;border:0;color:#8b97b8;font-size:18px;padding:4px 6px;flex:none;cursor:pointer}
+body:not([data-step="1"]) .vinv,.lance .vinv{display:none}
+@media (prefers-reduced-motion:reduce){.vinv{transition:none}}
 .promo{position:relative;overflow:hidden;margin-top:14px;border-radius:18px;border:1px solid #2b5fd9;background:linear-gradient(90deg,#050a18f2 0%,#050a18cc 48%,#050a1840 100%),url(/fond-app.jpg) center 44%/cover no-repeat;padding:14px 14px 14px 16px;box-shadow:0 6px 22px #1e6bff2e}
 .promo .tg{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(135deg,#ff3d3d,#ff8a00);padding:3px 9px;border-radius:99px;margin-bottom:7px}
 .promo h2{font-size:17px;line-height:1.25;font-weight:800;margin:0 0 4px;max-width:78%}.promo h2 span{color:var(--y)}
@@ -282,7 +295,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 <div class="brand"><b>DIAMOND CITY SHOP</b><span>FF · RECHARGE FREE FIRE</span></div><button class="mnu-b" id="mnuB" type="button" aria-label="Menu" aria-haspopup="dialog"><i></i></button></div></header>
 
 <main class="w">
-<div class="bandeau" id="bandeau" hidden>⏳ Réapprovisionnement en cours : les recharges reprennent très bientôt. Merci de ta patience.</div>
+<div class="bandeau pb" id="bandeau" hidden><div style="font-size:22px">⏳</div><div><b>Recharges en pause</b><span>Réapprovisionnement en cours. Retour très bientôt, merci de ta patience.</span></div></div>
 <div class="inst" id="inst" hidden><img src="/icon-192.png" alt=""><div class="it"><b>📲 Installe l’appli DIAMOND CITY SHOP FF</b>Plus rapide, en plein écran, directement sur ton téléphone.</div><button type="button" class="ib" id="instB">Installer</button><button type="button" class="ix" id="instX" aria-label="Fermer">✕</button></div>
 <div class="promo" id="promo"><span class="tg" id="prTg">🔥 NOUVEAU</span><h2 id="prT">Serveur <span>Europe</span> disponible</h2><p id="prP">110 💎 = 750 F · livraison en quelques minutes</p><button type="button" id="prB">Recharger sur Europe</button></div>
 <div class="vote" id="vote" hidden><button type="button" class="vh" id="voteH" aria-expanded="false"><span>🗳️ Quel jeu aimeriez-vous qu’on ajoute en premier ?</span><i id="voteTag">Voter</i></button><div class="vb" id="voteB" hidden></div></div>
@@ -422,13 +435,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!V.hidden)fermer()}
 })();
 </script>
 
-<div class="voile" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitre"><div class="boite">
-<div class="spin" aria-hidden="true"></div>
-<h3 id="pauseTitre">Réapprovisionnement en cours</h3>
-<p>Notre stock de diamants est en cours de mise à jour. Merci de patienter quelques minutes, puis de réessayer. Aucun paiement n’a été effectué.</p>
-<p class="merci">Merci pour ta confiance 💙 Nous faisons le maximum pour te livrer très vite.</p>
-<button class="go" id="pauseRetry" type="button" style="width:100%;margin-top:6px">Réessayer</button>
-<div class="wa"><div class="m">Envoie un message à <b>DIAMOND CITY SHOP FF</b></div><a class="wabtn" href="https://wa.me/2250544530596?text=Bonjour%20DIAMOND%20CITY%20SHOP%20FF%2C%20j%27ai%20besoin%20d%27aide%20pour%20ma%20recharge." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>0544530596</span></a></div>
+<div class="voile" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitre"><div class="boite pz">
+<span class="pz-tag">⏳ MAINTENANCE</span>
+<h3 id="pauseTitre">Recharges en pause</h3>
+<p><b>Cette pause est temporaire.</b> Nous réapprovisionnons notre stock de diamants. Retour très bientôt.</p>
+<div class="pz-ok">✔ Aucun paiement n’a été effectué</div>
+<div class="wa"><div class="m">Écris-nous pour être prévenu dès la reprise</div><a class="wabtn" href="https://wa.me/2250544530596?text=Bonjour%20DIAMOND%20CITY%20SHOP%20FF%2C%20j%27ai%20besoin%20d%27aide%20pour%20ma%20recharge." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>0544530596</span></a></div>
 <button class="lien" id="pauseClose" type="button">Fermer</button>
 </div></div>
 
@@ -458,7 +470,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!V.hidden)fermer()}
 const CONFIG = {
   // false = vraie vérification du pseudo via ton serveur (api/verifier-joueur.js). true = simulation.
   DEMO_MODE: false,
-  // true = MODE PAUSE : à activer quand le fournisseur est en pause. Les clients voient le message « Réapprovisionnement en cours » et ne peuvent pas payer.
+  // true = MODE PAUSE : à activer quand le fournisseur est en pause. Dès que le client choisit son serveur, il voit « Réapprovisionnement en cours » (avant de saisir son UID) et ne peut pas payer. Remets false pour rouvrir.
   PAUSE: false,
   // Petit message avant le paiement (il disparaît tout seul après 8 secondes). Laisse "" pour ne rien afficher.
   // Serveur Europe : date d'ouverture, heure du téléphone du client (AAAA-MM-JJTHH:MM:SS). Pour décaler l'ouverture, change seulement cette date.
@@ -635,8 +647,8 @@ function setRegion(r){
   $("payNote").textContent = r === "mg" ? "Tu termines le paiement sur la page sécurisée Chariow." : "Tu termines le paiement sur la page sécurisée.";
   renderPacks(); maj();
 }
-$("rA").onclick = () => { setRegion("af"); setTimeout(() => goStep(2), 250); };
-$("rM").onclick = () => { setRegion("mg"); setTimeout(() => goStep(2), 250); };
+$("rA").onclick = () => { if (CONFIG.PAUSE){ pause(); return; } setRegion("af"); setTimeout(() => goStep(2), 250); };
+$("rM").onclick = () => { if (CONFIG.PAUSE){ pause(); return; } setRegion("mg"); setTimeout(() => goStep(2), 250); };
 
 // Pays (serveur Afrique) : le prix et l'indicatif suivent le pays choisi
 PAYS.forEach(p => {
@@ -788,11 +800,10 @@ else if (q.get("paiement") === "ok"){
   try { const c = JSON.parse(localStorage.getItem("dcs_commande")); if (c && typeof c.pseudo === "string") $("succesPseudo").textContent = c.pseudo; } catch(e){}
 }
 // Fenêtre « Réapprovisionnement en cours »
-function pause(){ $("pause").hidden = false; $("pauseRetry").focus(); }
+function pause(){ $("pause").hidden = false; $("pauseClose").focus(); }
 function fermerPause(){ $("pause").hidden = true; }
 $("bandeau").hidden = !CONFIG.PAUSE;
 $("pauseClose").onclick = fermerPause;
-$("pauseRetry").onclick = () => { fermerPause(); if (!CONFIG.PAUSE) $("btnPayer").click(); else pause(); };
 $("pause").addEventListener("click", e => { if (e.target === $("pause")) fermerPause(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fermerPause(); });
 setRegion("af");
@@ -810,7 +821,7 @@ function majEurope(){
   const j = Math.floor(t / 86400); t %= 86400; const h = Math.floor(t / 3600); t %= 3600; const mi = Math.floor(t / 60), se = t % 60, p = n => String(n).padStart(2, "0");
   $("euCdm").textContent = j + "j " + p(h) + "h " + p(mi) + "m " + p(se) + "s";
 }
-$("rE").onclick = () => { if (!europeOuvert()) return; setRegion("eu"); setTimeout(() => goStep(2), 250); };
+$("rE").onclick = () => { if (!europeOuvert()) return; if (CONFIG.PAUSE){ pause(); return; } setRegion("eu"); setTimeout(() => goStep(2), 250); };
 majEurope(); setInterval(majEurope, 1000);
 // ---- Bannière d'accueil + barre du bas ----
 function majPromo(){
@@ -820,7 +831,7 @@ function majPromo(){
   $("prP").textContent = ouvert ? "110 💎 = 750 F · livraison en quelques minutes" : "Prépare-toi : ouverture le 20 décembre à minuit.";
   $("prB").textContent = ouvert ? "Recharger sur Europe" : "Voir les serveurs";
 }
-$("prB").onclick = () => { if (europeOuvert()){ setRegion("eu"); setTimeout(() => goStep(2), 250); } else { $("svCard").scrollIntoView({behavior:"smooth", block:"center"}); } };
+$("prB").onclick = () => { if (europeOuvert()){ if (CONFIG.PAUSE){ pause(); return; } setRegion("eu"); setTimeout(() => goStep(2), 250); } else { $("svCard").scrollIntoView({behavior:"smooth", block:"center"}); } };
 majPromo(); setInterval(majPromo, 30000);
 const bnav = id => document.getElementById(id);
 bnav("bnHome").onclick = () => { if (document.body.dataset.step !== "1") goStep(1); window.scrollTo({top:0, behavior:"smooth"}); };
@@ -856,7 +867,7 @@ bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
     go.onclick = async () => {
       envoi = true; dessiner();
       try {
-        const r = await (await fetch("/api/vote", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ d: jeton, choix: choisi }) })).json();
+        const r = await (await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ d: jeton, choix: choisi }) })).json();
         if (r && r.options && r.aVote) data = r;
       } catch(e){}
       envoi = false; dessiner();
@@ -865,10 +876,30 @@ bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
     TG.textContent = "Voter";
   }
   H.onclick = () => { const ouvert = B.hidden; B.hidden = !ouvert; H.setAttribute("aria-expanded", String(ouvert)); };
-  fetch("/api/vote?d=" + jeton).then(r => r.json()).then(d => {
+  fetch("/api/admin-commandes?f=vote&d=" + jeton).then(r => r.json()).then(d => {
     if (!d || d.erreur || !d.options) return;   // sondage indisponible : la carte reste cachée
     data = d; dessiner(); V.hidden = false;
+    if (!d.aVote) invite();
   }).catch(() => {});
+  // Petit message (sans bloquer la page) : invite le visiteur à voter, tant qu'il n'a pas voté
+  function invite(){
+    try { if (sessionStorage.getItem("dcs_vinv") || Date.now() - Number(localStorage.getItem("dcs_vinv_non") || 0) < 2 * 86400000) return; } catch(e){}
+    if (/[?&]lancement/.test(location.search)) return;
+    setTimeout(() => {
+      if (data.aVote || document.body.dataset.step !== "1") return;
+      try { sessionStorage.setItem("dcs_vinv", "1"); } catch(e){}
+      const n = el("div", "vinv"); n.setAttribute("role", "status");
+      const t = el("div", "vt"); t.append(el("b", "", "🗳️ Vote ton jeu préféré"), document.createTextNode("Quel jeu doit être ajouté en premier ?"));
+      const b = el("button", "vb", "Voter"); b.type = "button";
+      const x = el("button", "vx", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer");
+      n.append(t, b, x); document.body.appendChild(n);
+      requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add("on")));
+      const fin = () => { n.classList.remove("on"); setTimeout(() => n.remove(), 400); };
+      x.onclick = () => { try { localStorage.setItem("dcs_vinv_non", String(Date.now())); } catch(e){} fin(); };
+      b.onclick = () => { fin(); V.hidden = false; B.hidden = false; H.setAttribute("aria-expanded", "true"); V.scrollIntoView({behavior: "smooth", block: "center"}); };
+      setTimeout(fin, 14000);
+    }, 3000);
+  }
 })();
 
 
@@ -1091,7 +1122,7 @@ s0.parentNode.insertBefore(s1,s0);
     var n = document.createElement("div"); n.className = "rcn"; n.setAttribute("role", "status");
     var ic = document.createElement("span"); ic.textContent = "🔥"; ic.style.fontSize = "20px";
     var t = document.createElement("div"); var b = document.createElement("b"); b.textContent = e.pseudo;
-    t.append(b, " vient de recharger"); var s = document.createElement("small"); s.textContent = depuis(e.ts); t.appendChild(s);
+    t.append(b, " vient de recharger"); if (e.pack){ var bp = document.createElement("b"); bp.textContent = e.pack + " 💎"; t.append(" ", bp); } var s = document.createElement("small"); s.textContent = depuis(e.ts); t.appendChild(s);
     n.append(ic, t); document.body.appendChild(n);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ n.classList.add("on"); }); });
     var fin = function(){ n.classList.remove("on"); setTimeout(function(){ n.remove(); }, 400); };
@@ -1099,7 +1130,15 @@ s0.parentNode.insertBefore(s1,s0);
   }
   function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
   async function lancer(){
-    var liste; try { liste = (await (await fetch("/api/recents")).json()).recents || []; } catch(e){ return; }
+    var liste = [], jour = new Date().toDateString();
+    try { liste = (await (await fetch("/api/admin-commandes?f=recents")).json()).recents || []; } catch(e){}
+    try {
+      var av = (await (await fetch("/api/avis?recentes=1")).json()).recentes || [];
+      av.forEach(function(r){ var ts = new Date(r.date).getTime(); if (ts && r.pseudo) liste.push({ id: "a" + ts + String(r.pseudo).slice(0, 6), pseudo: String(r.pseudo).slice(0, 24), ts: ts, pack: Number(r.pack) > 0 ? Number(r.pack) : 0 }); });
+    } catch(e){}
+    liste = liste.filter(function(e){ return new Date(e.ts).toDateString() === jour; });
+    var vu2 = {}; liste = liste.filter(function(e){ var k = e.pseudo + "|" + Math.round(e.ts / 60000); if (vu2[k]) return false; vu2[k] = 1; return true; }).sort(function(a, b){ return b.ts - a.ts; });
+    if (!liste.length) return;
     var vus = lire(), a_voir = liste.filter(function(e){ return !vus[e.id]; }).slice(0, MAX_PAR_VISITE), i = 0;
     function suivant(){
       if (i >= a_voir.length) return;
