@@ -145,7 +145,10 @@ textarea{resize:vertical;min-height:70px}
 <h2>🗳️ Sondage (fondateur)</h2>
 <p class="m" id="vQ" style="margin:0 0 10px"></p>
 <div id="vL"></div>
-<p class="m" id="vT" style="margin-top:10px"></p>
+<p class="m" id="vT" style="margin:10px 0 18px"></p>
+<p class="m" id="vQ2" style="margin:0 0 10px"></p>
+<div id="vL2"></div>
+<p class="m" id="vT2" style="margin-top:10px"></p>
 <button type="button" class="gris" id="vR">↻ Actualiser</button>
 </section>
 
@@ -264,8 +267,8 @@ textarea{resize:vertical;min-height:70px}
 <div class="rg a"><b>🏷️ Le prix admin est plus bas</b>Recharge sur le <b style="display:inline">tableau admin</b>.</div>
 <div class="rg b"><b>🟰 Les prix sont les mêmes</b>Recharge sur le <b style="display:inline">site principal</b>.</div>
 <table><thead><tr><th>Exemple</th><th>Site principal</th><th>Tableau admin</th><th>Recharge</th></tr></thead><tbody>
-<tr><td>583 💎</td><td>3 900 F</td><td>3 500 F</td><td>Tableau admin</td></tr>
-<tr><td>110 💎</td><td>800 F</td><td>800 F</td><td>Site principal</td></tr></tbody></table>
+<tr><td>583 💎</td><td>3 600 F</td><td>3 600 F</td><td>Site principal</td></tr>
+<tr><td>110 💎</td><td>750 F</td><td>750 F</td><td>Site principal</td></tr></tbody></table>
 <div class="concl"><b>En résumé :</b> par défaut, recharge sur le site principal. Utilise le tableau admin seulement quand son prix est <b>plus bas</b> que celui du site principal.</div>
 <p class="sig">Merci pour la compréhension.<br><b>LONELY</b></p>
 <button type="button" class="go vert" id="infOk">Compris</button>
@@ -805,13 +808,14 @@ $("taOk").onclick = async () => {
   $("taOk").disabled = false;
 };
 
-async function votes() {
-  const L = $("vL"), T = $("vT");
+async function votes(){ await votes1("jeux1", "vQ", "vL", "vT"); await votes1("mode", "vQ2", "vL2", "vT2"); }
+async function votes1(sond, idQ, idL, idT) {
+  const L = $(idL), T = $(idT);
   try {
-    const r = await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+    const r = await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, s: sond }) });
     const j = await r.json();
     if (!r.ok) { T.textContent = "Résultats indisponibles."; return; }
-    $("vQ").textContent = "Question : " + j.question;
+    $(idQ).textContent = "Question : " + j.question;
     const rs = j.resultats || {}; let tot = 0;
     j.options.forEach(o => tot += Number(rs[o.id]) || 0);
     const lignes = j.options.map(o => ({ nom: o.nom, n: Number(rs[o.id]) || 0 })).sort((a, b) => b.n - a.n);

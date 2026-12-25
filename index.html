@@ -62,7 +62,16 @@ input:focus{outline:2px solid var(--b)}
 .pk{background:#0b101b;border:2px solid var(--l);border-radius:14px;padding:12px 6px;color:#fff;font:inherit;text-align:center;cursor:pointer;min-height:112px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
 .pk b{font-size:15px;line-height:1.2}.pk span{color:var(--y);font-weight:800;font-size:14px}
 .pk em{position:absolute;top:-9px;background:var(--y);color:#1a1400;font-style:normal;font-weight:900;font-size:10px;border-radius:99px;padding:2px 8px}
+.pvm{position:fixed;inset:0;z-index:95;background:rgba(3,6,16,.86);display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.pvm.on{opacity:1;pointer-events:auto}.pvm[hidden]{display:none}
+.pvb{position:relative;width:min(100%,380px);max-height:100%;border-radius:20px;overflow:hidden;background:#05080f;border:1px solid #2f3b5e;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pvb video{display:block;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 150px);object-fit:cover;background:#05080f}
+.pvb .px{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
+.pvb .ps{position:absolute;top:10px;left:10px;border:0;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:700 13px/1 Poppins,system-ui,sans-serif;padding:11px 14px;cursor:pointer}
+.pvb .pg{display:block;width:100%;border:0;padding:14px;font:800 15px/1 Poppins,system-ui,sans-serif;color:#1a1000;background:linear-gradient(135deg,#ffc400,#ff9100);cursor:pointer}
+.pvb .pbar{height:3px;background:#1b2440}.pvb .pbar i{display:block;height:100%;width:0;background:#ffc400}
 .pk.sel{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
+.pk .bs{text-decoration:none;font-size:11px;font-weight:800;color:#4ade80;background:#0f2a1b;border:1px solid #1f6b3f;border-radius:99px;padding:1px 8px;line-height:1.5}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pay .chip{padding:12px 6px;font-size:14px}.pay .chip.sel{border-color:var(--y);background:#241d05}
 .off{opacity:.4;pointer-events:none}
@@ -285,6 +294,7 @@ body:not([data-step="1"]) .promo{display:none!important}
 .vote .vr .t{height:10px;border-radius:99px;background:#252C3F;overflow:hidden}.vote .vr .t u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#a07bff);text-decoration:none}
 .vote .vr.moi .l span:first-child{color:#c9b6ff;font-weight:800}
 .vote .vn{margin:10px 0 0;font-size:12px;color:var(--m)}
+.vote.t2{border-color:#ffb300aa;background:linear-gradient(135deg,#2b210a 0%,var(--p) 70%)}.vote.t2 .vh i{background:#ffb300;color:#2b1c00}.vote.t2 .vo.on{border-color:#ffb300;background:#ffb30022}.vote.t2 .vo.on b{border-color:#ffb300}.vote.t2 .vgo{background:linear-gradient(135deg,#ffb300,#ff8f00);color:#2b1c00}.vote.t2 .vr.moi .l span:first-child{color:#ffd166}.vote.t2 .vr .t u{background:linear-gradient(90deg,#ffb300,#ff8f00)}
 body:not([data-step="1"]) .vote{display:none!important}
 </style>
 </head>
@@ -299,6 +309,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 <div class="inst" id="inst" hidden><img src="/icon-192.png" alt=""><div class="it"><b>📲 Installe l’appli DIAMOND CITY SHOP FF</b>Plus rapide, en plein écran, directement sur ton téléphone.</div><button type="button" class="ib" id="instB">Installer</button><button type="button" class="ix" id="instX" aria-label="Fermer">✕</button></div>
 <div class="promo" id="promo"><span class="tg" id="prTg">🔥 NOUVEAU</span><h2 id="prT">Serveur <span>Europe</span> disponible</h2><p id="prP">110 💎 = 750 F · livraison en quelques minutes</p><button type="button" id="prB">Recharger sur Europe</button></div>
 <div class="vote" id="vote" hidden><button type="button" class="vh" id="voteH" aria-expanded="false"><span>🗳️ Quel jeu aimeriez-vous qu’on ajoute en premier ?</span><i id="voteTag">Voter</i></button><div class="vb" id="voteB" hidden></div></div>
+<div class="vote t2" id="vote2" hidden><button type="button" class="vh" id="voteH2" aria-expanded="false"><span>🏆 DCS Cup : quel mode pour le tournoi ?</span><i id="voteTag2">Voter</i></button><div class="vb" id="voteB2" hidden></div></div>
 <div class="hero">
 <h1>Recharge <span>Free Fire</span> - Diamants FF Rapide et Fiable en <span>quelques minutes</span></h1>
 <p>Recharge tes diamants Free Fire partout en Afrique. Paiement simple avec Orange Money, Wave, MTN MoMo, MVola et Airtel Money.</p>
@@ -501,11 +512,13 @@ const CONFIG = {
 const IDS = [110,231,341,462,583,693,814,1045,1188,1771,2420];
 const PRIX = {
   mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
-  af: {110:800, 231:1700, 341:2400, 462:3200, 583:3700, 693:4400, 814:5150, 1045:7100, 1188:7650, 1771:10500, 2420:13650},
+  af: {110:750, 231:1600, 341:2300, 462:3200, 583:3600, 693:4300, 814:5100, 1045:7100, 1188:7600, 1771:10300, 2420:13600},
   // Serveur Europe (s'ouvre à la date EUROPE_DATE). Prix en F.
   eu: {110:750, 231:1650, 583:3650, 1188:7450, 2420:14250}
 };
 const IDS_EU = [110,231,583,1188,2420];
+// Packs dont le prix a baissé (serveur Afrique) : petit badge « −1 % » sous le prix
+const BAISSE = {110:1, 231:1, 341:1, 583:1, 693:1, 814:1, 1188:1, 1771:1, 2420:1};
 const PAIEMENTS = ["MVola","Orange Money","Airtel Money","Carte","Crypto"];
 // Pays du serveur Afrique. c = indicatif. Les prix restent en F pour tous les pays.
 const PAYS = [
@@ -533,7 +546,7 @@ function renderPacks(){
   (etat.region === "eu" ? IDS_EU : IDS).forEach(id => {
     const prix = prixDe(id), b = document.createElement("button");
     b.type = "button"; b.className = "pk" + (etat.pack && etat.pack.id === id ? " sel" : "");
-    b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>";
+    b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>" + ((etat.region === "af" && BAISSE[id] && (!local() || local().t === "af")) ? '<u class="bs">−1 %</u>' : "");
     b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150); };
     $("packs").appendChild(b);
   });
@@ -839,8 +852,8 @@ bnav("bnTop").onclick = () => window.dcsTop && window.dcsTop();
 bnav("bnAvis").onclick = () => window.dcsAvis && window.dcsAvis();
 bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
 // ---- Vote : quel jeu ajouter ? (1 vote par téléphone) ----
-(function(){
-  const V = document.getElementById("vote"), H = document.getElementById("voteH"), B = document.getElementById("voteB"), TG = document.getElementById("voteTag");
+function initVote(P){
+  const V = document.getElementById(P.v), H = document.getElementById(P.h), B = document.getElementById(P.b), TG = document.getElementById(P.t);
   let jeton = "";
   try { jeton = localStorage.getItem("dcs_vote") || ""; if (!/^[a-f0-9]{32}$/.test(jeton)){ jeton = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("dcs_vote", jeton); } }
   catch(e){ if (!jeton) jeton = Array.from({length:32}, () => Math.floor(Math.random() * 16).toString(16)).join(""); }
@@ -856,7 +869,7 @@ bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
         l.append(el("span", "", (o.id === data.aVote ? "✓ " : "") + o.nom), el("span", "", p + " % · " + n));
         const t = el("div", "t"), u = el("u"); u.style.width = p + "%"; t.appendChild(u); r.append(l, t); B.appendChild(r);
       });
-      B.appendChild(el("p", "vn", "Merci pour ton vote ! Le jeu le plus demandé sera ajouté en priorité."));
+      B.appendChild(el("p", "vn", P.merci));
       TG.textContent = "Résultats"; return;
     }
     data.options.forEach(o => {
@@ -867,7 +880,7 @@ bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
     go.onclick = async () => {
       envoi = true; dessiner();
       try {
-        const r = await (await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ d: jeton, choix: choisi }) })).json();
+        const r = await (await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ s: P.s, d: jeton, choix: choisi }) })).json();
         if (r && r.options && r.aVote) data = r;
       } catch(e){}
       envoi = false; dessiner();
@@ -876,10 +889,10 @@ bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
     TG.textContent = "Voter";
   }
   H.onclick = () => { const ouvert = B.hidden; B.hidden = !ouvert; H.setAttribute("aria-expanded", String(ouvert)); };
-  fetch("/api/admin-commandes?f=vote&d=" + jeton).then(r => r.json()).then(d => {
+  fetch("/api/admin-commandes?f=vote&s=" + P.s + "&d=" + jeton).then(r => r.json()).then(d => {
     if (!d || d.erreur || !d.options) return;   // sondage indisponible : la carte reste cachée
     data = d; dessiner(); V.hidden = false;
-    if (!d.aVote) invite();
+    if (!d.aVote && P.invite) invite();
   }).catch(() => {});
   // Petit message (sans bloquer la page) : invite le visiteur à voter, tant qu'il n'a pas voté
   function invite(){
@@ -900,7 +913,9 @@ bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
       setTimeout(fin, 14000);
     }, 3000);
   }
-})();
+}
+initVote({ s: "jeux1", v: "vote", h: "voteH", b: "voteB", t: "voteTag", invite: true, merci: "Merci pour ton vote ! Le jeu le plus demandé sera ajouté en priorité." });
+initVote({ s: "mode", v: "vote2", h: "voteH2", b: "voteB2", t: "voteTag2", invite: false, merci: "Merci pour ton vote ! Le mode le plus voté sera utilisé pour la DCS Cup." });
 
 
 
@@ -1149,6 +1164,30 @@ s0.parentNode.insertBefore(s1,s0);
     if (a_voir.length) setTimeout(suivant, 4500);
   }
   if (!/[?&]lancement/.test(location.search) && !/^\/admin/.test(location.pathname)) lancer();
+})();
+</script>
+<div class="pvm" id="pvm" hidden role="dialog" aria-modal="true" aria-label="Information sur les prix"><div class="pvb"><video id="pvv" playsinline muted preload="auto" poster="/fond-app.jpg"></video><button type="button" class="ps" id="pvs">🔇 Activer le son</button><button type="button" class="px" id="pvx" aria-label="Fermer">✕</button><div class="pbar"><i id="pvp"></i></div><button type="button" class="pg" id="pvg">Voir les nouveaux prix</button></div></div>
+<script>
+/* 🎬 Vidéo « baisse de prix » : le fichier se télécharge dès l'arrivée, la fenêtre s'ouvre toute seule (1 fois par jour), le client peut la fermer */
+(function(){
+  var CLE = "dcs_promo_prix1", box = document.getElementById("pvm"), v = document.getElementById("pvv");
+  if (!box || !v || /[?&]lancement/.test(location.search) || /^\/admin/.test(location.pathname)) return;
+  try { if (Date.now() - Number(localStorage.getItem(CLE) || 0) < 86400000) return; } catch(e){}
+  v.src = "/promo-prix.mp4"; v.load();   /* téléchargement automatique */
+  var pret = false; v.addEventListener("canplay", function(){ pret = true; });
+  function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
+  function fermer(){ box.classList.remove("on"); try { v.pause(); localStorage.setItem(CLE, String(Date.now())); } catch(e){} setTimeout(function(){ box.hidden = true; }, 300); }
+  function ouvrir(){
+    if (occupe() || !pret){ if (++essais < 30) setTimeout(ouvrir, 1500); return; }
+    box.hidden = false; requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.add("on"); }); });
+    var p = v.play(); if (p && p.catch) p.catch(function(){});
+  }
+  var essais = 0; setTimeout(ouvrir, 2500);
+  v.addEventListener("timeupdate", function(){ if (v.duration) document.getElementById("pvp").style.width = (v.currentTime / v.duration * 100) + "%"; });
+  v.addEventListener("ended", function(){ document.getElementById("pvg").focus(); });
+  document.getElementById("pvx").onclick = fermer; document.getElementById("pvg").onclick = fermer;
+  box.addEventListener("click", function(e){ if (e.target === box) fermer(); });
+  document.getElementById("pvs").onclick = function(){ v.muted = !v.muted; this.textContent = v.muted ? "🔇 Activer le son" : "🔊 Son activé"; if (v.paused) v.play().catch(function(){}); };
 })();
 </script>
 <div class="insm" id="insM" hidden><div><b>Installer l’appli sur iPhone</b><br>1. Appuie sur le bouton <b>Partager</b> ⬆️ en bas de Safari.<br>2. Choisis <b>« Sur l’écran d’accueil »</b>.<br>3. Appuie sur <b>Ajouter</b>.<button type="button" id="insMx">OK, compris</button></div></div>
