@@ -141,6 +141,16 @@ textarea{resize:vertical;min-height:70px}
 <p class="m" id="taRes" style="min-height:18px;margin:8px 0 0"></p>
 </section>
 
+<section id="rvSec" hidden>
+<h2>🤝 Revendeurs DCS ONLINE (fondateur)</h2>
+<div class="c"><div class="l" id="rvInfo">Chargement…</div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="rvPct" inputmode="decimal" placeholder="Marge %" style="margin:0;max-width:110px"><button class="go" id="rvPctOk" type="button" style="margin:0">Changer la marge</button></div>
+<p class="m" id="rvPctM" style="min-height:16px;margin:6px 0 0"></p></div>
+<div id="rvL"></div>
+<p class="m" id="rvM" style="min-height:18px;margin-top:8px"></p>
+<p class="m">Page des revendeurs : <b>/revendeur.html</b>. Ils créent leur clé eux-mêmes ; leur solde est à 0 tant que tu ne le crédites pas (après leur paiement Mobile Money).</p>
+</section>
+
 <section id="votes" hidden>
 <h2>🗳️ Sondage (fondateur)</h2>
 <p class="m" id="vQ" style="margin:0 0 10px"></p>
@@ -373,7 +383,7 @@ function rendre(){
     }
     L.appendChild(d);
   });
-  if (role === "fondateur") { finances(); votes(); }
+  if (role === "fondateur") { finances(); votes(); revendeurs(); }
 }
 
 /* ---- Annonce aux administrateurs : 15 s, ✕ après 10 s, bouton après 15 s ---- */
@@ -407,7 +417,7 @@ async function charger(){
     if (d.admin){
       role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
-      if (!affInit){ affInit = true; affNb(); } $("finances").hidden = role !== "fondateur"; $("activite").hidden = role !== "fondateur"; $("topAj").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
+      if (!affInit){ affInit = true; affNb(); } $("finances").hidden = role !== "fondateur"; $("activite").hidden = role !== "fondateur"; $("topAj").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("rvSec").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
       if (role !== "fondateur" && !sessionStorage.getItem("ann")){ sessionStorage.setItem("ann", "1"); annonce(); }
       if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
@@ -806,6 +816,63 @@ $("taOk").onclick = async () => {
     else { r.style.color = "var(--ko)"; r.textContent = d.erreur === "deja" ? "Cette vente est déjà dans le Top." : d.erreur === "donnees" ? "Vérifie l’UID, le montant et la date." : "Erreur, réessaie."; }
   } catch(e){ if (e.message !== "401"){ r.style.color = "var(--ko)"; r.textContent = "Connexion perdue, réessaie."; } }
   $("taOk").disabled = false;
+};
+
+
+// ---------- Revendeurs ----------
+async function apiRv(action, extra){
+  const r = await fetch("/api/admin-commandes?f=rvadmin", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code, action, ...extra})});
+  if (r.status === 401){ sortir("Code incorrect."); throw new Error("401"); }
+  let d = null; try { d = await r.json(); } catch(e){}
+  if (!d) throw new Error("http" + r.status);
+  return d;
+}
+const fF = n => Number(n || 0).toLocaleString("fr-FR") + " F";
+async function revendeurs(){
+  const L = $("rvL"); let d;
+  try { d = await apiRv("liste"); } catch(e){ if (e.message !== "401") $("rvInfo").textContent = "Indisponible."; return; }
+  if (!d.comptes){ $("rvInfo").textContent = "Indisponible."; return; }
+  $("rvInfo").textContent = "Marge actuelle : " + d.pct + " % · Solde Kora : " + (d.kora == null ? "—" : fF(d.kora)) + " · Recharge auto (Jèko) : " + (d.jeko ? "activée" : "pas encore activée");
+  const dus = d.comptes.reduce((t, c) => t + (c.solde || 0), 0);
+  $("rvInfo").textContent += " · Total des soldes revendeurs : " + fF(dus);
+  if (d.kora != null && d.kora < dus) $("rvInfo").textContent += " ⚠️ ATTENTION : ton solde Kora est plus bas que les soldes des revendeurs, recharge Kora pour que leurs commandes passent.";
+  $("rvPct").value = d.pct; L.textContent = "";
+  if (!d.comptes.length){ L.appendChild(el("p", "m", "Aucun revendeur pour le moment.")); return; }
+  d.comptes.forEach(c => {
+    const k = el("div", "c"), h = el("div", "h");
+    h.append(el("b", null, c.nom), el("span", "m", c.bloque ? "🚫 Bloqué" : "Actif"));
+    k.appendChild(h);
+    k.appendChild(el("div", "l", "Solde " + fF(c.solde) + " · " + c.livrees + " livrées · dépensé " + fF(c.depense) + " · ta marge " + fF(c.marge)));
+    k.appendChild(el("div", "l", "WhatsApp " + c.whatsapp + " · clé " + c.prefixe + "…"));
+    const mt = document.createElement("input"); mt.inputMode = "numeric"; mt.placeholder = "Montant à créditer (F)";
+    const row = el("div", null); row.style.cssText = "display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
+    const cr = el("button", "go", "Créditer"); cr.type = "button"; cr.style.margin = "0";
+    const hi = el("button", null, "Historique"); hi.type = "button";
+    const bl = el("button", null, c.bloque ? "Débloquer" : "Bloquer"); bl.type = "button";
+    row.append(cr, hi, bl); k.append(mt, row);
+    const det = el("div", "l"); k.appendChild(det);
+    cr.onclick = async () => {
+      const m = Number(mt.value); if (!Number.isInteger(m) || m < 100){ $("rvM").textContent = "Montant invalide."; return; }
+      if (!confirm("Créditer " + fF(m) + " à " + c.nom + " ?")) return;
+      cr.disabled = true; try { const r = await apiRv("credit", {id: c.id, montant: m}); $("rvM").textContent = r.ok ? "✅ " + c.nom + " : nouveau solde " + fF(r.solde) : "Erreur."; } catch(e){} revendeurs();
+    };
+    bl.onclick = async () => { try { await apiRv("bloquer", {id: c.id, bloque: !c.bloque}); } catch(e){} revendeurs(); };
+    hi.onclick = async () => {
+      det.textContent = "Chargement…";
+      try {
+        const r = await apiRv("detail", {id: c.id}); det.textContent = "";
+        (r.credits || []).forEach(x => det.appendChild(el("div", null, "💰 +" + fF(x.montant) + " · " + heure(x.ts) + " · par " + x.admin)));
+        (r.commandes || []).slice(0, 15).forEach(o => det.appendChild(el("div", null, heure(o.created_at) + " · " + o.product.name.replace("Free Fire — ", "") + " · UID " + o.player_id + " · " + fF(o.price) + " · " + (o.status === "delivered" ? "livrée" : o.status === "failed" ? "échec (rendu)" : "en cours"))));
+        if (!det.childNodes.length) det.textContent = "Rien pour le moment.";
+      } catch(e){ det.textContent = "Indisponible."; }
+    };
+    L.appendChild(k);
+  });
+}
+$("rvPctOk").onclick = async () => {
+  const v = Number($("rvPct").value.replace(",", ".")); const m = $("rvPctM");
+  if (!Number.isFinite(v) || v < 0 || v > 200){ m.textContent = "Entre 0 et 200."; return; }
+  try { const r = await apiRv("pct", {pct: v}); m.textContent = r.ok ? "✅ Marge : " + v + " %" : "Erreur."; } catch(e){} revendeurs();
 };
 
 async function votes(){ await votes1("jeux1", "vQ", "vL", "vT"); await votes1("mode", "vQ2", "vL2", "vT2"); }

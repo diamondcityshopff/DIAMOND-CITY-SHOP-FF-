@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DCS ONLINE · Espace revendeur</title>
+<style>
+:root{--o:#FF6B00;--bg:#0a0a0a;--c:#161616;--l:#2c2c2c;--t:#f2f2f2;--m:#9a9a9a;--ok:#4ade80;--ko:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo{font-weight:800;font-size:19px;letter-spacing:.5px}.logo b{color:var(--o)}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:16px}
+.m{color:var(--m);font-size:13px}
+.big{font-size:34px;font-weight:800;margin:2px 0 12px}
+input,select{width:100%;background:#0a0a0a;border:1px solid var(--l);border-radius:10px;color:var(--t);padding:12px;font:inherit;margin-top:6px}
+input:focus,select:focus{outline:2px solid var(--o);border-color:var(--o)}
+label{display:block;font-size:13px;color:var(--m);margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--l);background:#222;color:var(--t);padding:12px 14px;font-weight:700}
+button.p{background:var(--o);border-color:var(--o);color:#1a0a00;width:100%}
+button.s{background:transparent;border-color:var(--o);color:var(--o)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.g2 div{background:var(--c);border-radius:12px;padding:10px 12px}.g2 b{display:block;font-size:20px}
+.cle{display:flex;gap:8px;align-items:center}.cle code{flex:1;background:#0a0a0a;border-radius:8px;padding:10px;font-size:12.5px;word-break:break-all;color:#ddd}
+.msg{font-size:13px;min-height:18px;margin-top:8px}.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+.cmd{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--l);font-size:13.5px}.cmd:last-child{border:0}
+.st-delivered{color:var(--ok)}.st-failed{color:var(--ko)}.st-processing{color:#ffb27a}
+nav{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}nav button{flex:none;padding:9px 14px;font-size:14px}nav button.on{background:var(--o);border-color:var(--o);color:#1a0a00}
+pre{background:#0a0a0a;border:1px solid var(--l);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;line-height:1.5;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 4px;border-bottom:1px solid var(--l);text-align:left}th{color:var(--m);font-weight:600}
+td:last-child,th:last-child{text-align:right}
+.warn{background:#2a1a0e;border:1px solid #6b3a12;color:#ffc89c;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+[hidden]{display:none!important}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}.mod .card{width:100%;max-width:420px;margin:0}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><div class="logo"><b>DCS</b> ONLINE</div><button id="quit" class="s" hidden style="padding:8px 12px;font-size:13px">Quitter</button></div>
+
+<!-- Connexion -->
+<div id="vLogin">
+  <div class="card"><h2>Espace revendeur</h2>
+    <p class="m" style="margin:0">Recharge des diamants Free Fire pour tes clients, par API ou depuis cette page. Tu paies avec ton solde prépayé.</p>
+    <label for="inKey">J’ai déjà une clé API</label>
+    <input id="inKey" type="password" placeholder="dcs_live_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input id="inRest" type="checkbox" style="width:auto;margin:0"> Rester connecté sur cet appareil</label>
+    <button class="p" id="goKey" style="margin-top:12px">Me connecter</button>
+    <div class="msg" id="msgKey"></div>
+  </div>
+  <div class="card"><h2>Créer ma clé API</h2>
+    <label for="inNom">Ton nom ou nom de boutique</label><input id="inNom" maxlength="40" autocomplete="off">
+    <label for="inWa">Ton numéro WhatsApp (avec l’indicatif)</label><input id="inWa" inputmode="tel" placeholder="+225…" autocomplete="off">
+    <button class="p" id="goNew" style="margin-top:12px">Créer ma clé API</button>
+    <div class="msg" id="msgNew"></div>
+  </div>
+</div>
+
+<!-- Espace -->
+<div id="vApp" hidden>
+  <nav id="nav"><button data-v="home" class="on">Accueil</button><button data-v="cmd">Commander</button><button data-v="px">Mes prix</button><button data-v="doc">Documentation</button></nav>
+
+  <section id="home">
+    <div class="card"><div class="m">Solde disponible</div><div class="big" id="sol">—</div>
+      <button class="p" id="btRech">Recharger mon solde</button><div class="msg" id="msgRech"></div></div>
+    <div class="card"><div class="m" style="margin-bottom:6px">Ma clé API</div>
+      <div class="cle"><code id="cleTxt">dcs_live_••••</code></div>
+      <div class="m" style="margin-top:6px">Pour des raisons de sécurité, la clé complète n’est plus affichée après sa création.</div>
+      <button class="s" id="btRot" style="margin-top:10px;width:100%">Générer une nouvelle clé</button><div class="msg" id="msgRot"></div></div>
+    <div class="g2"><div><span class="m">Livrées</span><b id="stN">0</b></div><div><span class="m">Dépensé</span><b id="stD">0 F</b></div></div>
+    <div class="card"><h2>Dernières commandes</h2><div id="hist" class="m">Chargement…</div></div>
+  </section>
+
+  <section id="cmd" hidden>
+    <div class="card"><h2>Nouvelle recharge</h2>
+      <label for="pk">Pack</label><select id="pk"></select>
+      <label for="uid">UID du joueur</label><input id="uid" inputmode="numeric" autocomplete="off" placeholder="Ex : 123456789">
+      <div class="row" style="margin-top:12px"><button id="btChk">Vérifier le joueur</button><button class="p" id="btCmd">Commander</button></div>
+      <div class="msg" id="msgCmd"></div>
+    </div>
+  </section>
+
+  <section id="px" hidden><div class="card"><h2>Mes prix</h2><table><thead><tr><th>Pack</th><th>Ton prix</th></tr></thead><tbody id="pxT"></tbody></table><p class="m">Ces prix sont ceux débités de ton solde. Ils peuvent changer : relis-les avant de vendre.</p></div></section>
+
+  <section id="doc" hidden>
+    <div class="card"><h2>API DCS ONLINE</h2>
+      <p class="m" style="margin:0">Toutes les requêtes se font côté serveur avec ta clé dans l’en-tête <b>X-API-Key</b>. Ne mets jamais ta clé dans un site public ou une appli. 120 appels par minute maximum.</p>
+      <div class="warn">Une même <b>reference</b> ne livre et ne débite jamais deux fois : tu peux réessayer sans risque après une erreur réseau.</div>
+      <h2 style="margin-top:16px">Adresse</h2><pre id="dBase"></pre>
+      <h2>Routes</h2>
+      <table><tbody>
+        <tr><td>GET &nbsp;<b>balance</b></td><td>solde</td></tr>
+        <tr><td>GET &nbsp;<b>products</b></td><td>articles et prix</td></tr>
+        <tr><td>POST <b>check-player</b></td><td>vérifier un UID</td></tr>
+        <tr><td>POST <b>orders</b></td><td>commander</td></tr>
+        <tr><td>GET &nbsp;<b>orders</b></td><td>50 dernières</td></tr>
+        <tr><td>GET &nbsp;<b>orders&amp;reference=…</b></td><td>suivre</td></tr>
+        <tr><td>POST <b>topups</b></td><td>recharger le solde</td></tr>
+      </tbody></table>
+      <h2 style="margin-top:16px">Exemple : commander</h2>
+      <pre id="dEx"></pre>
+      <p class="m">Réponse : <code>order.status</code> vaut <b>delivered</b>, <b>processing</b> (relire toutes les 10 à 30 s) ou <b>failed</b> (montant déjà rendu sur ton solde). Ajoute <code>"test": true</code> pour essayer sans débit.</p>
+      <h2>Erreurs</h2>
+      <table><tbody>
+        <tr><td>401</td><td>clé invalide</td></tr><tr><td>402</td><td>solde insuffisant</td></tr><tr><td>403</td><td>compte suspendu</td></tr>
+        <tr><td>404</td><td>article ou commande inconnu</td></tr><tr><td>422</td><td>UID inexistant (rien débité)</td></tr><tr><td>429</td><td>trop d’appels</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- Recharge du solde -->
+<div class="mod" id="mRech" hidden><div class="card">
+  <h2>Recharger mon solde</h2>
+  <label for="rMt">Montant (de 1 000 à 500 000 F)</label><input id="rMt" inputmode="numeric" placeholder="10000">
+  <label for="rMy">Moyen de paiement</label>
+  <select id="rMy"><option value="orange">Orange Money</option><option value="mtn">MTN MoMo</option><option value="wave">Wave</option><option value="moov">Moov Money</option><option value="djamo">Djamo</option></select>
+  <div class="row" style="margin-top:12px"><button id="rNo">Annuler</button><button class="p" id="rOk">Payer</button></div>
+  <div class="msg" id="rMsg"></div>
+</div></div>
+
+<script>
+(function(){
+  var API = "/api/admin-commandes?f=v1&r=", WA = "0544530596", cle = "", prods = [], etat = {};
+  var $ = function(i){ return document.getElementById(i); };
+  var fmt = function(n){ return Number(n || 0).toLocaleString("fr-FR") + " F"; };
+  function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+  function stock(k){ try { return localStorage.getItem("dcs_rv_cle") || sessionStorage.getItem("dcs_rv_cle") || ""; } catch(e){ return ""; } }
+  function garder(k, rest){ try { if (rest) localStorage.setItem("dcs_rv_cle", k); else sessionStorage.setItem("dcs_rv_cle", k); } catch(e){} }
+  function oublier(){ try { localStorage.removeItem("dcs_rv_cle"); sessionStorage.removeItem("dcs_rv_cle"); } catch(e){} }
+  async function appel(route, opt, extra){
+    opt = opt || {}; var h = {"X-API-Key": cle};
+    if (opt.body) h["Content-Type"] = "application/json";
+    var r = await fetch(API + route + (extra || ""), { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    var d = {}; try { d = await r.json(); } catch(e){}
+    return { s: r.status, d: d };
+  }
+  function msg(id, texte, ok){ var m = $(id); m.textContent = texte || ""; m.className = "msg " + (ok ? "ok" : "ko"); }
+
+  // --- connexion
+  async function entrer(k, rest){
+    cle = k.trim(); var r = await appel("account");
+    if (r.s !== 200){ cle = ""; return false; }
+    garder(cle, rest); etat = r.d; $("vLogin").hidden = true; $("vApp").hidden = false; $("quit").hidden = false;
+    $("cleTxt").textContent = (etat.key_prefix || "dcs_live_") + "••••••••••••••••••••";
+    majCompte(r.d); charger(); return true;
+  }
+  $("goKey").onclick = async function(){
+    var k = $("inKey").value.trim(); if (!/^dcs_live_[a-f0-9]{32}$/.test(k)){ msg("msgKey", "Clé invalide.", false); return; }
+    this.disabled = true; msg("msgKey", "Connexion…", true);
+    var ok = await entrer(k, $("inRest").checked); if (!ok) msg("msgKey", "Clé inconnue ou désactivée.", false); this.disabled = false;
+  };
+  $("goNew").onclick = async function(){
+    this.disabled = true; msg("msgNew", "Création…", true);
+    try {
+      var r = await fetch(API + "signup", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ nom: $("inNom").value, whatsapp: $("inWa").value }) });
+      var d = await r.json();
+      if (r.status === 201){
+        var k = d.api_key; $("msgNew").textContent = ""; var b = $("goNew").parentNode;
+        b.textContent = ""; b.appendChild(el("h2", "", "Ta clé API"));
+        var c = el("div", "cle"), code = el("code", "", k), cp = el("button", "s", "Copier"); cp.onclick = function(){ try { navigator.clipboard.writeText(k); cp.textContent = "Copié"; } catch(e){} };
+        c.append(code, cp); b.appendChild(c); b.appendChild(el("div", "warn", "Copie-la et garde-la en lieu sûr : elle ne sera plus jamais affichée en entier."));
+        var go = el("button", "p", "J’ai copié ma clé, continuer"); go.style.marginTop = "12px"; go.onclick = function(){ entrer(k, true); }; b.appendChild(go); return;
+      }
+      msg("msgNew", (d.error && d.error.message) || "Erreur, réessaie.", false);
+    } catch(e){ msg("msgNew", "Connexion perdue, réessaie.", false); }
+    this.disabled = false;
+  };
+  $("quit").onclick = function(){ oublier(); location.reload(); };
+
+  // --- navigation
+  document.querySelectorAll("#nav button").forEach(function(b){ b.onclick = function(){
+    document.querySelectorAll("#nav button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    ["home","cmd","px","doc"].forEach(function(s){ $(s).hidden = s !== b.dataset.v; });
+  }; });
+
+  function majCompte(a){ $("sol").textContent = fmt(a.balance); $("stN").textContent = a.delivered_orders || 0; $("stD").textContent = fmt(a.total_spent); }
+  async function solde(){ var r = await appel("account"); if (r.s === 200){ etat = r.d; majCompte(r.d); } }
+  async function historique(){
+    var r = await appel("orders"), H = $("hist"); if (r.s !== 200) return; H.textContent = "";
+    if (!r.d.orders.length){ H.textContent = "Aucune commande pour le moment."; return; }
+    r.d.orders.slice(0, 15).forEach(function(o){
+      var l = el("div", "cmd"), a = el("span", "", o.product.name.replace("Free Fire — ", "") + " · " + String(o.player_id).replace(/^(.{3}).*(.{3})$/, "$1…$2"));
+      var s = el("span", "st-" + o.status, o.status === "delivered" ? "Livrée" : o.status === "failed" ? "Échec (rendu)" : "En cours"); l.append(a, s); H.appendChild(l);
+    });
+  }
+  async function produits(){
+    var r = await appel("products"); if (r.s !== 200) return; prods = r.d.products;
+    var pk = $("pk"), T = $("pxT"); pk.textContent = ""; T.textContent = "";
+    prods.forEach(function(p){
+      var o = el("option", "", p.name + " : " + fmt(p.price)); o.value = p.id; pk.appendChild(o);
+      var tr = el("tr"); tr.append(el("td", "", p.name), el("td", "", fmt(p.price))); T.appendChild(tr);
+    });
+  }
+  function charger(){ produits(); historique(); doc(); }
+  function doc(){
+    var base = location.origin + "/api/admin-commandes?f=v1&r=";
+    $("dBase").textContent = base + "<route>\nEn-tête : X-API-Key: dcs_live_…";
+    $("dEx").textContent = 'curl -X POST "' + base + 'orders" \\\n  -H "X-API-Key: dcs_live_VOTRE_CLE" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"product_id":"p_…","player_id":"123456789","reference":"CMD-0042"}\'';
+  }
+
+  // --- commander
+  $("btChk").onclick = async function(){
+    var uid = $("uid").value.trim(); if (!uid){ msg("msgCmd", "Saisis l’UID.", false); return; }
+    this.disabled = true; var r = await appel("check-player", { method: "POST", body: { player_id: uid, product_id: $("pk").value } }); this.disabled = false;
+    if (r.d.valid === true) msg("msgCmd", "Joueur trouvé : " + (r.d.player_name || "OK"), true);
+    else if (r.d.valid === false) msg("msgCmd", "Cet UID n’existe pas.", false);
+    else msg("msgCmd", "Vérification impossible pour le moment. Tu peux quand même commander.", false);
+  };
+  $("btCmd").onclick = async function(){
+    var uid = $("uid").value.trim(); if (!uid){ msg("msgCmd", "Saisis l’UID.", false); return; }
+    var p = prods.filter(function(x){ return x.id === $("pk").value; })[0]; if (!p) return;
+    if (!confirm("Commander " + p.name + " pour l’UID " + uid + " ?\n" + fmt(p.price) + " seront débités de ton solde.")) return;
+    this.disabled = true; msg("msgCmd", "Envoi en cours (peut durer 30 s)…", true);
+    var ref = "W" + Date.now().toString(36);
+    var r = await appel("orders", { method: "POST", body: { product_id: p.id, player_id: uid, reference: ref } });
+    this.disabled = false;
+    if (r.s === 201 || r.s === 200){
+      var st = r.d.order.status;
+      msg("msgCmd", st === "delivered" ? "✅ Recharge livrée à " + (r.d.order.player_name || uid) + "." : st === "failed" ? "Échec : montant rendu sur ton solde." : "Livraison en cours… elle apparaît dans l’historique.", st !== "failed");
+      $("uid").value = ""; solde(); historique();
+    } else msg("msgCmd", (r.d.error && r.d.error.message) || "Erreur, réessaie.", false);
+  };
+
+  // --- recharge du solde
+  $("btRech").onclick = function(){
+    if (!etat.topup_enabled){ msg("msgRech", "Recharge automatique bientôt disponible. Pour créditer ton solde, écris-nous sur WhatsApp : " + WA, false); return; }
+    $("rMsg").textContent = ""; $("mRech").hidden = false;
+  };
+  $("rNo").onclick = function(){ $("mRech").hidden = true; };
+  $("rOk").onclick = async function(){
+    var mt = Number($("rMt").value); if (!Number.isInteger(mt) || mt < 1000 || mt > 500000){ msg("rMsg", "Montant entre 1 000 et 500 000 F.", false); return; }
+    this.disabled = true; msg("rMsg", "Redirection vers le paiement…", true);
+    var r = await appel("topups", { method: "POST", body: { amount: mt, method: $("rMy").value } });
+    if (r.s === 201 && r.d.payment_url){ location.href = r.d.payment_url; return; }
+    msg("rMsg", (r.d.error && r.d.error.message) || "Paiement indisponible, réessaie.", false); this.disabled = false;
+  };
+  async function retourPaiement(){
+    var ref = (location.search.match(/[?&]rech=([A-Za-z0-9-]+)/) || [])[1]; if (!ref) return;
+    for (var i = 0; i < 10; i++){
+      var r = await appel("topups", null, "&reference=" + encodeURIComponent(ref));
+      if (r.s === 200 && r.d.topup.status === "credited"){ msg("msgRech", "✅ Paiement reçu : " + fmt(r.d.topup.amount) + " ajoutés à ton solde.", true); solde(); break; }
+      if (r.s === 200 && r.d.topup.status === "failed"){ msg("msgRech", "Le paiement n’a pas abouti. Rien n’a été débité.", false); break; }
+      if (i === 9) msg("msgRech", "Paiement en cours de confirmation. Ton solde sera mis à jour dans quelques minutes.", true);
+      await new Promise(function(ok){ setTimeout(ok, 3000); });
+    }
+    history.replaceState(null, "", location.pathname);
+  }
+
+  // --- nouvelle clé
+  $("btRot").onclick = async function(){
+    if (!confirm("Générer une nouvelle clé ? L’ancienne cessera de fonctionner tout de suite.")) return;
+    var r = await appel("rotate-key", { method: "POST", body: {} });
+    if (r.s !== 200){ msg("msgRot", "Erreur, réessaie.", false); return; }
+    cle = r.d.api_key; garder(cle, !!localStorage.getItem("dcs_rv_cle"));
+    var b = $("msgRot"); b.className = "msg ok"; b.textContent = "Nouvelle clé : " + cle + " — copie-la maintenant, elle ne sera plus affichée.";
+    $("cleTxt").textContent = cle.slice(0, 13) + "••••••••••••••••••••";
+  };
+
+  var k0 = stock(); if (k0) entrer(k0, !!localStorage.getItem("dcs_rv_cle")).then(function(ok){ if (!ok) oublier(); else retourPaiement(); });
+  setInterval(function(){ if (!$("vApp").hidden && !document.hidden){ solde(); historique(); } }, 25000);
+})();
+</script>
+</body>
+</html>
