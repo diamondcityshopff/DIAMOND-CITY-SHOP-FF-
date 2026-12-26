@@ -35,6 +35,19 @@ pre{background:#0a0a0a;border:1px solid var(--l);border-radius:10px;padding:12px
 table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 4px;border-bottom:1px solid var(--l);text-align:left}th{color:var(--m);font-weight:600}
 td:last-child,th:last-child{text-align:right}
 .warn{background:#2a1a0e;border:1px solid #6b3a12;color:#ffc89c;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.pdf{display:flex;flex-direction:column;gap:12px;border-color:#5c2a08;background:linear-gradient(160deg,#1c1109,#161616 60%)}
+.pdf .hd{display:flex;gap:12px;align-items:flex-start}.pdf .pi{flex:none;width:46px;height:46px;border-radius:12px;background:var(--o);color:#1a0a00;display:grid;place-items:center;font-size:24px}
+.pdf h2{margin:0 0 4px}.pdf ul{margin:6px 0 0;padding-left:18px;color:var(--m);font-size:13px}
+a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);color:#1a0a00;font-weight:800;border-radius:10px;padding:12px 14px}
+.grp{padding:14px 16px}.grp h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grp .tag{font-size:11px;font-weight:800;color:#1a0a00;background:var(--o);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.grp .sub{margin:0 0 6px}
+.pr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--l)}.pr:last-of-type{border-bottom:0}
+.pr .n{font-weight:800;font-size:16px}.pr .n small{font-weight:600;color:var(--m);font-size:12px;margin-left:4px}
+.pr .d{display:block;color:var(--m);font-size:12px;margin-top:1px}
+.pr .v{font-weight:800;color:#ffb27a;background:#241106;border:1px solid #5c2a08;border-radius:99px;padding:5px 13px;white-space:nowrap;font-size:14px}
+.info{background:#101a24;border:1px solid #1f3a54;color:#a9cdee;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.stat3 div{background:#0e0e0e;border:1px solid var(--l);border-radius:10px;padding:8px 6px;text-align:center}.stat3 b{display:block;font-size:17px;color:var(--o)}.stat3 span{font-size:11px;color:var(--m)}
 [hidden]{display:none!important}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}.mod .card{width:100%;max-width:420px;margin:0}
 </style>
@@ -59,6 +72,7 @@ td:last-child,th:last-child{text-align:right}
     <button class="p" id="goNew" style="margin-top:12px">Créer ma clé API</button>
     <div class="msg" id="msgNew"></div>
   </div>
+  <div class="card pdf"><div class="hd"><div class="pi">📄</div><div><h2>Guide d’intégration API (PDF)</h2><p class="m" style="margin:0">À envoyer à ton développeur ou créateur de site pour brancher ton site sur DCS ONLINE.</p><ul><li>Étapes simples, de la clé à la première livraison</li><li>Routes, exemples PHP et Node.js</li><li>Packs combinés expliqués (ex. 341 💎)</li></ul></div></div><a class="dl" href="/guide-api-dcs-online.pdf" download="Guide API DCS ONLINE.pdf">Télécharger le PDF</a></div>
 </div>
 
 <!-- Espace -->
@@ -68,6 +82,7 @@ td:last-child,th:last-child{text-align:right}
   <section id="home">
     <div class="card"><div class="m">Solde disponible</div><div class="big" id="sol">—</div>
       <button class="p" id="btRech">Recharger mon solde</button><div class="msg" id="msgRech"></div></div>
+<div class="card pdf"><div class="hd"><div class="pi">📄</div><div><h2>Guide d’intégration API (PDF)</h2><p class="m" style="margin:0">À envoyer à ton développeur ou créateur de site pour brancher ton site sur DCS ONLINE.</p><ul><li>Étapes simples, de la clé à la première livraison</li><li>Routes, exemples PHP et Node.js</li><li>Packs combinés expliqués (ex. 341 💎)</li></ul></div></div><a class="dl" href="/guide-api-dcs-online.pdf" download="Guide API DCS ONLINE.pdf">Télécharger le PDF</a></div>
     <div class="card"><div class="m" style="margin-bottom:6px">Ma clé API</div>
       <div class="cle"><code id="cleTxt">dcs_live_••••</code></div>
       <div class="m" style="margin-top:6px">Pour des raisons de sécurité, la clé complète n’est plus affichée après sa création.</div>
@@ -85,12 +100,21 @@ td:last-child,th:last-child{text-align:right}
     </div>
   </section>
 
-  <section id="px" hidden><div class="card"><h2>Mes prix</h2><table><thead><tr><th>Pack</th><th>Ton prix</th></tr></thead><tbody id="pxT"></tbody></table><p class="m">Ces prix sont ceux débités de ton solde. Ils peuvent changer : relis-les avant de vendre.</p></div></section>
+  <section id="px" hidden>
+    <div class="card"><h2>Mes prix</h2>
+      <p class="m" style="margin:0">Voici ce qui est <b>débité de ton solde</b> pour chaque recharge. Tu fixes librement tes prix de vente : ton gain est la différence.</p>
+      <div class="stat3"><div><b id="pxN">—</b><span>articles</span></div><div><b id="pxE">—</b><span>Europe</span></div><div><b id="pxP">—</b><span>Pass</span></div></div>
+      <div class="msg m" id="pxMaj" style="margin-top:8px"></div>
+    </div>
+    <div id="pxG"></div>
+    <div class="info"><b>Prix variables :</b> ils peuvent évoluer. Relis-les (route <b>products</b>) avant de fixer tes tarifs de vente.</div>
+  </section>
 
   <section id="doc" hidden>
     <div class="card"><h2>API DCS ONLINE</h2>
       <p class="m" style="margin:0">Toutes les requêtes se font côté serveur avec ta clé dans l’en-tête <b>X-API-Key</b>. Ne mets jamais ta clé dans un site public ou une appli. 120 appels par minute maximum.</p>
       <div class="warn">Une même <b>reference</b> ne livre et ne débite jamais deux fois : tu peux réessayer sans risque après une erreur réseau.</div>
+      <a class="dl" href="/guide-api-dcs-online.pdf" download="Guide API DCS ONLINE.pdf" style="margin-top:12px">📄 Télécharger le guide PDF pour ton développeur</a>
       <h2 style="margin-top:16px">Adresse</h2><pre id="dBase"></pre>
       <h2>Routes</h2>
       <table><tbody>
@@ -190,13 +214,49 @@ td:last-child,th:last-child{text-align:right}
       var s = el("span", "st-" + o.status, o.status === "delivered" ? "Livrée" : o.status === "failed" ? "Échec (rendu)" : "En cours"); l.append(a, s); H.appendChild(l);
     });
   }
+  // --- prix : Afrique, Europe, Pass & abonnements, packs combinés
+  var RECETTES = {341:[231,110], 462:[231,231], 693:[231,231,231], 814:[583,231], 1045:[583,231,231], 1771:[1188,583]};
+  function nbD(p){ var m = /(\d[\d\s.]*)\s*diam/i.exec(p.name || "") || /(\d+)/.exec(p.name || ""); return m ? Number(String(m[1]).replace(/[\s.]/g, "")) : 0; }
+  function genre(p){
+    var eu = /europe/i.test((p.game || "") + " " + (p.name || "")), diam = /\d\s*diam/i.test(p.name || "");
+    if (!diam && /hebdo|week|semaine|mois|month|mensuel|abonnement|pass/i.test(p.name || "")) return "abo";
+    return eu ? "eu" : "af";
+  }
+  function groupe(titre, tag, sub, lignes){
+    var c = el("div", "card grp"), h = el("h3"); h.append(el("span", "", titre)); if (tag) h.appendChild(el("span", "tag", tag)); c.appendChild(h);
+    if (sub) c.appendChild(el("p", "m sub", sub));
+    lignes.forEach(function(l){
+      var r = el("div", "pr"), g = el("div"), n = el("span", "n", l.nom); if (l.pet) n.appendChild(el("small", "", l.pet));
+      g.appendChild(n); if (l.det) g.appendChild(el("span", "d", l.det)); r.append(g, el("span", "v", fmt(l.prix))); c.appendChild(r);
+    });
+    return c;
+  }
+  var f2 = function(x){ return (Math.round(x * 100) / 100).toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
   async function produits(){
     var r = await appel("products"); if (r.s !== 200) return; prods = r.d.products;
-    var pk = $("pk"), T = $("pxT"); pk.textContent = ""; T.textContent = "";
-    prods.forEach(function(p){
-      var o = el("option", "", p.name + " : " + fmt(p.price)); o.value = p.id; pk.appendChild(o);
-      var tr = el("tr"); tr.append(el("td", "", p.name), el("td", "", fmt(p.price))); T.appendChild(tr);
+    var pk = $("pk"), G = $("pxG"); pk.textContent = ""; G.textContent = "";
+    var af = [], eu = [], ab = [];
+    prods.forEach(function(p){ var g = genre(p); (g === "abo" ? ab : g === "eu" ? eu : af).push(p); });
+    var tri = function(a, b){ return nbD(a) - nbD(b) || a.price - b.price; };
+    af.sort(tri); eu.sort(tri);
+    function remplir(lib, liste){ if (!liste.length) return; var og = document.createElement("optgroup"); og.label = lib; liste.forEach(function(p){ var o = el("option", "", p.name + " : " + fmt(p.price)); o.value = p.id; og.appendChild(o); }); pk.appendChild(og); }
+    remplir("Serveur Afrique", af); remplir("Serveur Europe", eu); remplir("Pass & abonnements", ab);
+    var ligne = function(p){ var d = nbD(p); return { nom: d + " 💎", pet: "Diamants", det: d ? f2(p.price / d) + " F par diamant" : "", prix: p.price }; };
+    if (af.length) G.appendChild(groupe("🌍 Serveur Afrique", af.length + " packs", "Recharge directe, livraison en quelques secondes.", af.map(ligne)));
+    // packs combinés : somme des petits packs, commandés en plusieurs commandes
+    var parNb = {}; af.forEach(function(p){ parNb[nbD(p)] = p; });
+    var comb = [];
+    Object.keys(RECETTES).map(Number).sort(function(a, b){ return a - b; }).forEach(function(t){
+      var rec = RECETTES[t], ps = rec.map(function(k){ return parNb[k]; }); if (ps.some(function(x){ return !x; })) return;
+      var somme = ps.reduce(function(s2, x){ return s2 + x.price; }, 0);
+      comb.push({ nom: t + " 💎", pet: "Combiné", det: rec.join(" + ") + " · " + rec.length + " commandes · " + f2(somme / t) + " F par diamant", prix: somme });
     });
+    if (comb.length) G.appendChild(groupe("🧩 Packs combinés", comb.length + " packs", "Ces packs sont composés de plusieurs petits packs : tu les commandes en plusieurs commandes (une par petit pack). Le prix est la somme.", comb));
+    if (eu.length) G.appendChild(groupe("🇪🇺 Serveur Europe", eu.length + " packs", "Uniquement pour les comptes du serveur Europe.", eu.map(ligne)));
+    if (ab.length) G.appendChild(groupe("🎟️ Pass & abonnements", ab.length + " offres", "Abonnements Free Fire, livrés sur le compte du joueur.", ab.map(function(p){ return { nom: p.name.replace(/^Free Fire\s*[—-]?\s*/i, ""), prix: p.price }; })));
+    if (!prods.length) G.appendChild(el("div", "card m", "Aucun article disponible pour le moment."));
+    $("pxN").textContent = prods.length; $("pxE").textContent = eu.length; $("pxP").textContent = ab.length;
+    var d = new Date(); $("pxMaj").textContent = "Prix à jour à " + String(d.getHours()).padStart(2, "0") + "h" + String(d.getMinutes()).padStart(2, "0");
   }
   function charger(){ produits(); historique(); doc(); }
   function doc(){

@@ -71,6 +71,7 @@ input:focus{outline:2px solid var(--b)}
 .pvb .pg{display:block;width:100%;border:0;padding:14px;font:800 15px/1 Poppins,system-ui,sans-serif;color:#1a1000;background:linear-gradient(135deg,#ffc400,#ff9100);cursor:pointer}
 .pvb .pbar{height:3px;background:#1b2440}.pvb .pbar i{display:block;height:100%;width:0;background:#ffc400}
 .pk.sel{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
+.packs{grid-template-columns:repeat(3,minmax(0,1fr))}.pk{min-width:0}.pk b{overflow-wrap:break-word}.passimg{width:96px;height:auto;max-width:100%;margin:2px 0 4px;filter:drop-shadow(0 4px 8px #0008)}.abot{grid-column:1/-1;margin:8px 0 0;font-weight:800;color:var(--y);font-size:15px}.tbd{font-style:normal;font-size:10.5px;font-weight:900;color:#241d05;background:var(--y);border-radius:99px;padding:2px 7px;margin-left:4px;vertical-align:2px;white-space:nowrap}.tbd.ok{background:#4ade80;color:#06210f}.pk.aoff{opacity:.78}.pk .bs.wt{color:#ffc400;background:#241d05;border-color:#7a5d12}
 .pk .bs{text-decoration:none;font-size:11px;font-weight:800;color:#4ade80;background:#0f2a1b;border:1px solid #1f6b3f;border-radius:99px;padding:1px 8px;line-height:1.5}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pay .chip{padding:12px 6px;font-size:14px}.pay .chip.sel{border-color:var(--y);background:#241d05}
@@ -307,7 +308,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 <main class="w">
 <div class="bandeau pb" id="bandeau" hidden><div style="font-size:22px">⏳</div><div><b>Recharges en pause</b><span>Réapprovisionnement en cours. Retour très bientôt, merci de ta patience.</span></div></div>
 <div class="inst" id="inst" hidden><img src="/icon-192.png" alt=""><div class="it"><b>📲 Installe l’appli DIAMOND CITY SHOP FF</b>Plus rapide, en plein écran, directement sur ton téléphone.</div><button type="button" class="ib" id="instB">Installer</button><button type="button" class="ix" id="instX" aria-label="Fermer">✕</button></div>
-<div class="promo" id="promo"><span class="tg" id="prTg">🔥 NOUVEAU</span><h2 id="prT">Serveur <span>Europe</span> disponible</h2><p id="prP">110 💎 = 750 F · livraison en quelques minutes</p><button type="button" id="prB">Recharger sur Europe</button></div>
+<div class="promo" id="promo"><span class="tg" id="prTg">🔥 NOUVEAU</span><h2 id="prT">Serveur <span>Europe</span> disponible</h2><p id="prP">125 💎 = 800 F · livraison en quelques minutes</p><button type="button" id="prB">Recharger sur Europe</button></div>
 <div class="vote" id="vote" hidden><button type="button" class="vh" id="voteH" aria-expanded="false"><span>🗳️ Quel jeu aimeriez-vous qu’on ajoute en premier ?</span><i id="voteTag">Voter</i></button><div class="vb" id="voteB" hidden></div></div>
 <div class="vote t2" id="vote2" hidden><button type="button" class="vh" id="voteH2" aria-expanded="false"><span>🏆 DCS Cup : quel mode pour le tournoi ?</span><i id="voteTag2">Voter</i></button><div class="vb" id="voteB2" hidden></div></div>
 <div class="hero">
@@ -351,7 +352,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 <div class="soon" id="soon" hidden>⏳ Serveur bientôt disponible</div>
 <div class="lang" id="lang" hidden><button class="chip sel" id="lF" type="button">🇫🇷 Français</button><button class="chip" id="lM" type="button">🇲🇬 Malagasy</button></div>
 
-<div class="tabs"><button class="tab on" id="tabD" type="button">💎 Diamants</button><button class="tab" id="tabP" type="button">🎟️ Pass &amp; abonnements</button></div>
+<div class="tabs"><button class="tab on" id="tabD" type="button">💎 Diamants</button><button class="tab" id="tabP" type="button">🎟️ Pass &amp; abonnements <i class="tbd" id="tbd"></i></button></div>
 
 <div id="pD">
 <div class="card stp s2">
@@ -384,7 +385,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 
 </div>
 
-<div id="pP" class="card" hidden><h2>Pass &amp; abonnements</h2><p class="msg">Bientôt disponible.</p></div>
+<div id="pP" class="card" hidden><h2>Pass &amp; abonnements</h2><p class="msg" id="aboNote"></p><div class="packs" id="abos"></div></div>
 
 <section class="tpc" id="tpcBox" hidden><h2>🏆 Top clients du mois</h2><p class="sous" id="tpcSous"></p><div id="tpcListe"></div></section>
 
@@ -486,6 +487,7 @@ const CONFIG = {
   // Petit message avant le paiement (il disparaît tout seul après 8 secondes). Laisse "" pour ne rien afficher.
   // Serveur Europe : date d'ouverture, heure du téléphone du client (AAAA-MM-JJTHH:MM:SS). Pour décaler l'ouverture, change seulement cette date.
   EUROPE_DATE: "2026-12-20T00:00:00",
+  ABO_DATE: "2026-12-27T14:00:00Z",   // abonnements Europe : ouverture le 27/12 à 14h (Abidjan = UTC). Même date côté serveur (api/creer-paiement.js).
   MESSAGE_PRIX: "Les prix des dollars ont augmenté, donc il y a un léger changement sur les prix. La commande reste toujours automatique. Merci pour ta compréhension.",
   // Lien de ton groupe WhatsApp ou Telegram (ex : "https://chat.whatsapp.com/XXXX"). Laisse vide pour cacher le bouton.
   LIEN_GROUPE: "",
@@ -514,9 +516,15 @@ const PRIX = {
   mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
   af: {110:750, 231:1600, 341:2300, 462:3200, 583:3600, 693:4300, 814:5100, 1045:7100, 1188:7600, 1771:10300, 2420:13600},
   // Serveur Europe (s'ouvre à la date EUROPE_DATE). Prix en F.
-  eu: {110:750, 231:1650, 583:3650, 1188:7450, 2420:14250}
+  eu: {125:800, 263:1600, 663:4050, 1350:7500, 2750:16150, 9001:1550, 9002:7750}
 };
-const IDS_EU = [110,231,583,1188,2420];
+const IDS_EU = [125,263,663,1350,2750];
+// Abonnements Europe (programmés) : 9001 = hebdo, 9002 = mensuel
+const IDS_ABO = [9001,9002];
+const nomPack = id => id === 9001 ? "Abonnement hebdo" : id === 9002 ? "Abonnement mensuel" : id + " Diamants";
+const nbPack = n => { n = Number(n); return n === 9001 ? "Abo hebdo" : n === 9002 ? "Abo mois" : n + " 💎"; };
+const ABO_T = Date.parse(CONFIG.ABO_DATE);
+const aboOuvert = () => Date.now() >= ABO_T;
 // Packs dont le prix a baissé (serveur Afrique) : petit badge « −1 % » sous le prix
 const BAISSE = {110:1, 231:1, 341:1, 583:1, 693:1, 814:1, 1188:1, 1771:1, 2420:1};
 const PAIEMENTS = ["MVola","Orange Money","Airtel Money","Carte","Crypto"];
@@ -550,7 +558,34 @@ function renderPacks(){
     b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150); };
     $("packs").appendChild(b);
   });
+  if (etat.region === "eu"){
+    const t = document.createElement("p"); t.className = "abot"; t.textContent = "🎟️ Abonnements"; $("packs").appendChild(t);
+    IDS_ABO.forEach(id => $("packs").appendChild(aboBouton(id, false)));
+  }
+  renderAbo();
 }
+// Abonnements Europe (programmés) : visibles dès maintenant (onglet de l'accueil + liste des packs Europe), commandables à partir de ABO_DATE
+let aboEtat = null;
+const ABO_TXT = "⏳ Ouverture le 27 décembre à 14h (Abidjan) · 17h (Madagascar).";
+function aboBouton(id, accueil){
+  const ouvert = aboOuvert(), prix = PRIX.eu[id], b = document.createElement("button");
+  b.type = "button"; b.className = "pk" + (ouvert ? "" : " aoff") + (!accueil && etat.pack && etat.pack.id === id ? " sel" : "");
+  b.innerHTML = '<img class="passimg" src="/' + (id === 9001 ? "pass-hebdo" : "pass-mensuel") + '.png" alt="" width="96" height="50" loading="lazy"><b>' + (id === 9001 ? "Pass hebdo" : "Pass mensuel") + "</b><span>" + prix.toLocaleString("fr-FR") + " F</span>" + (ouvert ? '<u class="bs">✅ Disponible</u>' : '<u class="bs wt">⏳ Dès le 27/12 · 14h</u>');
+  b.onclick = () => {
+    if (!aboOuvert()){ if (accueil) $("aboNote").textContent = "⏳ Pas encore disponible. " + ABO_TXT.slice(2); else msg("⏳ Abonnement pas encore disponible : " + ABO_TXT.slice(2), "ko"); return; }
+    if (accueil){ if (CONFIG.PAUSE){ pause(); return; } setRegion("eu"); setTimeout(() => goStep(2), 250); return; }
+    etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150);
+  };
+  return b;
+}
+function renderAbo(){
+  const box = $("abos"); if (!box) return;
+  const ouvert = aboOuvert(); box.textContent = "";
+  $("aboNote").textContent = ouvert ? "Disponible sur le serveur Europe : touche un abonnement pour commencer." : ABO_TXT;
+  IDS_ABO.forEach(id => box.appendChild(aboBouton(id, true)));
+  const tb = $("tbd"); if (tb){ tb.textContent = ouvert ? "NOUVEAU" : "⏳ 27/12 · 14h"; tb.className = "tbd" + (ouvert ? " ok" : ""); }
+}
+setInterval(() => { const o = aboOuvert(); if (aboEtat !== null && aboEtat !== o) renderPacks(); aboEtat = o; }, 1000);
 PAIEMENTS.forEach(nom => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "chip"; b.textContent = nom;
@@ -638,7 +673,7 @@ function maj(){
   $("s2").classList.toggle("off", !etat.ok); $("s3").classList.toggle("off", !etat.ok);
   $("rServeur").textContent = mg ? "Madagascar (MENA)" : (etat.region === "eu" ? "Europe" : "Afrique (MENA)");
   $("rPays").textContent = mg ? "Madagascar" : ((PAYS.find(x => x.c === etat.pays) || {}).n || "—");
-  $("rRecharge").textContent = etat.pack ? etat.pack.id + " Diamants" : "—";
+  $("rRecharge").textContent = etat.pack ? nomPack(etat.pack.id) : "—";
   $("rId").textContent = etat.uid || "—"; $("rPseudo").textContent = etat.pseudo || "—";
   $("rTotal").textContent = etat.pack ? fmt(etat.pack.prix) : "—";
   $("rPay").textContent = mg ? (etat.paiement || "—") : "Paiement Mobile Money";
@@ -652,6 +687,7 @@ function maj(){
 function setRegion(r){
   if ((etat.region === "eu") !== (r === "eu")) $("uid").dispatchEvent(new Event("input")); // le joueur se revérifie quand on change de serveur Europe / autre
   etat.region = r; etat.pack = null; etat.paiement = null;
+  $("tabD").classList.add("on"); $("tabP").classList.remove("on"); $("pD").hidden = false; $("pP").hidden = true; // on revient sur l'onglet Diamants quand on choisit un serveur
   document.body.classList.remove("srvsoon"); $("tpcMoi").hidden = true; $("soon").hidden = true; $("rB").classList.remove("sel");
   $("rA").classList.toggle("sel", r === "af"); $("rM").classList.toggle("sel", r === "mg"); $("rE").classList.toggle("sel", r === "eu");
   $("lang").hidden = r !== "mg"; if (r !== "mg") langue = "fr";
@@ -841,7 +877,7 @@ function majPromo(){
   const ouvert = europeOuvert();
   $("prTg").textContent = ouvert ? "🔥 NOUVEAU" : "⏳ BIENTÔT";
   $("prT").textContent = ouvert ? "Serveur Europe disponible" : "Le serveur Europe arrive";
-  $("prP").textContent = ouvert ? "110 💎 = 750 F · livraison en quelques minutes" : "Prépare-toi : ouverture le 20 décembre à minuit.";
+  $("prP").textContent = ouvert ? "125 💎 = 800 F · livraison en quelques minutes" : "Prépare-toi : ouverture le 20 décembre à minuit.";
   $("prB").textContent = ouvert ? "Recharger sur Europe" : "Voir les serveurs";
 }
 $("prB").onclick = () => { if (europeOuvert()){ if (CONFIG.PAUSE){ pause(); return; } setRegion("eu"); setTimeout(() => goStep(2), 250); } else { $("svCard").scrollIntoView({behavior:"smooth", block:"center"}); } };
@@ -937,7 +973,7 @@ async function chargerAvis(){
       h.append(b, st); c.appendChild(h);
       if (a.texte){ const p = document.createElement("p"); p.textContent = a.texte; c.appendChild(p); }
       const v = document.createElement("span"); v.className = "v"; v.textContent = "✅ Livraison vérifiée";
-      const sm = document.createElement("small"); sm.textContent = a.pack + " 💎 · " + avxDepuis(a.date);
+      const sm = document.createElement("small"); sm.textContent = nbPack(a.pack) + " · " + avxDepuis(a.date);
       c.append(v, sm); L.appendChild(c);
     });
     $("avxBox").hidden = false;
@@ -950,7 +986,7 @@ async function afficherRecente(){
   try {
     const d = await (await fetch("/api/avis?recentes=1")).json(), r = (d.recentes || [])[0]; if (!r) return;
     const t = $("avxToastTxt"); t.textContent = "";
-    const b1 = document.createElement("b"); b1.textContent = r.pseudo; const b2 = document.createElement("b"); b2.textContent = r.pack + " 💎";
+    const b1 = document.createElement("b"); b1.textContent = r.pseudo; const b2 = document.createElement("b"); b2.textContent = nbPack(r.pack);
     t.append(b1, " vient de recharger ", b2); $("avxToastT").textContent = avxDepuis(r.date);
     $("avxToast").hidden = false; setTimeout(() => { $("avxToast").hidden = true; }, 12000);
   } catch(e){}
@@ -1089,7 +1125,7 @@ chargerTop();
     if (!d){ C.appendChild(el("p", "mnu-s", "Avis indisponibles pour le moment, réessaie plus tard.")); return; }
     const avis = d.avis || [];
     if (avis.length) C.appendChild(el("p", "mnu-s", String(d.moyenne).replace(".", ",") + " / 5 · " + d.total + " avis · ✅ Chaque avis vient d’une recharge livrée."));
-    const lignes = avis.map(a => ({cells: [td(a.pseudo), td(ETOILES(a.note), "st"), td(a.texte || "—", "tx"), td(a.pack + " 💎", "r"), td(DEPUIS(a.date), "dt")]}));
+    const lignes = avis.map(a => ({cells: [td(a.pseudo), td(ETOILES(a.note), "st"), td(a.texte || "—", "tx"), td(nbPack(a.pack), "r"), td(DEPUIS(a.date), "dt")]}));
     C.appendChild(tableau([["Joueur"],["Note"],["Avis"],["Pack","r"],["Date"]], lignes, "Aucun avis pour le moment."));
   }
 
@@ -1137,11 +1173,11 @@ s0.parentNode.insertBefore(s1,s0);
     var n = document.createElement("div"); n.className = "rcn"; n.setAttribute("role", "status");
     var ic = document.createElement("span"); ic.textContent = "🔥"; ic.style.fontSize = "20px";
     var t = document.createElement("div"); var b = document.createElement("b"); b.textContent = e.pseudo;
-    t.append(b, " vient de recharger"); if (e.pack){ var bp = document.createElement("b"); bp.textContent = e.pack + " 💎"; t.append(" ", bp); } var s = document.createElement("small"); s.textContent = depuis(e.ts); t.appendChild(s);
+    t.append(b, " vient de recharger"); if (e.pack){ var bp = document.createElement("b"); bp.textContent = (e.pack === 9001 ? "Abo hebdo" : e.pack === 9002 ? "Abo mois" : e.pack + " 💎"); t.append(" ", bp); } var s = document.createElement("small"); s.textContent = depuis(e.ts); t.appendChild(s);
     n.append(ic, t); document.body.appendChild(n);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ n.classList.add("on"); }); });
     var fin = function(){ n.classList.remove("on"); setTimeout(function(){ n.remove(); }, 400); };
-    n.onclick = fin; setTimeout(fin, 6500);
+    n.onclick = fin; setTimeout(fin, 10500);
   }
   function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
   async function lancer(){
@@ -1168,15 +1204,15 @@ s0.parentNode.insertBefore(s1,s0);
 </script>
 <div class="pvm" id="pvm" hidden role="dialog" aria-modal="true" aria-label="Information sur les prix"><div class="pvb"><video id="pvv" playsinline muted preload="auto" poster="/fond-app.jpg"></video><button type="button" class="ps" id="pvs">🔇 Activer le son</button><button type="button" class="px" id="pvx" aria-label="Fermer">✕</button><div class="pbar"><i id="pvp"></i></div><button type="button" class="pg" id="pvg">Voir les nouveaux prix</button></div></div>
 <script>
-/* 🎬 Vidéo « baisse de prix » : le fichier se télécharge dès l'arrivée, la fenêtre s'ouvre toute seule (1 fois par jour), le client peut la fermer */
+/* 🎬 Vidéo « baisse de prix » : le fichier se télécharge dès l'arrivée, la fenêtre s'ouvre toute seule à chaque nouvelle visite (1 fois par visite), le client peut la fermer */
 (function(){
   var CLE = "dcs_promo_prix1", box = document.getElementById("pvm"), v = document.getElementById("pvv");
   if (!box || !v || /[?&]lancement/.test(location.search) || /^\/admin/.test(location.pathname)) return;
-  try { if (Date.now() - Number(localStorage.getItem(CLE) || 0) < 86400000) return; } catch(e){}
+  try { if (sessionStorage.getItem(CLE)) return; } catch(e){}
   v.src = "/promo-prix.mp4"; v.load();   /* téléchargement automatique */
   var pret = false; v.addEventListener("canplay", function(){ pret = true; });
   function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
-  function fermer(){ box.classList.remove("on"); try { v.pause(); localStorage.setItem(CLE, String(Date.now())); } catch(e){} setTimeout(function(){ box.hidden = true; }, 300); }
+  function fermer(){ box.classList.remove("on"); try { v.pause(); sessionStorage.setItem(CLE, "1"); } catch(e){} setTimeout(function(){ box.hidden = true; }, 300); }
   function ouvrir(){
     if (occupe() || !pret){ if (++essais < 30) setTimeout(ouvrir, 1500); return; }
     box.hidden = false; requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.add("on"); }); });

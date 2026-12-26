@@ -342,7 +342,7 @@ function finances(){
   if (!packs.length) { T.innerHTML = '<tr><td colspan="4" class="m" style="text-align:left">Aucune vente livrée sur cette période.</td></tr>'; return; }
   packs.forEach(k => {
     const g = par[k], tot = g.reduce((a, b) => a + b, 0), tr = document.createElement("tr");
-    [k + " Diamants", g.length, F(Math.round(tot / g.length)), F(tot)].forEach(x => { const td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+    [(k === "9001" ? "Abonnement hebdo" : k === "9002" ? "Abonnement mensuel" : k + " Diamants"), g.length, F(Math.round(tot / g.length)), F(tot)].forEach(x => { const td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
     T.appendChild(tr);
   });
 }
@@ -616,7 +616,7 @@ async function chargerAvisMod(){
       h.append(el("b", null, a.pseudo + " · " + "★".repeat(a.note) + "☆".repeat(5 - a.note)), el("span", "s " + (a.statut === "ok" ? "delivered" : "pending_payment"), a.statut === "ok" ? "Publié" : "À valider"));
       c.appendChild(h);
       if (a.texte) c.appendChild(el("div", "l", "“" + a.texte + "”"));
-      c.appendChild(el("div", "l", a.pack + " 💎 · " + heure(a.date)));
+      c.appendChild(el("div", "l", (a.pack === 9001 ? "Abo hebdo" : a.pack === 9002 ? "Abo mois" : a.pack + " 💎") + " · " + heure(a.date)));
       const ligne = el("div", "ligne"), btns = [];
       if (a.statut !== "ok"){ const ok = el("button", "go", "✅ Publier"); ok.type = "button"; ok.onclick = () => modererAvis(a.id, "ok", btns); btns.push(ok); ligne.appendChild(ok); }
       const non = el("button", "non", a.statut === "ok" ? "🗑 Retirer" : "🗑 Supprimer"); non.type = "button"; non.onclick = () => modererAvis(a.id, "supprimer", btns); btns.push(non); ligne.appendChild(non);
