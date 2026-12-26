@@ -98,6 +98,76 @@ textarea{resize:vertical;min-height:70px}
 .mb{width:100%;max-width:420px;background:var(--p);border:1px solid var(--l);border-radius:20px;padding:20px}
 .mb h2{margin:0 0 6px}.mb .go,.mb .non,.mb .gris{margin-top:12px}.mb .d{color:var(--m);font-size:12px;margin:4px 2px 0}
 .gris{background:#252C3F;border:0}.gris.on{outline:2px solid var(--y)}.gris small{font-weight:600;opacity:.7}
+
+/* ===== Refonte professionnelle v11 ===== */
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 420px at 85% -140px,#12306b45,transparent),radial-gradient(700px 380px at -10% 0,#ffc40012,transparent),var(--bg);background-attachment:fixed}
+.haut{background:#07090Fe6}.haut::after{content:"";display:block;height:2px;background:linear-gradient(90deg,var(--b),var(--y) 45%,transparent 85%)}
+.haut .lg{box-shadow:0 0 0 2px var(--l),0 0 18px #1e6bff55}
+.hero{margin:16px 0 0;padding:20px 18px 18px;border-radius:24px;border:1px solid var(--l);background:linear-gradient(135deg,#111a33,#0b0f1b 62%);position:relative;overflow:hidden;box-shadow:0 18px 50px #0007}
+.hero::before{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#ffc4002b,transparent 70%)}
+.hero::after{content:"";position:absolute;left:-90px;bottom:-110px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#1e6bff26,transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:25px;letter-spacing:.2px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:4px 11px;background:#0a0e19;border:1px solid var(--l);color:var(--m);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:#1d5a3b;background:#0b1f16}.chip.ko{color:var(--ko);border-color:#5a2020;background:#220e0e}.chip.y{color:var(--y);border-color:#6b5410;background:#201a06}.chip.b{color:#7fb0ff;border-color:#1f3a6e;background:#0b1630}
+.pouls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.pl{background:#0a0e19d9;border:1px solid var(--l);border-radius:16px;padding:12px 13px}
+.pl small{display:flex;align-items:center;gap:6px;color:var(--m);font-size:12px}
+.pl b{display:block;font-size:22px;margin-top:3px;font-variant-numeric:tabular-nums}.pl em{display:block;font-style:normal;color:var(--m);font-size:11.5px;margin-top:1px}
+.pl.y{border-color:#6b5410;background:linear-gradient(160deg,#241d05,#0a0e19)}.pl.y b{color:var(--y)}
+.pl.al{border-color:#7a2a2a;background:linear-gradient(160deg,#2a1010,#0a0e19)}.pl.al b{color:var(--ko)}
+.pl.go2 b{color:var(--ok)}
+@media(min-width:700px){.pouls{grid-template-columns:repeat(4,1fr)}}
+.nav{position:sticky;top:64px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;margin:6px 0 0;background:linear-gradient(var(--bg) 72%,transparent);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--m);font-size:13px;font-weight:700;border:1px solid var(--l);background:var(--p);border-radius:99px;padding:7px 14px}
+.nav a.on{color:#1a1400;background:var(--y);border-color:var(--y)}
+section,#commandes{scroll-margin-top:120px}h2[id]{scroll-margin-top:120px}
+h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:36px 0 12px;letter-spacing:.2px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l),transparent)}
+.mb h2{display:block;margin:0 0 6px}.mb h2::after{display:none}
+.c{background:linear-gradient(160deg,#121830,var(--p) 60%);border-radius:16px}
+.tab{border-collapse:separate;border-spacing:0;background:var(--p);border:1px solid var(--l);border-radius:16px;overflow:hidden;font-variant-numeric:tabular-nums}
+.tab th{background:#0c101b;text-transform:uppercase;letter-spacing:.7px;font-size:11px;color:#8b97b3;padding:11px 12px;border-bottom:1px solid var(--l)}
+.tab td{padding:12px;border-bottom:1px solid #1b2236}
+.tab tbody tr:nth-child(even) td{background:#0d121e}.tab tbody tr:hover td{background:#141b2e}.tab tbody tr:last-child td{border-bottom:0}
+.tab tfoot td{background:#151d33;font-weight:800;border-top:1px solid var(--l);border-bottom:0}
+.tw{overflow-x:auto;border-radius:16px}.tw .tab{min-width:460px}
+.who{display:flex;align-items:center;gap:10px;text-align:left;font-weight:700}.who small{display:block;color:var(--m);font-weight:400;font-size:11.5px}
+.av2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--b),#6a3df0);flex:none}
+.av2.f{background:linear-gradient(135deg,var(--y),#ff8a00);color:#1a1400}.av2.big{width:46px;height:46px;font-size:18px}
+.mini{display:block;height:5px;border-radius:99px;background:#1b2236;margin-top:6px;overflow:hidden;min-width:56px}.mini i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--y))}
+.resume{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.rc{background:linear-gradient(160deg,#121830,var(--p) 55%);border:1px solid var(--l);border-radius:20px;padding:16px;margin-top:12px}
+.rc.susp{border-color:#7a2a2a;background:linear-gradient(160deg,#261010,var(--p) 60%)}.rc.att{border-color:#6b5410;background:linear-gradient(160deg,#241d05,var(--p) 60%)}
+.rc .top{display:flex;align-items:center;gap:12px}.rc .nm{flex:1;min-width:0}.rc .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc .nm span{color:var(--m);font-size:12px;word-break:break-all}
+.rc .solde{margin-top:14px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}.rc .solde b{font-size:28px;color:var(--y);font-variant-numeric:tabular-nums}.rc .solde span{color:var(--m);font-size:12px}
+.st4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.st4 div{background:#0a0e19;border:1px solid #1b2236;border-radius:12px;padding:9px 10px;min-width:0}.st4 small{display:block;color:var(--m);font-size:11px}.st4 b{font-size:15px;font-variant-numeric:tabular-nums}
+.mg{margin-top:12px;background:#0a0e19;border:1px solid #1b2236;border-radius:14px;padding:12px}
+.mg .t1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:13.5px}
+.mg .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.mg .row button{width:44px;height:44px;padding:0;font-size:20px;background:#1b2236;border:0;flex:none}
+.mg .row input{text-align:center;font-size:18px;font-weight:800;margin:0;padding:10px;min-width:0}
+.mg .row .go{width:auto;margin:0;padding:0 14px;font-size:14px;flex:none;background:var(--y);color:#1a1400}.mg .row .ghost{width:auto;height:44px;padding:0 12px;font-size:13px;background:#1b2236;border:0;flex:none}
+.mg .hint{color:var(--m);font-size:12px;margin-top:8px}
+.ac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.ac button{padding:11px 6px;font-size:13px;background:#1b2236;border:0}.ac .dg{color:#ff8a8a;background:#2a1212}
+.ac2{grid-template-columns:1fr 1fr}.ac .oky{background:var(--y);color:#1a1400}
+.cr{display:flex;gap:8px;margin-top:12px}.cr input{margin:0;flex:1;min-width:0}.cr .go{width:auto;margin:0;padding:0 18px}
+.det{margin-top:10px;font-size:13px;color:var(--m);display:grid;gap:5px}
+.cfg{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:700px){.cfg{grid-template-columns:1fr 1fr}.cfg .mg{margin-top:0}}
+.alerte{background:linear-gradient(160deg,#2a1010,#160a0a);border:1px solid #7a2a2a;color:#ffb3b3;border-radius:14px;padding:12px 14px;font-size:13.5px;margin:10px 0}
+.vide{border:1px dashed var(--l);border-radius:16px;padding:18px;text-align:center;color:var(--m);font-size:13.5px}
+.pied2{margin-top:40px;border-top:1px solid var(--l);background:linear-gradient(180deg,transparent,#0a0e19);padding:26px 0 30px}
+.pied2 .pf{display:flex;gap:12px;align-items:center}.pied2 .lg{width:44px;height:44px;box-shadow:0 0 0 2px var(--l),0 0 18px #1e6bff44}
+.pied2 .pf b{display:block;letter-spacing:.4px}.pied2 .pf span{color:var(--y);font-size:11px;font-weight:800;letter-spacing:.8px}
+.pied2 p{color:var(--m);font-size:13px;margin:12px 0 0}
+.pied2 .liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pied2 .liens a{color:#dbe3f5;text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--l);background:var(--p);border-radius:12px;padding:9px 13px}
+.pied2 .sys{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pied2 .bas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid #1b2236;color:#6f7b96;font-size:12px}
 </style>
 </head>
 <body>
@@ -121,12 +191,24 @@ textarea{resize:vertical;min-height:70px}
 </div></div>
 
 <div class="w">
-<div class="accueil"><h1 id="salut">Bienvenue</h1><div class="m">Tableau de bord DIAMOND CITY SHOP FF <span class="badge" id="role"></span></div><div class="d" id="date"></div><button type="button" class="gris" id="annVoir" hidden style="margin-top:8px;width:auto;padding:6px 12px;font-size:12px">👁 Voir l’annonce des admins</button></div>
-<div class="m" style="margin:10px 0"><span class="pt"></span><span id="etat">…</span></div>
+<div class="hero">
+<h1 id="salut">Bienvenue</h1>
+<div class="m">Tableau de bord DIAMOND CITY SHOP FF</div>
+<div class="meta"><span class="badge fond" id="role" style="margin:0"></span><span class="chip" id="date"></span><span class="chip ok"><span class="pt" style="margin:0"></span><span id="etat">…</span></span></div>
+<button type="button" class="gris" id="annVoir" hidden style="margin-top:12px;width:auto;padding:6px 12px;font-size:12px">👁 Voir l’annonce des admins</button>
+<div class="pouls" id="pouls" hidden>
+<div class="pl"><small>🛒 Livrées aujourd’hui</small><b id="pV">—</b><em id="pVs"></em></div>
+<div class="pl y"><small>💎 Gain net du jour</small><b id="pG">—</b><em>pays Kora</em></div>
+<div class="pl" id="pKc"><small>🏦 Solde Kora</small><b id="pK">—</b><em id="pKs"></em></div>
+<div class="pl" id="pRc"><small>⏳ Retraits à traiter</small><b id="pR">—</b><em id="pRs"></em></div>
+</div>
+</div>
+<nav class="nav" id="nav" hidden></nav>
 
 <section id="activite" hidden>
-<h2>👥 Activité des admins (fondateur)</h2>
-<div id="actL"></div>
+<h2>👥 Activité des administrateurs</h2>
+<div class="resume" id="actR"></div>
+<div class="tw"><table class="tab" style="min-width:0"><thead><tr><th>Admin</th><th>Visites</th><th>Dernière visite</th></tr></thead><tbody id="actL"></tbody></table></div>
 <p class="m" style="margin-top:8px">Une visite = une connexion avec son code (au plus 1 toutes les 30 min).</p>
 </section>
 
@@ -142,13 +224,18 @@ textarea{resize:vertical;min-height:70px}
 </section>
 
 <section id="rvSec" hidden>
-<h2>🤝 Revendeurs DCS ONLINE (fondateur)</h2>
-<div class="c"><div class="l" id="rvInfo">Chargement…</div>
-<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="rvPct" inputmode="decimal" placeholder="Marge %" style="margin:0;max-width:110px"><button class="go" id="rvPctOk" type="button" style="margin:0">Changer la marge</button></div>
-<p class="m" id="rvPctM" style="min-height:16px;margin:6px 0 0"></p></div>
+<h2>🤝 Revendeurs DCS ONLINE</h2>
+<div class="pouls" id="rvKpi" style="margin-top:0"></div>
+<div id="rvAlert"></div>
+<div class="cfg" id="rvCfg" style="margin-top:12px"></div>
+<p class="m" id="rvCfgM" style="min-height:16px;margin:8px 0 0"></p>
+<h2 id="rvRet">💸 Demandes de retrait</h2>
+<p class="m" id="rtM" style="min-height:16px;margin:0 0 4px"></p>
+<div id="rtL"></div>
+<h2 id="rvListe">👥 Revendeurs</h2>
 <div id="rvL"></div>
-<p class="m" id="rvM" style="min-height:18px;margin-top:8px"></p>
-<p class="m">Page des revendeurs : <b>/revendeur.html</b>. Ils créent leur clé eux-mêmes ; leur solde est à 0 tant que tu ne le crédites pas (après leur paiement Mobile Money).</p>
+<p class="m" id="rvM" style="min-height:18px;margin-top:10px"></p>
+<p class="m">Page des revendeurs : <b>/revendeur.html</b>. Ils créent leur clé eux-mêmes ; leur solde est à 0 tant que tu ne le crédites pas (ou qu’ils rechargent eux-mêmes). La marge de chaque revendeur peut être réglée séparément.</p>
 </section>
 
 <section id="votes" hidden>
@@ -172,7 +259,7 @@ textarea{resize:vertical;min-height:70px}
 <div class="k"><small>🇲🇬 Coût des livraisons Madagascar</small><b id="kMada">—</b><div class="p" id="kMadaP"></div></div>
 </div>
 <h2>📊 Gain par pack (pays Kora)</h2>
-<table class="tab"><thead><tr><th>Pack</th><th>Ventes</th><th>Gain moyen</th><th>Gain total</th></tr></thead><tbody id="parPack"></tbody></table>
+<div class="tw"><table class="tab"><thead><tr><th>Pack</th><th>Ventes</th><th>Gain moyen</th><th>Gain total</th></tr></thead><tbody id="parPack"></tbody><tfoot id="parPackF"></tfoot></table></div>
 <p class="m">Calculé sur les 50 dernières commandes chez Kora. Gain net = prix payé − prix Kora − frais (petits packs des combinés déduits). Madagascar : votre gain = revenus Chariow − coût indiqué ci-dessus.</p>
 </section>
 
@@ -229,7 +316,7 @@ textarea{resize:vertical;min-height:70px}
 <p class="m" id="gFondMsg" style="min-height:16px;margin:0"></p>
 <div id="gDemandes"></div>
 <h2>👥 Parts de l’équipe</h2>
-<table class="tab"><thead><tr><th>Admin</th><th>Part</th><th>Réclamé</th><th>Reste</th></tr></thead><tbody id="gEquipe"></tbody></table>
+<div class="tw"><table class="tab"><thead><tr><th>Admin</th><th>Part</th><th>Réclamé</th><th>Reste</th></tr></thead><tbody id="gEquipe"></tbody></table></div>
 </div>
 </div>
 </section>
@@ -266,7 +353,7 @@ textarea{resize:vertical;min-height:70px}
 <div id="avisListeA"></div>
 </section>
 
-<h2>📦 Commandes</h2>
+<h2 id="commandes">📦 Commandes</h2>
 <div class="m" id="jour"></div>
 <div class="tuiles" id="tuiles"></div>
 <div id="liste"></div>
@@ -309,7 +396,13 @@ textarea{resize:vertical;min-height:70px}
 <p class="m" id="supMsg" style="min-height:16px;margin:10px 0 0"></p>
 <p class="d">La commande reste chez Kora : la livraison continue normalement. Les gains et le Top clients ne changent pas.</p>
 </div></div>
-<div class="pied">© <span id="an"></span> DIAMOND CITY SHOP FF · Espace administration · Données Kora en direct</div>
+<footer class="pied2"><div>
+<div class="pf"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#000" stroke-width="1.2" fill="none"/></svg><img class="logo" alt="Logo Diamond City Shop"></span><div><b>DIAMOND CITY SHOP FF</b><span>ESPACE ADMINISTRATION</span></div></div>
+<p>Recharges Free Fire en Afrique, à Madagascar et en Europe. Paiement Mobile Money, livraison automatique en quelques minutes.</p>
+<div class="liens"><a href="/" target="_blank" rel="noopener">🌐 Site principal</a><a href="/revendeur.html" target="_blank" rel="noopener">🤝 Espace revendeur</a><a href="#" id="haut">⬆️ Haut de page</a></div>
+<div class="sys" id="fSys" hidden><span class="chip ok" id="fSync"><span class="pt" style="margin:0"></span>Synchro…</span><span class="chip" id="fKora">Kora : —</span><span class="chip" id="fJeko">Recharge auto : —</span><span class="chip" id="fRet">Retraits : —</span></div>
+<div class="bas"><span>© <span id="an"></span> DIAMOND CITY SHOP FF · Accès réservé à l’équipe</span><span>Données Kora en direct · Tableau v11</span></div>
+</div></footer>
 </div>
 
 <script>
@@ -328,7 +421,23 @@ const heure = d => d ? new Date(d).toLocaleString("fr-FR", {day:"2-digit", month
 const debut = p => { const d = new Date(); if (p === "jour") d.setHours(0,0,0,0); else if (p === "sept") { d.setDate(d.getDate() - 7); } else return new Date(0); return d; };
 const dansPeriode = v => !v.date || new Date(v.date) >= debut(periode);
 
+function pouls(){
+  const auj = ventes.filter(v => v.statut === "delivered" && new Date(v.date) >= debut("jour"));
+  $("pV").textContent = auj.length; $("pVs").textContent = ventes.filter(v => new Date(v.date) >= debut("jour")).length + " commande(s) reçue(s)";
+  $("pG").textContent = F(auj.filter(v => v.origine === "kora").reduce((t, v) => t + (Number(v.gain) || 0), 0));
+}
+// Barre de navigation rapide (puces) : seulement les sections visibles pour ce rôle
+let navRole = "";
+function navigation(){
+  const fond = role === "fondateur";
+  const liste = (fond ? [["finances","💰 Finances"],["rvSec","🤝 Revendeurs"],["rvRet","💸 Retraits"],["commandes","📦 Commandes"],["activite","👥 Activité"],["votes","🗳️ Sondage"],["gain","💎 Gain"]] : [["recharge","⚡ Recharger"],["gain","💎 Gain"],["aff","📢 Affiche"],["commandes","📦 Commandes"]]);
+  const N = $("nav"); N.textContent = "";
+  liste.forEach(([id, nom]) => { const a = el("a", null, nom); a.href = "#" + id; a.onclick = e => { e.preventDefault(); const t = $(id); if (t) t.scrollIntoView({behavior: "smooth", block: "start"}); }; N.appendChild(a); });
+  N.hidden = false;
+}
+$("haut").onclick = e => { e.preventDefault(); window.scrollTo({top: 0, behavior: "smooth"}); };
 function finances(){
+  pouls();
   const kora = ventes.filter(v => v.origine === "kora" && v.statut === "delivered" && dansPeriode(v));
   const mada = ventes.filter(v => v.origine === "madagascar" && v.statut === "delivered" && dansPeriode(v));
   const som = (a, k) => a.reduce((s, v) => s + (Number(v[k]) || 0), 0);
@@ -339,12 +448,16 @@ function finances(){
   const T = $("parPack"); T.textContent = "";
   const par = {}; kora.forEach(v => { (par[v.pack] = par[v.pack] || []).push(Number(v.gain) || 0); });
   const packs = Object.keys(par).sort((a, b) => a - b);
+  $("parPackF").textContent = "";
   if (!packs.length) { T.innerHTML = '<tr><td colspan="4" class="m" style="text-align:left">Aucune vente livrée sur cette période.</td></tr>'; return; }
+  const maxT = Math.max(1, ...packs.map(k => par[k].reduce((a, b) => a + b, 0))); let sumN = 0, sumG = 0;
   packs.forEach(k => {
-    const g = par[k], tot = g.reduce((a, b) => a + b, 0), tr = document.createElement("tr");
-    [(k === "9001" ? "Abonnement hebdo" : k === "9002" ? "Abonnement mensuel" : k + " Diamants"), g.length, F(Math.round(tot / g.length)), F(tot)].forEach(x => { const td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+    const g = par[k], tot = g.reduce((a, b) => a + b, 0), tr = document.createElement("tr"); sumN += g.length; sumG += tot;
+    [(k === "9001" ? "Abonnement hebdo" : k === "9002" ? "Abonnement mensuel" : k + " 💎"), g.length, F(Math.round(tot / g.length))].forEach(x => { const td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+    const td = document.createElement("td"); td.append(el("b", null, F(tot))); const m = el("span", "mini"), i = document.createElement("i"); i.style.width = Math.max(4, Math.round(tot / maxT * 100)) + "%"; m.appendChild(i); td.appendChild(m); tr.appendChild(td);
     T.appendChild(tr);
   });
+  const TF = $("parPackF"); TF.textContent = ""; const trf = document.createElement("tr"); ["Total", sumN, F(Math.round(sumG / Math.max(1, sumN))), F(sumG)].forEach(x => trf.appendChild(el("td", null, x))); TF.appendChild(trf);
 }
 
 function rendre(){
@@ -415,18 +528,19 @@ async function charger(){
     if (r.status === 401) return sortir("Code incorrect.");
     const d = await r.json();
     if (d.admin){
-      role = d.role; $("salut").textContent = "Bienvenue, " + d.admin; $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
+      role = d.role; { const h = new Date().getHours(); $("salut").textContent = (h < 5 || h >= 18 ? "Bonsoir" : "Bonjour") + ", " + d.admin + " 👋"; } $("av").textContent = d.admin.charAt(0).toUpperCase(); $("nom").textContent = d.admin;
       $("role").textContent = role === "fondateur" ? "Fondateur" : "Équipe"; $("role").className = "badge " + (role === "fondateur" ? "fond" : "equipe");
       if (!affInit){ affInit = true; affNb(); } $("finances").hidden = role !== "fondateur"; $("activite").hidden = role !== "fondateur"; $("topAj").hidden = role !== "fondateur"; $("votes").hidden = role !== "fondateur"; $("rvSec").hidden = role !== "fondateur"; $("avisMod").hidden = false; $("annVoir").hidden = role !== "fondateur";
+      $("pouls").hidden = role !== "fondateur"; if (navRole !== role){ navRole = role; navigation(); }
       if (role !== "fondateur" && !sessionStorage.getItem("ann")){ sessionStorage.setItem("ann", "1"); annonce(); }
       if (!avisOk){ avisOk = true; chargerAvisMod(); }
     }
-    if (d.erreur){ $("etat").textContent = "Kora ne répond pas, nouvel essai…"; return; }
-    ventes = d.ventes || []; $("etat").textContent = "En direct · mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " (toutes les 5 s)"; rendre();
-  } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; }
+    if (d.erreur){ $("etat").textContent = "Kora ne répond pas, nouvel essai…"; $("fSync").lastChild.textContent = "Kora injoignable"; $("fSync").className = "chip ko"; return; }
+    ventes = d.ventes || []; $("etat").textContent = "En direct · " + new Date().toLocaleTimeString("fr-FR"); $("fSync").lastChild.textContent = "Synchro " + new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"}); $("fSync").className = "chip ok"; rendre();
+  } catch(e){ $("etat").textContent = "Connexion perdue, nouvel essai…"; $("fSync").lastChild.textContent = "Connexion perdue"; $("fSync").className = "chip ko"; }
 }
 function demarrer(){ const j = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); $("date").textContent = j.charAt(0).toUpperCase() + j.slice(1); $("connexion").hidden = true; $("tableau").hidden = false; charger(); chargerGain(); clearInterval(minuteur); minuteur = setInterval(() => { if (!document.hidden) charger(); }, 5000); clearInterval(gMinuteur); gMinuteur = setInterval(() => { if (!document.hidden && (gOuvert || role === "fondateur")) chargerGain(); if (!document.hidden) chargerAvisMod(); if (!document.hidden) affNb(); }, 20000); }
-function sortir(msg){ affInit = false; affSig = ""; affOuvert = false; $("affPanel").hidden = true; clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); sessionStorage.removeItem("ann"); clearInterval(annT); $("annMod").hidden = true; code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
+function sortir(msg){ navRole = ""; rvSig = ""; rtSig = ""; rvDern = 0; affInit = false; affSig = ""; affOuvert = false; $("affPanel").hidden = true; clearInterval(minuteur); clearInterval(gMinuteur); gEtat = null; gOuvert = false; gSigDem = gSigMes = ""; avisOk = false; avisSig = ""; $("avisMod").hidden = true; $("gainPanel").hidden = true; sessionStorage.removeItem("adm"); sessionStorage.removeItem("ann"); clearInterval(annT); $("annMod").hidden = true; code = ""; $("tableau").hidden = true; $("connexion").hidden = false; $("err").textContent = msg || ""; }
 /* ---- Recharge par un admin ---- */
 let rUid = "", rPack = "";
 const rMsg = (t, ko) => { $("rMsg").textContent = t; $("rMsg").style.color = ko ? "var(--ko)" : "var(--m)"; };
@@ -794,12 +908,21 @@ async function activite(){
   try {
     const d = await apiExtra("visites"); if (!d.admins) return;
     const L = $("actL"); L.textContent = "";
-    d.admins.slice().sort((a, b) => b.visites - a.visites).forEach(a => {
-      const c = el("div", "c"), h = el("div", "h");
-      h.append(el("b", null, a.nom + (a.fondateur ? " (fondateur)" : "")), el("span", "m", a.visites + " visite" + (a.visites > 1 ? "s" : "")));
-      c.appendChild(h); c.appendChild(el("div", "l", a.derniere ? "Dernière visite : " + heure(a.derniere) : "Jamais connecté"));
-      L.appendChild(c);
+    const liste = d.admins.slice().sort((a, b) => b.visites - a.visites), max = Math.max(1, ...liste.map(a => a.visites));
+    const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    let actifs = 0, total = 0;
+    liste.forEach(a => {
+      total += a.visites; const der = a.derniere ? new Date(a.derniere) : null, jours = der ? (Date.now() - der) / 86400000 : 999;
+      const st = !der ? ["Jamais connecté", ""] : der >= auj ? ["● Actif aujourd’hui", "ok"] : jours <= 7 ? ["Cette semaine", "b"] : ["Inactif", "ko"]; if (der && der >= auj) actifs++;
+      const tr = document.createElement("tr");
+      const t1 = document.createElement("td"), w = el("div", "who"); const sm = el("div"); sm.append(el("div", null, a.nom), el("small", null, a.fondateur ? "Fondateur" : "Administrateur"), (() => { const c = el("span", "chip " + st[1], st[0]); c.style.cssText = "margin-top:5px;font-size:11px;padding:2px 9px"; return c; })());
+      w.append(el("span", "av2" + (a.fondateur ? " f" : ""), initiale(a.nom)), sm); t1.appendChild(w);
+      const t2 = document.createElement("td"); t2.append(el("b", null, String(a.visites)), (() => { const m = el("span", "mini"), i = document.createElement("i"); i.style.width = Math.round(a.visites / max * 100) + "%"; m.appendChild(i); return m; })());
+      const t3 = el("td", null, der ? heure(a.derniere) : "—");
+      tr.append(t1, t2, t3); L.appendChild(tr);
     });
+    const R = $("actR"); R.textContent = "";
+    [["👥 " + liste.length + " admin(s)", "b"], ["🟢 " + actifs + " actif(s) aujourd’hui", actifs ? "ok" : ""], ["🔁 " + total + " visite(s) au total", ""]].forEach(([t, c]) => R.appendChild(el("span", "chip " + c, t)));
   } catch(e){}
 }
 
@@ -828,52 +951,152 @@ async function apiRv(action, extra){
   return d;
 }
 const fF = n => Number(n || 0).toLocaleString("fr-FR") + " F";
-async function revendeurs(){
-  const L = $("rvL"); let d;
-  try { d = await apiRv("liste"); } catch(e){ if (e.message !== "401") $("rvInfo").textContent = "Indisponible."; return; }
-  if (!d.comptes){ $("rvInfo").textContent = "Indisponible."; return; }
-  $("rvInfo").textContent = "Marge actuelle : " + d.pct + " % · Solde Kora : " + (d.kora == null ? "—" : fF(d.kora)) + " · Recharge auto (Jèko) : " + (d.jeko ? "activée" : "pas encore activée");
-  const dus = d.comptes.reduce((t, c) => t + (c.solde || 0), 0);
-  $("rvInfo").textContent += " · Total des soldes revendeurs : " + fF(dus);
-  if (d.kora != null && d.kora < dus) $("rvInfo").textContent += " ⚠️ ATTENTION : ton solde Kora est plus bas que les soldes des revendeurs, recharge Kora pour que leurs commandes passent.";
-  $("rvPct").value = d.pct; L.textContent = "";
-  if (!d.comptes.length){ L.appendChild(el("p", "m", "Aucun revendeur pour le moment.")); return; }
+const initiale = n => (String(n || "?").trim().charAt(0) || "?").toUpperCase();
+const MOY = {orange:"Orange Money", mtn:"MTN MoMo", wave:"Wave", moov:"Moov Money", djamo:"Djamo"};
+const pctTxt = v => String(Number(v)).replace(".", ",") + " %";
+let rvSig = "", rvDern = 0, rvDonnees = null;
+// Boîte « − [valeur] + » pour régler une marge ou des frais
+function boiteReglage(o){
+  const b = el("div", "mg"), t = el("div", "t1"); t.append(el("span", null, o.titre));
+  if (o.chip) t.appendChild(o.chip);
+  const row = el("div", "row");
+  const moins = el("button", null, "−"), plus = el("button", null, "+"), inp = document.createElement("input");
+  moins.type = plus.type = "button"; inp.inputMode = "decimal"; inp.value = String(o.val).replace(".", ","); inp.setAttribute("aria-label", o.titre);
+  const lire = () => { const v = Number(String(inp.value).replace(",", ".")); return Number.isFinite(v) ? v : NaN; };
+  const bouge = d => { let v = lire(); if (!Number.isFinite(v)) v = o.val; v = Math.min(o.max, Math.max(0, Math.round((v + d) * 100) / 100)); inp.value = String(v).replace(".", ","); maj(); };
+  moins.onclick = () => bouge(-(o.pas || 0.5)); plus.onclick = () => bouge(o.pas || 0.5);
+  const ok = el("button", "go", "Appliquer"); ok.type = "button";
+  row.append(moins, inp, plus, ok);
+  const hint = el("div", "hint"); const maj = () => { hint.textContent = o.hint ? o.hint(lire()) : ""; }; inp.oninput = maj; maj();
+  ok.onclick = async () => { const v = lire(); if (!Number.isFinite(v) || v < 0 || v > o.max){ $("rvCfgM").textContent = "Valeur entre 0 et " + o.max + "."; return; } ok.disabled = true; await o.ok(v); ok.disabled = false; };
+  b.append(t, row);
+  if (o.reset){ const r = el("button", "ghost", o.resetTxt || "Revenir à la globale"); r.type = "button"; r.onclick = () => o.reset(); r.style.cssText = "width:100%;margin-top:8px;background:#1b2236;border:0;padding:10px;font-size:13px"; b.appendChild(r); }
+  b.appendChild(hint); return b;
+}
+const gainPour1000 = p => Math.round(1000 * p / (100 + p));
+function enEdition(){ const a = document.activeElement; return !!(a && /INPUT|TEXTAREA/.test(a.tagName) && $("rvSec").contains(a)) || Array.from(document.querySelectorAll("#rvL input")).some(i => i.value.trim() && i.id !== "x"); }
+async function revendeurs(force){
+  if (!force && Date.now() - rvDern < 15000) return;
+  rvDern = Date.now(); if (force) rvSig = "";
+  let d; try { d = await apiRv("liste"); } catch(e){ if (e.message !== "401") $("rvM").textContent = "Indisponible."; return; }
+  if (!d.comptes) return;
+  rvDonnees = d;
+  const dus = d.comptes.reduce((t, c) => t + (c.solde || 0), 0), marge = d.comptes.reduce((t, c) => t + (c.marge || 0), 0), livrees = d.comptes.reduce((t, c) => t + (c.livrees || 0), 0);
+  const bas = d.kora != null && d.kora < dus;
+  // --- pastilles de synthèse
+  const K = $("rvKpi"); K.textContent = "";
+  [["🏦 Solde Kora", d.kora == null ? "—" : fF(d.kora), bas ? "⚠️ plus bas que les soldes revendeurs" : "couvre les soldes revendeurs", bas ? "pl al" : "pl"],
+   ["💼 Soldes revendeurs", fF(dus), d.comptes.length + " revendeur(s)", "pl"],
+   ["📈 Ta marge cumulée", fF(marge), livrees + " commande(s) livrée(s)", "pl y"],
+   ["⚡ Recharge automatique", d.jeko ? "Activée" : "Pas encore", d.jeko ? "paiement Mobile Money" : "crédite à la main pour l’instant", d.jeko ? "pl go2" : "pl"]].forEach(([a, v, sub, cl]) => {
+    const k = el("div", cl); k.append(el("small", null, a), el("b", null, v), el("em", null, sub)); K.appendChild(k);
+  });
+  $("rvAlert").textContent = "";
+  if (bas) $("rvAlert").appendChild(el("div", "alerte", "⚠️ ATTENTION : ton solde Kora (" + fF(d.kora) + ") est plus bas que le total des soldes revendeurs (" + fF(dus) + "). Recharge Kora pour que leurs commandes passent."));
+  // --- pouls + pied de page
+  if ($("pK")){ $("pK").textContent = d.kora == null ? "—" : fF(d.kora); $("pKs").textContent = "revendeurs : " + fF(dus); $("pKc").className = bas ? "pl al" : "pl"; }
+  $("fSys").hidden = false; $("fKora").textContent = "Kora : " + (d.kora == null ? "—" : fF(d.kora)); $("fKora").className = "chip " + (bas ? "ko" : "b");
+  $("fJeko").textContent = "Recharge auto : " + (d.jeko ? "activée" : "inactive"); $("fJeko").className = "chip " + (d.jeko ? "ok" : "");
+  retraitsAdmin(force);
+  // --- réglages globaux (marge + frais)
+  if (!enEdition()){
+    const C = $("rvCfg"); C.textContent = "";
+    const bg = boiteReglage({titre: "Marge globale", val: d.pct, max: 200, pas: 0.5, hint: v => Number.isFinite(v) ? "Appliquée aux revendeurs sans marge perso · ≈ " + fF(gainPour1000(v)) + " de gain pour 1 000 F dépensés" : "", ok: async v => { try { const r = await apiRv("pct", {pct: v}); $("rvCfgM").textContent = r.ok ? "✅ Marge globale : " + pctTxt(v) : "Erreur."; } catch(e){} revendeurs(true); }});
+    const bf = boiteReglage({titre: "Frais de recharge", val: d.frais, max: 30, pas: 0.5, hint: v => Number.isFinite(v) ? "Payés par le revendeur en plus du montant crédité (pour 10 000 F : " + fF(Math.ceil(10000 * v / 100)) + ")" : "", ok: async v => { try { const r = await apiRv("frais", {frais: v}); $("rvCfgM").textContent = r.ok ? "✅ Frais de recharge : " + pctTxt(v) : "Erreur."; } catch(e){} revendeurs(true); }});
+    C.append(bg, bf);
+  }
+  // --- liste des revendeurs
+  const sig = JSON.stringify(d.comptes) + d.pct;
+  if (sig === rvSig || enEdition()) return;
+  rvSig = sig;
+  const L = $("rvL"); L.textContent = "";
+  if (!d.comptes.length){ L.appendChild(el("div", "vide", "Aucun revendeur pour le moment. Ils créent leur clé sur /revendeur.html.")); return; }
   d.comptes.forEach(c => {
-    const k = el("div", "c"), h = el("div", "h");
-    h.append(el("b", null, c.nom), el("span", "m", c.bloque ? "🚫 Bloqué" : "Actif"));
-    k.appendChild(h);
-    k.appendChild(el("div", "l", "Solde " + fF(c.solde) + " · " + c.livrees + " livrées · dépensé " + fF(c.depense) + " · ta marge " + fF(c.marge)));
-    k.appendChild(el("div", "l", "WhatsApp " + c.whatsapp + " · clé " + c.prefixe + "…"));
+    const perso = c.pct !== null && c.pct !== undefined, eff = perso ? c.pct : d.pct;
+    const k = el("div", "rc" + (c.bloque ? " susp" : "")), top = el("div", "top");
+    const av = el("span", "av2 big", initiale(c.nom)), nm = el("div", "nm"); nm.append(el("b", null, c.nom), el("span", null, "WhatsApp " + c.whatsapp + " · clé " + c.prefixe + "…"));
+    const ch = el("span", "chip " + (c.bloque ? "ko" : "ok"), c.bloque ? (c.jusqu ? "⏸️ Suspendu jusqu’au " + heure(c.jusqu) : "🚫 Suspendu") : "● Actif");
+    top.append(av, nm, ch); k.appendChild(top);
+    const so = el("div", "solde"); so.append(el("b", null, fF(c.solde)), el("span", null, "solde disponible")); k.appendChild(so);
+    const st = el("div", "st4");
+    [["Livrées", c.livrees], ["Dépensé", fF(c.depense)], ["Ta marge", fF(c.marge)]].forEach(([a, v]) => { const x = el("div"); x.append(el("small", null, a), el("b", null, v)); st.appendChild(x); });
+    k.appendChild(st);
+    // marge de ce revendeur
+    const chip = el("span", "chip " + (perso ? "b" : ""), perso ? "Marge perso" : "Globale (" + pctTxt(d.pct) + ")");
+    k.appendChild(boiteReglage({titre: "Marge de " + c.nom, val: eff, max: 200, pas: 0.5, chip,
+      hint: v => !Number.isFinite(v) ? "" : v === 0 ? "⚠️ 0 % : tu ne gagnes rien sur ses commandes." : "≈ " + fF(gainPour1000(v)) + " de gain pour 1 000 F dépensés" + (v < d.pct ? " · moins que la globale" : v > d.pct ? " · plus que la globale" : ""),
+      ok: async v => { try { const r = await apiRv("pct_revendeur", {id: c.id, pct: v}); $("rvM").textContent = r.ok ? "✅ Marge de " + c.nom + " : " + pctTxt(v) + (v === d.pct ? "" : " (ses prix sont recalculés tout de suite)") : "Erreur."; } catch(e){} revendeurs(true); },
+      reset: perso ? async () => { try { const r = await apiRv("pct_revendeur", {id: c.id, pct: null}); $("rvM").textContent = r.ok ? "✅ " + c.nom + " revient à la marge globale (" + pctTxt(d.pct) + ")." : "Erreur."; } catch(e){} revendeurs(true); } : null }));
+    // créditer
     const mt = document.createElement("input"); mt.inputMode = "numeric"; mt.placeholder = "Montant à créditer (F)";
-    const row = el("div", null); row.style.cssText = "display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
-    const cr = el("button", "go", "Créditer"); cr.type = "button"; cr.style.margin = "0";
-    const hi = el("button", null, "Historique"); hi.type = "button";
-    const bl = el("button", null, c.bloque ? "Débloquer" : "Bloquer"); bl.type = "button";
-    row.append(cr, hi, bl); k.append(mt, row);
-    const det = el("div", "l"); k.appendChild(det);
+    const cr = el("button", "go", "Créditer"); cr.type = "button"; const rowc = el("div", "cr"); rowc.append(mt, cr); k.appendChild(rowc);
+    const hi = el("button", null, "📜 Historique"), bl = el("button", null, c.bloque ? "▶️ Réactiver" : "⏸️ Suspendre"), sp = el("button", "dg", "🗑 Supprimer");
+    [hi, bl, sp].forEach(x => x.type = "button"); const ac = el("div", "ac"); ac.append(hi, bl, sp); k.appendChild(ac);
+    const det = el("div", "det"); k.appendChild(det);
     cr.onclick = async () => {
       const m = Number(mt.value); if (!Number.isInteger(m) || m < 100){ $("rvM").textContent = "Montant invalide."; return; }
       if (!confirm("Créditer " + fF(m) + " à " + c.nom + " ?")) return;
-      cr.disabled = true; try { const r = await apiRv("credit", {id: c.id, montant: m}); $("rvM").textContent = r.ok ? "✅ " + c.nom + " : nouveau solde " + fF(r.solde) : "Erreur."; } catch(e){} revendeurs();
+      cr.disabled = true; try { const r = await apiRv("credit", {id: c.id, montant: m}); $("rvM").textContent = r.ok ? "✅ " + c.nom + " : nouveau solde " + fF(r.solde) : "Erreur."; } catch(e){} revendeurs(true);
     };
-    bl.onclick = async () => { try { await apiRv("bloquer", {id: c.id, bloque: !c.bloque}); } catch(e){} revendeurs(); };
+    bl.onclick = async () => {
+      let jours = 0;
+      if (!c.bloque){
+        const v = prompt("Suspendre " + c.nom + " combien de jours ?\n(laisse vide ou 0 = jusqu’à ce que tu le réactives)", "7"); if (v === null) return;
+        jours = Number(String(v).replace(",", ".")) || 0;
+      }
+      try { const r = await apiRv("bloquer", {id: c.id, bloque: !c.bloque, jours}); $("rvM").textContent = r.ok ? (r.bloque ? "⏸️ " + c.nom + " suspendu" + (r.jusqu ? " jusqu’au " + heure(r.jusqu) : "") + "." : "✅ " + c.nom + " réactivé.") : "Erreur."; } catch(e){} revendeurs(true);
+    };
+    sp.onclick = async () => {
+      if (!confirm("SUPPRIMER " + c.nom + " ?\nSa clé API cessera de marcher tout de suite. Action définitive.")) return;
+      try {
+        let r = await apiRv("supprimer", {id: c.id});
+        if (r.erreur === "retrait_en_attente"){ $("rvM").textContent = "Traite d’abord sa demande de retrait en attente."; return; }
+        if (r.erreur === "solde"){
+          if (!confirm(c.nom + " a encore " + fF(r.solde) + " sur son solde.\nSi tu supprimes, ce solde est PERDU.\nTu confirmes la suppression ?")) return;
+          r = await apiRv("supprimer", {id: c.id, forcer: true});
+        }
+        $("rvM").textContent = r.ok ? "🗑️ " + c.nom + " supprimé." : "Erreur.";
+      } catch(e){}
+      revendeurs(true);
+    };
     hi.onclick = async () => {
       det.textContent = "Chargement…";
       try {
         const r = await apiRv("detail", {id: c.id}); det.textContent = "";
-        (r.credits || []).forEach(x => det.appendChild(el("div", null, "💰 +" + fF(x.montant) + " · " + heure(x.ts) + " · par " + x.admin)));
-        (r.commandes || []).slice(0, 15).forEach(o => det.appendChild(el("div", null, heure(o.created_at) + " · " + o.product.name.replace("Free Fire — ", "") + " · UID " + o.player_id + " · " + fF(o.price) + " · " + (o.status === "delivered" ? "livrée" : o.status === "failed" ? "échec (rendu)" : "en cours"))));
+        (r.credits || []).forEach(x => det.appendChild(el("div", null, "💰 +" + fF(x.montant) + " · " + heure(x.ts) + " · " + (x.admin ? "par " + x.admin : (x.note || "")))));
+        (r.commandes || []).slice(0, 15).forEach(o => det.appendChild(el("div", null, heure(o.created_at) + " · " + o.product.name.replace("Free Fire — ", "") + " · UID " + o.player_id + " · " + fF(o.price) + " · " + (o.status === "delivered" ? "✅ livrée" : o.status === "failed" ? "❌ échec (rendu)" : "⏳ en cours"))));
         if (!det.childNodes.length) det.textContent = "Rien pour le moment.";
       } catch(e){ det.textContent = "Indisponible."; }
     };
     L.appendChild(k);
   });
 }
-$("rvPctOk").onclick = async () => {
-  const v = Number($("rvPct").value.replace(",", ".")); const m = $("rvPctM");
-  if (!Number.isFinite(v) || v < 0 || v > 200){ m.textContent = "Entre 0 et 200."; return; }
-  try { const r = await apiRv("pct", {pct: v}); m.textContent = r.ok ? "✅ Marge : " + v + " %" : "Erreur."; } catch(e){} revendeurs();
-};
+let rtSig = "";
+async function retraitsAdmin(force){
+  const L = $("rtL"); let d;
+  try { d = await apiRv("retraits"); } catch(e){ return; }
+  const liste = d.retraits || [], att = liste.filter(x => x.statut === "attente"), tot = att.reduce((t, x) => t + x.montant, 0);
+  $("rtM").textContent = att.length ? "⏳ " + att.length + " demande(s) à traiter · total " + fF(tot) : "Aucune demande en attente.";
+  if ($("pR")){ $("pR").textContent = att.length; $("pRs").textContent = att.length ? fF(tot) + " à payer" : "rien en attente"; $("pRc").className = att.length ? "pl al" : "pl"; }
+  $("fRet").textContent = "Retraits : " + (att.length ? att.length + " en attente" : "aucun"); $("fRet").className = "chip " + (att.length ? "y" : "");
+  const sig = JSON.stringify(liste); if (sig === rtSig && !force) return; rtSig = sig;
+  L.textContent = "";
+  if (!liste.length) L.appendChild(el("div", "vide", "Aucune demande de retrait pour le moment."));
+  liste.slice(0, 15).forEach(x => {
+    const k = el("div", "rc" + (x.statut === "attente" ? " att" : "")), top = el("div", "top");
+    const nm = el("div", "nm"); nm.append(el("b", null, x.nom), el("span", null, heure(x.date) + " · WhatsApp " + x.whatsapp));
+    top.append(el("span", "av2", initiale(x.nom)), nm, el("span", "chip " + (x.statut === "paye" ? "ok" : x.statut === "refuse" ? "ko" : "y"), x.statut === "paye" ? "✅ Payé" : x.statut === "refuse" ? "❌ Refusé" : "⏳ En attente"));
+    k.appendChild(top);
+    const so = el("div", "solde"); so.append(el("b", null, fF(x.montant)), el("span", null, (MOY[x.moyen] || x.moyen) + " · " + x.numero)); k.appendChild(so);
+    if (x.statut === "attente"){
+      const ok = el("button", "oky", "✅ J’ai payé"), no = el("button", "dg", "❌ Refuser"); ok.type = no.type = "button";
+      const ac = el("div", "ac ac2"); ac.append(ok, no); k.appendChild(ac);
+      ok.onclick = async () => { if (!confirm("Confirmer : tu as envoyé " + fF(x.montant) + " à " + x.nom + " (" + x.numero + ") ?")) return; ok.disabled = true; try { await apiRv("retrait_payer", {id: x.id}); } catch(e){} revendeurs(true); };
+      no.onclick = async () => { const n = prompt("Raison du refus (facultatif). Le montant sera rendu sur son solde."); if (n === null) return; try { await apiRv("retrait_refuser", {id: x.id, note: n}); } catch(e){} revendeurs(true); };
+    } else if (x.note) k.appendChild(el("div", "det", "Note : " + x.note));
+    L.appendChild(k);
+  });
+}
 
 async function votes(){ await votes1("jeux1", "vQ", "vL", "vT"); await votes1("mode", "vQ2", "vL2", "vT2"); }
 async function votes1(sond, idQ, idL, idT) {

@@ -49,6 +49,9 @@ a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);co
 .info{background:#101a24;border:1px solid #1f3a54;color:#a9cdee;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
 .stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.stat3 div{background:#0e0e0e;border:1px solid var(--l);border-radius:10px;padding:8px 6px;text-align:center}.stat3 b{display:block;font-size:17px;color:var(--o)}.stat3 span{font-size:11px;color:var(--m)}
 [hidden]{display:none!important}
+.bar{height:12px;border-radius:99px;background:#262626;overflow:hidden;margin:10px 0 8px}.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--o),#ffc14d);transition:width .6s}
+.susp{background:#2a0e0e;border:1px solid #7a1f1f;color:#ffb3b3;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.rt{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--l);font-size:13px}.rt:last-child{border:0}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}.mod .card{width:100%;max-width:420px;margin:0}
 </style>
 </head>
@@ -80,8 +83,15 @@ a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);co
   <nav id="nav"><button data-v="home" class="on">Accueil</button><button data-v="cmd">Commander</button><button data-v="px">Mes prix</button><button data-v="doc">Documentation</button></nav>
 
   <section id="home">
+    <div class="susp" id="susp" hidden></div>
     <div class="card"><div class="m">Solde disponible</div><div class="big" id="sol">—</div>
       <button class="p" id="btRech">Recharger mon solde</button><div class="msg" id="msgRech"></div></div>
+    <div class="card" id="cRet"><h2 style="margin:0 0 4px">💸 Retirer mon solde</h2>
+      <p class="m" style="margin:0">Tu peux réclamer l’argent non utilisé de ton solde. Minimum <b id="rtMin">1 000 F</b>, une seule demande à la fois.</p>
+      <div class="bar"><i id="rtBar"></i></div>
+      <div class="m" id="rtTxt"></div>
+      <button class="p" id="btRet" style="margin-top:10px">Demander un retrait</button><div class="msg" id="msgRet"></div>
+      <div id="rtL"></div></div>
 <div class="card pdf"><div class="hd"><div class="pi">📄</div><div><h2>Guide d’intégration API (PDF)</h2><p class="m" style="margin:0">À envoyer à ton développeur ou créateur de site pour brancher ton site sur DCS ONLINE.</p><ul><li>Étapes simples, de la clé à la première livraison</li><li>Routes, exemples PHP et Node.js</li><li>Packs combinés expliqués (ex. 341 💎)</li></ul></div></div><a class="dl" href="/guide-api-dcs-online.pdf" download="Guide API DCS ONLINE.pdf">Télécharger le PDF</a></div>
     <div class="card"><div class="m" style="margin-bottom:6px">Ma clé API</div>
       <div class="cle"><code id="cleTxt">dcs_live_••••</code></div>
@@ -143,10 +153,24 @@ a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);co
 <div class="mod" id="mRech" hidden><div class="card">
   <h2>Recharger mon solde</h2>
   <label for="rMt">Montant (de 1 000 à 500 000 F)</label><input id="rMt" inputmode="numeric" placeholder="10000">
+  <div class="info" id="rFrais" style="margin-top:8px">Les frais de paiement s’ajoutent au montant.</div>
   <label for="rMy">Moyen de paiement</label>
   <select id="rMy"><option value="orange">Orange Money</option><option value="mtn">MTN MoMo</option><option value="wave">Wave</option><option value="moov">Moov Money</option><option value="djamo">Djamo</option></select>
   <div class="row" style="margin-top:12px"><button id="rNo">Annuler</button><button class="p" id="rOk">Payer</button></div>
   <div class="msg" id="rMsg"></div>
+</div></div>
+
+<!-- Retrait -->
+<div class="mod" id="mRet" hidden><div class="card">
+  <h2>Demander un retrait</h2>
+  <div class="m" id="rtDispo"></div>
+  <label for="wMt">Montant à retirer</label><input id="wMt" inputmode="numeric" placeholder="1000">
+  <label for="wMy">Moyen de réception</label>
+  <select id="wMy"><option value="orange">Orange Money</option><option value="mtn">MTN MoMo</option><option value="wave">Wave</option><option value="moov">Moov Money</option><option value="djamo">Djamo</option></select>
+  <label for="wNum">Numéro qui recevra l’argent (avec l’indicatif)</label><input id="wNum" type="tel" inputmode="tel" placeholder="+225…" autocomplete="tel">
+  <div class="info" style="margin-top:8px">Le montant est retiré de ton solde tout de suite. Le paiement est envoyé à la main par l’équipe, puis ta demande passe à « Payé ». Si elle est refusée, le montant revient sur ton solde.</div>
+  <div class="row" style="margin-top:12px"><button id="wNo">Annuler</button><button class="p" id="wOk">Envoyer la demande</button></div>
+  <div class="msg" id="wMsg"></div>
 </div></div>
 
 <script>
@@ -204,8 +228,32 @@ a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);co
     ["home","cmd","px","doc"].forEach(function(s){ $(s).hidden = s !== b.dataset.v; });
   }; });
 
-  function majCompte(a){ $("sol").textContent = fmt(a.balance); $("stN").textContent = a.delivered_orders || 0; $("stD").textContent = fmt(a.total_spent); }
-  async function solde(){ var r = await appel("account"); if (r.s === 200){ etat = r.d; majCompte(r.d); } }
+  function majCompte(a){
+    $("sol").textContent = fmt(a.balance); $("stN").textContent = a.delivered_orders || 0; $("stD").textContent = fmt(a.total_spent);
+    var S = $("susp"); S.hidden = !a.suspended;
+    if (a.suspended) S.textContent = "⛔ Compte suspendu" + (a.suspended_until ? " jusqu’au " + new Date(a.suspended_until).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "") + ". Commandes, recharges et retraits sont bloqués. Contacte le support : " + WA + ".";
+    majFrais(); majRetrait();
+  }
+  var retraits = [];
+  function majFrais(){
+    var mt = Number($("rMt").value), p = etat.topup_fee_percent == null ? 4 : etat.topup_fee_percent, E = $("rFrais");
+    if (Number.isInteger(mt) && mt >= 1000){ var f = Math.ceil(mt * p / 100); E.textContent = "Tu paies " + fmt(mt + f) + " (" + fmt(mt) + " + " + fmt(f) + " de frais, " + p + " %). " + fmt(mt) + " sont ajoutés à ton solde."; }
+    else E.textContent = "Frais de paiement : " + p + " % du montant, en plus. Ils ne sont pas ajoutés au solde.";
+  }
+  function majRetrait(){
+    var min = etat.withdrawal_minimum || 1000, bal = etat.balance || 0, pct = Math.min(100, Math.round(bal / min * 100));
+    var att = retraits.filter(function(x){ return x.status === "pending"; })[0];
+    $("rtMin").textContent = fmt(min); $("rtBar").style.width = pct + "%";
+    $("rtTxt").textContent = att ? "⏳ Demande de " + fmt(att.amount) + " en cours de traitement." : bal >= min ? "✅ Tu peux retirer jusqu’à " + fmt(bal) + "." : fmt(bal) + " / " + fmt(min) + " · encore " + fmt(min - bal) + " pour pouvoir retirer.";
+    $("btRet").disabled = !!att || bal < min || !!etat.suspended;
+    var L = $("rtL"); L.textContent = "";
+    retraits.slice(0, 4).forEach(function(x){
+      var l = el("div", "rt"), a = el("span", "", new Date(x.created_at).toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " · " + fmt(x.amount)), b = el("span", x.status === "paid" ? "st-delivered" : x.status === "refused" ? "st-failed" : "st-processing", x.status === "paid" ? "✅ Payé" : x.status === "refused" ? "Refusé (rendu)" : "⏳ En attente");
+      l.append(a, b); L.appendChild(l);
+    });
+  }
+  async function listeRetraits(){ var r = await appel("withdrawals"); if (r.s === 200){ retraits = r.d.withdrawals || []; majRetrait(); } }
+  async function solde(){ var r = await appel("account"); if (r.s === 200){ etat = r.d; majCompte(r.d); listeRetraits(); } }
   async function historique(){
     var r = await appel("orders"), H = $("hist"); if (r.s !== 200) return; H.textContent = "";
     if (!r.d.orders.length){ H.textContent = "Aucune commande pour le moment."; return; }
@@ -294,6 +342,21 @@ a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);co
     $("rMsg").textContent = ""; $("mRech").hidden = false;
   };
   $("rNo").onclick = function(){ $("mRech").hidden = true; };
+  $("rMt").oninput = majFrais;
+  // --- retrait
+  $("btRet").onclick = function(){ $("rtDispo").textContent = "Disponible : " + fmt(etat.balance) + " · minimum " + fmt(etat.withdrawal_minimum || 1000); $("wMsg").textContent = ""; $("mRet").hidden = false; };
+  $("wNo").onclick = function(){ $("mRet").hidden = true; };
+  $("wOk").onclick = async function(){
+    var mt = Number($("wMt").value), min = etat.withdrawal_minimum || 1000;
+    if (!Number.isInteger(mt) || mt < min){ msg("wMsg", "Montant minimum : " + fmt(min) + ".", false); return; }
+    if (mt > (etat.balance || 0)){ msg("wMsg", "Montant supérieur à ton solde.", false); return; }
+    if (!/^\+?\d{8,16}$/.test($("wNum").value.replace(/[\s.-]/g, ""))){ msg("wMsg", "Numéro invalide (avec l’indicatif, ex. +225…).", false); return; }
+    this.disabled = true; msg("wMsg", "Envoi…", true);
+    var r = await appel("withdrawals", { method: "POST", body: { amount: mt, method: $("wMy").value, number: $("wNum").value } });
+    this.disabled = false;
+    if (r.s === 201){ $("mRet").hidden = true; $("wMt").value = ""; msg("msgRet", "✅ Demande envoyée. Tu seras payé dès que l’équipe l’aura traitée.", true); solde(); return; }
+    msg("wMsg", (r.d.error && r.d.error.message) || "Erreur, réessaie.", false);
+  };
   $("rOk").onclick = async function(){
     var mt = Number($("rMt").value); if (!Number.isInteger(mt) || mt < 1000 || mt > 500000){ msg("rMsg", "Montant entre 1 000 et 500 000 F.", false); return; }
     this.disabled = true; msg("rMsg", "Redirection vers le paiement…", true);
