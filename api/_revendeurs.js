@@ -1,6 +1,6 @@
 // Moteur « DCS ONLINE Connect » : comptes revendeurs prépayés, commandes (livrées par Kora sur TON solde Kora), recharge par Jèko.
 // Fichier interne (le « _ » le rend invisible depuis internet). Redis : mêmes variables que le reste du site.
-// Variables Vercel : KORA_API_KEY (déjà là) · JEKO_API_KEY, JEKO_API_KEY_ID, JEKO_STORE_ID · JEKO_WEBHOOK_SECRET (facultatif) · RV_PCT (facultatif, marge en %, défaut 4) · RV_JEUX (facultatif, défaut « free fire »)
+// Variables Vercel : KORA_API_KEY (déjà là) · JEKO_API_KEY, JEKO_API_KEY_ID, JEKO_STORE_ID · JEKO_WEBHOOK_SECRET (facultatif) · RV_PCT (facultatif, marge en %, défaut 4) · RV_FRAIS (facultatif, frais de recharge en %, défaut 4) · RV_JEUX (facultatif, défaut « free fire »)
 const crypto = require('crypto');
 const { redis } = require('./admin-commandes.js');
 
@@ -27,20 +27,33 @@ async function pourcentage() {
   const v = brut === null || brut === undefined || brut === '' ? NaN : Number(brut);
   return Number.isFinite(v) && v >= 0 && v <= 200 ? v : (Number(process.env.RV_PCT) || 4);
 }
+// Frais de recharge du solde : payés par le revendeur EN PLUS du montant crédité (ils couvrent les frais que toi tu paies pour recharger Kora).
+async function fraisPct() {
+  const brut = await redis(['HGET', 'dcs:rv:cfg', 'frais']);
+  const v = brut === null || brut === undefined || brut === '' ? NaN : Number(brut);
+  return Number.isFinite(v) && v >= 0 && v <= 30 ? v : (Number.isFinite(Number(process.env.RV_FRAIS)) && process.env.RV_FRAIS ? Number(process.env.RV_FRAIS) : 4);
+}
+const calculFrais = (montant, pct) => Math.ceil(montant * pct / 100);
+// Suspension : définitive (jusqu'à réactivation) ou temporaire (date de fin, la levée est automatique)
+const suspendu = (c) => !!c && !!c.bloque && (!c.jusqu || Date.now() < Date.parse(c.jusqu));
 const prixRevendeur = (cout, pct) => Math.ceil((cout * (1 + pct / 100)) / 10) * 10;
 let cacheProduits = { t: 0, l: [] };
-async function produits() {
-  if (Date.now() - cacheProduits.t < 60000 && cacheProduits.l.length) return cacheProduits.l;
+// Marge propre à un revendeur (compte.pct) : si elle existe elle remplace la marge globale, sinon on garde la globale.
+const pctPerso = (c) => (c && c.pct !== undefined && c.pct !== null && Number.isFinite(Number(c.pct)) && Number(c.pct) >= 0 && Number(c.pct) <= 200 ? Number(c.pct) : null);
+async function pctDe(compte) { const v = pctPerso(compte); return v === null ? await pourcentage() : v; }
+async function produits(compte) {
+  const pct = await pctDe(compte);
+  const avecPrix = (l) => l.map((x) => ({ ...x, price: prixRevendeur(x.cout, pct) }));
+  if (Date.now() - cacheProduits.t < 60000 && cacheProduits.l.length) return avecPrix(cacheProduits.l);
   const { s, d } = await kora('/products');
   if (s !== 200 || !Array.isArray(d.products)) throw new Error('produits ' + s);
   const jeux = new RegExp(process.env.RV_JEUX || 'free\\s*fire', 'i');
   const ouvert = Date.now() >= EUROPE_OUVERTURE();
-  const pct = await pourcentage();
   const l = d.products.filter((p) => jeux.test(p.game || '') && (ouvert || !EUROPE.test([p.game, p.name].join(' ')))).map((p) => ({
-    id: 'p_' + sha(p.id).slice(0, 12), kora_id: p.id, game: p.game, name: p.name, cout: p.price, price: prixRevendeur(p.price, pct), currency: 'XOF',
+    id: 'p_' + sha(p.id).slice(0, 12), kora_id: p.id, game: p.game, name: p.name, cout: p.price, currency: 'XOF',
   }));
   cacheProduits = { t: Date.now(), l };
-  return l;
+  return avecPrix(l);
 }
 const publicProduit = (p) => ({ id: p.id, game: p.game, name: p.name, price: p.price, currency: p.currency });
 
@@ -114,8 +127,8 @@ async function actualiser(c) {
   return c;
 }
 async function commander(compte, { product_id, player_id, reference }) {
-  if (compte.bloque) return erreur(403, 'account_suspended', 'Compte suspendu, contacte le support.');
-  const liste = await produits();
+  if (suspendu(compte)) return erreur(403, 'account_suspended', 'Compte suspendu, contacte le support.');
+  const liste = await produits(compte);
   const p = liste.find((x) => x.id === product_id);
   if (!p) return erreur(404, 'product_not_found', 'Article inconnu : utilise les id de GET /products.');
   player_id = String(player_id || '');
@@ -176,20 +189,21 @@ const jekoPret = () => !!(process.env.JEKO_API_KEY && process.env.JEKO_API_KEY_I
 async function creerRecharge(compte, { montant, moyen, origine }) {
   montant = Number(montant);
   if (!jekoPret()) return erreur(503, 'service_unavailable', 'Recharge automatique pas encore activée.');
-  if (compte.bloque) return erreur(403, 'account_suspended', 'Compte suspendu.');
+  if (suspendu(compte)) return erreur(403, 'account_suspended', 'Compte suspendu.');
   if (!Number.isInteger(montant) || montant < 1000 || montant > 500000) return erreur(400, 'invalid_request', 'Montant : entre 1 000 et 500 000 F.');
   if (!MOYENS.includes(moyen)) return erreur(400, 'invalid_request', 'Moyen de paiement invalide.');
   const ref = 'DCSR-' + compte.id + '-' + Date.now().toString(36);
-  const rec = { reference: ref, rid: compte.id, montant, moyen, statut: 'attente', date: new Date().toISOString() };
+  const frais = calculFrais(montant, await fraisPct()), total = montant + frais;
+  const rec = { reference: ref, rid: compte.id, montant, frais, total, moyen, statut: 'attente', date: new Date().toISOString() };
   const r = await fetch(JEKO + '/payment_requests', { method: 'POST', headers: jekoEnTetes(), signal: AbortSignal.timeout(20000), body: JSON.stringify({
-    storeId: process.env.JEKO_STORE_ID, amountCents: montant * 100, currency: 'XOF', reference: ref,
+    storeId: process.env.JEKO_STORE_ID, amountCents: total * 100, currency: 'XOF', reference: ref,
     paymentDetails: { type: 'redirect', data: { paymentMethod: moyen, successUrl: origine + '/revendeur.html?rech=' + ref, errorUrl: origine + '/revendeur.html?rech=' + ref + '&echec=1' } },
   }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.redirectUrl) { console.error('JEKO : création refusée ' + r.status + ' ' + JSON.stringify(d).slice(0, 300)); return erreur(502, 'payment_unavailable', 'Le paiement est momentanément indisponible, réessaie dans un instant.'); }
   rec.jekoId = d.id; await redis(['HSET', 'dcs:rv:rech', ref, JSON.stringify(rec)]); await redis(['HSET', 'dcs:rv:jekoid', String(d.id), ref]);
   await redis(['LPUSH', 'dcs:rv:rh:' + compte.id, ref]); await redis(['LTRIM', 'dcs:rv:rh:' + compte.id, '0', '49']);
-  return { http: 201, body: { reference: ref, payment_url: d.redirectUrl, amount: montant } };
+  return { http: 201, body: { reference: ref, payment_url: d.redirectUrl, amount: montant, fee: frais, total } };
 }
 // Jèko dit « payé » = on le revérifie toujours nous-mêmes auprès de Jèko avant de créditer (jamais sur la foi d'un retour navigateur ou d'un message reçu).
 async function verifierRecharge(ref) {
@@ -211,8 +225,54 @@ async function verifierRecharge(ref) {
 async function recharges(compte) {
   const refs = (await redis(['LRANGE', 'dcs:rv:rh:' + compte.id, '0', '14'])) || [];
   const out = [];
-  for (const ref of refs) { const r = await verifierRecharge(ref); if (r) out.push({ reference: r.reference, montant: r.montant, moyen: r.moyen, statut: r.statut, date: r.date }); }
+  for (const ref of refs) { const r = await verifierRecharge(ref); if (r) out.push({ reference: r.reference, montant: r.montant, frais: r.frais || 0, total: r.total || r.montant, moyen: r.moyen, statut: r.statut, date: r.date }); }
   return out;
+}
+
+// ---------- Retraits (le revendeur réclame l'argent non utilisé de son solde ; tu paies à la main puis tu valides) ----------
+const RETRAIT_MIN = 1000;
+const retraitPublic = (x) => ({ id: x.id, amount: x.montant, method: x.moyen, number: x.numero, status: x.statut === 'paye' ? 'paid' : x.statut === 'refuse' ? 'refused' : 'pending', note: x.note || null, created_at: x.date, processed_at: x.dateTraitement || null });
+async function retraitsDe(compte, n = 10) {
+  const ids = (await redis(['LRANGE', 'dcs:rv:retl:' + compte.id, '0', String(n - 1)])) || [], out = [];
+  for (const id of ids) { const x = lireJson(await redis(['HGET', 'dcs:rv:ret', id])); if (x) out.push(x); }
+  return out;
+}
+async function demanderRetrait(compte, { amount, method, number }) {
+  if (suspendu(compte)) return erreur(403, 'account_suspended', 'Compte suspendu : retrait impossible pour le moment.');
+  const montant = Number(amount), moyen = String(method || '').toLowerCase(), numero = String(number || '').replace(/[\s.-]/g, '');
+  if (!Number.isInteger(montant) || montant < RETRAIT_MIN) return erreur(400, 'invalid_request', 'Montant minimum du retrait : ' + RETRAIT_MIN + ' F.');
+  if (!MOYENS.includes(moyen)) return erreur(400, 'invalid_request', 'Choisis le moyen de réception.');
+  if (!/^\+?\d{8,16}$/.test(numero)) return erreur(400, 'invalid_request', 'Numéro invalide (avec l’indicatif, ex. +225…).');
+  if (montant > await solde(compte.id)) return erreur(402, 'insufficient_balance', 'Montant supérieur à ton solde.');
+  const id = 'w_' + alea(6);
+  if (!Number(await redis(['HSETNX', 'dcs:rv:retatt', compte.id, id]))) return erreur(409, 'withdrawal_pending', 'Tu as déjà une demande de retrait en attente : attends qu’elle soit traitée.');
+  const reste = Number(await redis(['EVAL', LUA_DEBIT, '1', 'dcs:rv:solde', compte.id, String(montant)]));
+  if (reste < 0) { await redis(['HDEL', 'dcs:rv:retatt', compte.id]); return erreur(402, 'insufficient_balance', 'Montant supérieur à ton solde.'); }
+  const x = { id, rid: compte.id, nom: compte.nom, whatsapp: compte.whatsapp, montant, moyen, numero, statut: 'attente', date: new Date().toISOString() };
+  await redis(['HSET', 'dcs:rv:ret', id, JSON.stringify(x)]);
+  await redis(['LPUSH', 'dcs:rv:retl:' + compte.id, id]); await redis(['LTRIM', 'dcs:rv:retl:' + compte.id, '0', '29']);
+  await redis(['LPUSH', 'dcs:rv:retall', id]); await redis(['LTRIM', 'dcs:rv:retall', '0', '199']);
+  return { http: 201, body: { withdrawal: retraitPublic(x), balance: reste } };
+}
+// Traitement par le fondateur : une seule fois par demande (verrou), le montant est déjà retiré du solde à la demande.
+async function traiterRetrait(id, paye, note) {
+  const x = lireJson(await redis(['HGET', 'dcs:rv:ret', id])); if (!x) return { http: 404, body: { erreur: 'introuvable' } };
+  if (x.statut !== 'attente') return { http: 200, body: { erreur: 'deja' } };
+  if (!Number(await redis(['HSETNX', 'dcs:rv:retfini', id, '1']))) return { http: 200, body: { erreur: 'deja' } };
+  if (!paye) await redis(['HINCRBY', 'dcs:rv:solde', x.rid, String(x.montant)]);
+  x.statut = paye ? 'paye' : 'refuse'; x.dateTraitement = new Date().toISOString(); if (note) x.note = String(note).replace(/[\u0000-\u001f]/g, ' ').slice(0, 120);
+  await redis(['HSET', 'dcs:rv:ret', id, JSON.stringify(x)]); await redis(['HDEL', 'dcs:rv:retatt', x.rid]);
+  return { http: 200, body: { ok: true, statut: x.statut } };
+}
+async function supprimerCompte(id, forcer) {
+  const c = lireJson(await redis(['HGET', 'dcs:rv:comptes', id])); if (!c) return { http: 400, body: { erreur: 'donnees' } };
+  if (await redis(['HGET', 'dcs:rv:retatt', id])) return { http: 200, body: { erreur: 'retrait_en_attente' } };
+  const bal = await solde(id); if (bal > 0 && !forcer) return { http: 200, body: { erreur: 'solde', solde: bal } };
+  const arr = (await redis(['HGETALL', 'dcs:rv:index'])) || [];
+  for (let i = 0; i + 1 < arr.length; i += 2) if (arr[i + 1] === id) await redis(['HDEL', 'dcs:rv:index', arr[i]]); // la clé API cesse de marcher tout de suite
+  await redis(['HDEL', 'dcs:rv:comptes', id]); await redis(['HDEL', 'dcs:rv:solde', id]); await redis(['DEL', 'dcs:rv:stat:' + id]);
+  await redis(['LPUSH', 'dcs:rv:log', JSON.stringify({ ts: new Date().toISOString(), id, montant: 0, note: 'COMPTE SUPPRIMÉ : ' + c.nom + ' (solde perdu : ' + bal + ' F)' })]);
+  return { http: 200, body: { ok: true } };
 }
 
 
@@ -232,17 +292,17 @@ async function v1(req, res) {
     if (await limite(compte.id)) return envoyer(res, erreur(429, 'rate_limited', 'Trop d’appels : 120 par minute maximum.'));
     const GET = req.method === 'GET', POST = req.method === 'POST';
     if (r === 'balance' && GET) return res.status(200).json({ balance: await solde(compte.id), currency: 'XOF' });
-    if (r === 'products' && GET) return res.status(200).json({ products: (await produits()).map(publicProduit) });
+    if (r === 'products' && GET) return res.status(200).json({ products: (await produits(compte)).map(publicProduit) });
     if (r === 'check-player' && POST) return envoyer(res, await verifierJoueur(b.player_id, b.product_id));
     if (r === 'account' && GET) {
       const st = (await redis(['HGETALL', 'dcs:rv:stat:' + compte.id])) || []; const o = {}; for (let i = 0; i + 1 < st.length; i += 2) o[st[i]] = Number(st[i + 1]) || 0;
-      return res.status(200).json({ id: compte.id, name: compte.nom, key_prefix: compte.prefixe, suspended: !!compte.bloque, balance: await solde(compte.id), currency: 'XOF', delivered_orders: o.n || 0, total_spent: o.depense || 0, topup_enabled: jekoPret() });
+      return res.status(200).json({ id: compte.id, name: compte.nom, key_prefix: compte.prefixe, suspended: suspendu(compte), suspended_until: suspendu(compte) ? (compte.jusqu || null) : null, topup_fee_percent: await fraisPct(), withdrawal_minimum: RETRAIT_MIN, balance: await solde(compte.id), currency: 'XOF', delivered_orders: o.n || 0, total_spent: o.depense || 0, topup_enabled: jekoPret() });
     }
     if (r === 'rotate-key' && POST) { const cle = await nouvelleCle(compte.id); return res.status(200).json({ api_key: cle, message: 'Ancienne clé désactivée. Garde celle-ci : elle ne sera plus affichée.' }); }
     if (r === 'orders') {
       if (POST) {
         if (b.test === true) {
-          const p = (await produits()).find((x) => x.id === b.product_id);
+          const p = (await produits(compte)).find((x) => x.id === b.product_id);
           if (!p) return envoyer(res, erreur(404, 'product_not_found', 'Article inconnu : utilise les id de /products.'));
           if (!/^[A-Za-z0-9_-]{4,30}$/.test(String(b.player_id || ''))) return envoyer(res, erreur(400, 'invalid_request', 'player_id invalide.'));
           const bal = await solde(compte.id);
@@ -255,10 +315,14 @@ async function v1(req, res) {
       if (GET && q.reference) { const c = await parReference(compte, q.reference); return c ? res.status(200).json({ order: clePublique(c) }) : envoyer(res, erreur(404, 'order_not_found', 'Commande introuvable.')); }
       if (GET) return res.status(200).json({ orders: await historique(compte, 50) });
     }
+    if (r === 'withdrawals') {
+      if (POST) return envoyer(res, await demanderRetrait(compte, { amount: b.amount, method: b.method, number: b.number }));
+      if (GET) { const l = await retraitsDe(compte, 10); return res.status(200).json({ balance: await solde(compte.id), minimum: RETRAIT_MIN, pending: l.some((x) => x.statut === 'attente'), withdrawals: l.map(retraitPublic) }); }
+    }
     if (r === 'topups') {
       if (POST) return envoyer(res, await creerRecharge(compte, { montant: b.amount, moyen: b.method, origine: 'https://' + req.headers.host }));
-      if (GET && q.reference) { const rec = await verifierRecharge(String(q.reference)); return rec && rec.rid === compte.id ? res.status(200).json({ topup: { reference: rec.reference, amount: rec.montant, method: rec.moyen, status: rec.statut === 'credite' ? 'credited' : rec.statut === 'echec' ? 'failed' : 'pending' }, balance: await solde(compte.id) }) : envoyer(res, erreur(404, 'not_found', 'Recharge introuvable.')); }
-      if (GET) return res.status(200).json({ topups: (await recharges(compte)).map((x) => ({ reference: x.reference, amount: x.montant, method: x.moyen, status: x.statut === 'credite' ? 'credited' : x.statut === 'echec' ? 'failed' : 'pending', date: x.date })) });
+      if (GET && q.reference) { const rec = await verifierRecharge(String(q.reference)); return rec && rec.rid === compte.id ? res.status(200).json({ topup: { reference: rec.reference, amount: rec.montant, fee: rec.frais || 0, total: rec.total || rec.montant, method: rec.moyen, status: rec.statut === 'credite' ? 'credited' : rec.statut === 'echec' ? 'failed' : 'pending' }, balance: await solde(compte.id) }) : envoyer(res, erreur(404, 'not_found', 'Recharge introuvable.')); }
+      if (GET) return res.status(200).json({ topups: (await recharges(compte)).map((x) => ({ reference: x.reference, amount: x.montant, fee: x.frais, total: x.total, method: x.moyen, status: x.statut === 'credite' ? 'credited' : x.statut === 'echec' ? 'failed' : 'pending', date: x.date })) });
     }
     return envoyer(res, erreur(404, 'not_found', 'Route inconnue.'));
   } catch (e) {
@@ -286,11 +350,11 @@ async function admin(req, res) {
       for (let i = 0; i + 1 < plat.length; i += 2) {
         const c = lireJson(plat[i + 1]); if (!c) continue;
         const st = (await redis(['HGETALL', 'dcs:rv:stat:' + c.id])) || []; const o = {}; for (let k = 0; k + 1 < st.length; k += 2) o[st[k]] = Number(st[k + 1]) || 0;
-        out.push({ id: c.id, nom: c.nom, whatsapp: c.whatsapp, date: c.date, bloque: !!c.bloque, prefixe: c.prefixe, solde: S[c.id] || 0, livrees: o.n || 0, depense: o.depense || 0, marge: o.marge || 0 });
+        out.push({ id: c.id, nom: c.nom, whatsapp: c.whatsapp, date: c.date, pct: pctPerso(c), bloque: suspendu(c), jusqu: suspendu(c) ? (c.jusqu || null) : null, prefixe: c.prefixe, solde: S[c.id] || 0, livrees: o.n || 0, depense: o.depense || 0, marge: o.marge || 0 });
       }
       out.sort((x, y) => (y.date > x.date ? 1 : -1));
       let kb = null; try { const k = await kora('/balance', { ms: 12000 }); kb = k.s === 200 ? k.d.balance : null; } catch (e) { /* ignoré */ }
-      return res.status(200).json({ comptes: out, pct: await pourcentage(), kora: kb, jeko: jekoPret() });
+      return res.status(200).json({ comptes: out, pct: await pourcentage(), frais: await fraisPct(), kora: kb, jeko: jekoPret() });
     }
     if (act === 'credit') {
       const id = String(b.id || ''), m = Number(b.montant);
@@ -301,8 +365,28 @@ async function admin(req, res) {
     }
     if (act === 'bloquer') {
       const id = String(b.id || ''), c = lireJson(await redis(['HGET', 'dcs:rv:comptes', id])); if (!c) return res.status(400).json({ erreur: 'donnees' });
-      c.bloque = !!b.bloque; await redis(['HSET', 'dcs:rv:comptes', id, JSON.stringify(c)]); return res.status(200).json({ ok: true, bloque: c.bloque });
+      c.bloque = !!b.bloque; const j = Number(b.jours);
+      if (c.bloque && Number.isFinite(j) && j > 0 && j <= 365) c.jusqu = new Date(Date.now() + j * 86400000).toISOString(); else delete c.jusqu;
+      await redis(['HSET', 'dcs:rv:comptes', id, JSON.stringify(c)]); return res.status(200).json({ ok: true, bloque: c.bloque, jusqu: c.jusqu || null });
     }
+    if (act === 'pct_revendeur') {
+      const id = String(b.id || ''), c = lireJson(await redis(['HGET', 'dcs:rv:comptes', id])); if (!c) return res.status(400).json({ erreur: 'donnees' });
+      if (b.pct === null || b.pct === '' || b.pct === undefined) delete c.pct; // retour à la marge globale
+      else { const v = Number(b.pct); if (!Number.isFinite(v) || v < 0 || v > 200) return res.status(400).json({ erreur: 'donnees' }); c.pct = Math.round(v * 100) / 100; }
+      await redis(['HSET', 'dcs:rv:comptes', id, JSON.stringify(c)]);
+      return res.status(200).json({ ok: true, pct: pctPerso(c), effectif: await pctDe(c) });
+    }
+    if (act === 'supprimer') { const r = await supprimerCompte(String(b.id || ''), b.forcer === true); return res.status(r.http).json(r.body); }
+    if (act === 'frais') {
+      const v = Number(b.frais); if (!Number.isFinite(v) || v < 0 || v > 30) return res.status(400).json({ erreur: 'donnees' });
+      await redis(['HSET', 'dcs:rv:cfg', 'frais', String(v)]); return res.status(200).json({ ok: true, frais: v });
+    }
+    if (act === 'retraits') {
+      const ids = (await redis(['LRANGE', 'dcs:rv:retall', '0', '59'])) || [], out = [];
+      for (const id of ids) { const x = lireJson(await redis(['HGET', 'dcs:rv:ret', id])); if (x) out.push(x); }
+      return res.status(200).json({ retraits: out });
+    }
+    if (act === 'retrait_payer' || act === 'retrait_refuser') { const r = await traiterRetrait(String(b.id || ''), act === 'retrait_payer', b.note); return res.status(r.http).json(r.body); }
     if (act === 'pct') {
       const v = Number(b.pct); if (!Number.isFinite(v) || v < 0 || v > 200) return res.status(400).json({ erreur: 'donnees' });
       await redis(['HSET', 'dcs:rv:cfg', 'pct', String(v)]); resetCache(); return res.status(200).json({ ok: true, pct: v });
@@ -327,4 +411,4 @@ async function hook(req, res) {
   return res.status(200).json({ ok: true });
 }
 
-module.exports = { v1, admin, hook, kora, produits, publicProduit, pourcentage, prixRevendeur, compteParCle, solde, inscrire, nouvelleCle, limite, commander, commande, parReference, historique, verifierJoueur, creerRecharge, verifierRecharge, recharges, jekoPret, erreur, sha, lireJson, MOYENS };
+module.exports = { pctDe, pctPerso, demanderRetrait, traiterRetrait, supprimerCompte, retraitsDe, fraisPct, calculFrais, suspendu, v1, admin, hook, kora, produits, publicProduit, pourcentage, prixRevendeur, compteParCle, solde, inscrire, nouvelleCle, limite, commander, commande, parReference, historique, verifierJoueur, creerRecharge, verifierRecharge, recharges, jekoPret, erreur, sha, lireJson, MOYENS };
