@@ -138,6 +138,9 @@ module.exports = async (req, res) => {
   if (f === 'vote') return require('./_vote.js')(req, res);
   if (f === 'recents') return require('./_recents.js')(req, res);
   if (f === 'extra') return require('./_admin-extra.js')(req, res);
+  if (f === 'v1') return require('./_revendeurs.js').v1(req, res);
+  if (f === 'rvadmin') return require('./_revendeurs.js').admin(req, res);
+  if (f === 'rvhook') return require('./_revendeurs.js').hook(req, res);
   res.setHeader('Cache-Control', 'no-store');
   const liste_admins = administrateurs(), cle = process.env.KORA_API_KEY;
   if (!liste_admins.length || !cle) return res.status(500).json({ erreur: 'config' });
