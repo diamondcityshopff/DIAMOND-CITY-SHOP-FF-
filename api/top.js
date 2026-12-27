@@ -1,12 +1,13 @@
 // Vercel Serverless Function : /api/top
 // Top clients du mois : classement par argent dépensé (ventes livrées du site), avec le nombre de recharges.
-// GET  /api/top          -> les 5 premiers du mois (pseudo de jeu, dépense, nombre de recharges). Jamais l'UID.
+// GET  /api/top          -> les 50 premiers du mois (pseudo de jeu, dépense, nombre de recharges). Jamais l'UID. Les 5 premiers ont l'effet brillant côté site.
 // POST {uid}             -> la situation d'un joueur ce mois-ci (dépense, recharges, rang, ce qu'il manque pour le top 5)
 // Demande le stockage Redis (Vercel > Storage > Upstash) et KORA_API_KEY.
 const cmd = require('./admin-commandes.js');
 const { regrouper, synchro, redis, redisLot, stockage } = cmd;
 const KORA = 'https://koratopup.com/api/v1';
 let dernier = 0;
+const NB_MAX = 50; // nombre de joueurs affichés dans le classement
 const moisCourant = () => new Date().toISOString().slice(0, 7);
 
 // Enregistre les nouvelles ventes livrées (au plus 1 fois par minute)
@@ -29,7 +30,7 @@ module.exports = async (req, res) => {
     await synchroSiBesoin();
     const m = moisCourant();
     if (req.method === 'GET') {
-      const plat = (await redis(['ZREVRANGE', 'dcs:top:' + m, '0', '4', 'WITHSCORES'])) || [];
+      const plat = (await redis(['ZREVRANGE', 'dcs:top:' + m, '0', String(NB_MAX - 1), 'WITHSCORES'])) || [];
       const uids = [], scores = [];
       for (let i = 0; i < plat.length; i += 2) { uids.push(plat[i]); scores.push(Number(plat[i + 1])); }
       const lot = uids.length ? await redisLot(uids.flatMap((u) => [['HGET', 'dcs:topn:' + m, u], ['HGET', 'dcs:topp:' + m, u]])) : [];
