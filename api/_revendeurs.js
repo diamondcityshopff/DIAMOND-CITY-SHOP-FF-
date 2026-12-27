@@ -8,6 +8,9 @@ const KORA = 'https://koratopup.com/api/v1';
 const JEKO = 'https://api.jeko.africa/partner_api';
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const alea = (n) => crypto.randomBytes(n).toString('hex');
+const pepper = () => process.env.RV_PEPPER || 'dcs-rv-code';
+const hCode = (c) => crypto.createHmac('sha256', pepper()).update(String(c)).digest('hex');
+const SES_TTL = 30 * 24 * 3600;
 const lireJson = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
 const MOYENS = ['orange', 'mtn', 'wave', 'moov', 'djamo'];
 const EUROPE = /free\s*fire\s*europe/i;
@@ -63,6 +66,61 @@ async function compteParCle(cle) {
   const id = await redis(['HGET', 'dcs:rv:index', sha(cle)]);
   if (!id) return null;
   return lireJson(await redis(['HGET', 'dcs:rv:comptes', id]));
+}
+// ---------- Code d'accès personnel + sessions (le revendeur n'a plus besoin de coller sa clé API) ----------
+async function compteParSession(tok) {
+  if (!/^dcs_ses_[a-f0-9]{48}$/.test(String(tok || ''))) return null;
+  const id = await redis(['GET', 'dcs:rv:ses:' + sha(tok)]);
+  if (!id) return null;
+  return lireJson(await redis(['HGET', 'dcs:rv:comptes', id]));
+}
+const compteAuth = (tok) => (String(tok || '').startsWith('dcs_ses_') ? compteParSession(tok) : compteParCle(tok));
+function verifierCode(code) {
+  code = String(code || '').trim();
+  if (code.length < 6 || code.length > 24) return 'Ton code doit faire entre 6 et 24 caractères.';
+  if (!/^[A-Za-z0-9._@#!$*+=-]+$/.test(code)) return 'Utilise seulement des lettres, chiffres et . _ - @ # ! $ * + =';
+  if (/^(.)\1+$/.test(code)) return 'Code trop simple : choisis-en un plus difficile à deviner.';
+  if (/^\d+$/.test(code) && code.length < 8) return 'Un code 100 % chiffres doit faire au moins 8 chiffres (ou ajoute des lettres).';
+  return '';
+}
+async function definirCode(compte, code) {
+  const err = verifierCode(code); if (err) return erreur(400, 'invalid_code', err);
+  code = String(code).trim(); const h = hCode(code);
+  const pris = await redis(['HGET', 'dcs:rv:codes', h]);
+  if (pris && pris !== compte.id) return erreur(409, 'code_taken', 'Ce code est déjà utilisé par quelqu’un d’autre : choisis-en un autre.');
+  await redis(['HSET', 'dcs:rv:codes', h, compte.id]);
+  const c = lireJson(await redis(['HGET', 'dcs:rv:comptes', compte.id])) || compte;
+  if (c.codeH && c.codeH !== h) await redis(['HDEL', 'dcs:rv:codes', c.codeH]);
+  c.codeH = h; c.codeDate = new Date().toISOString(); await redis(['HSET', 'dcs:rv:comptes', c.id, JSON.stringify(c)]);
+  return { http: 200, body: { ok: true, has_code: true } };
+}
+async function retirerCode(id) { // supprime le code ET ferme toutes les sessions ouvertes du compte
+  const c = lireJson(await redis(['HGET', 'dcs:rv:comptes', id]));
+  if (c && c.codeH) { await redis(['HDEL', 'dcs:rv:codes', c.codeH]); delete c.codeH; delete c.codeDate; await redis(['HSET', 'dcs:rv:comptes', id, JSON.stringify(c)]); }
+  const l = (await redis(['SMEMBERS', 'dcs:rv:sesl:' + id])) || [];
+  for (const h of l) await redis(['DEL', 'dcs:rv:ses:' + h]);
+  await redis(['DEL', 'dcs:rv:sesl:' + id]);
+}
+async function connexionCode(code, ip) {
+  const kf = 'dcs:rv:lgf:' + sha(ip + '|lg').slice(0, 16);
+  if ((Number(await redis(['GET', kf])) || 0) >= 8) return erreur(429, 'rate_limited', 'Trop d’essais. Réessaie dans 15 minutes.');
+  const h = String(code || '').trim() ? hCode(String(code).trim()) : '';
+  const id = h ? await redis(['HGET', 'dcs:rv:codes', h]) : null;
+  const c = id ? lireJson(await redis(['HGET', 'dcs:rv:comptes', id])) : null;
+  if (!c || c.codeH !== h) {
+    const n = Number(await redis(['INCR', kf])); if (n === 1) await redis(['EXPIRE', kf, '900']);
+    await new Promise((ok) => setTimeout(ok, 600));
+    return erreur(401, 'invalid_code', 'Code incorrect.');
+  }
+  await redis(['DEL', kf]);
+  const tok = 'dcs_ses_' + alea(24), hs = sha(tok);
+  await redis(['SET', 'dcs:rv:ses:' + hs, c.id, 'EX', String(SES_TTL)]); await redis(['SADD', 'dcs:rv:sesl:' + c.id, hs]);
+  return { http: 200, body: { session: tok, name: c.nom, expires_in: SES_TTL } };
+}
+async function deconnexion(tok) {
+  if (!/^dcs_ses_[a-f0-9]{48}$/.test(String(tok || ''))) return;
+  const hs = sha(tok), id = await redis(['GET', 'dcs:rv:ses:' + hs]);
+  await redis(['DEL', 'dcs:rv:ses:' + hs]); if (id) await redis(['SREM', 'dcs:rv:sesl:' + id, hs]);
 }
 const solde = async (id) => Number(await redis(['HGET', 'dcs:rv:solde', id])) || 0;
 async function inscrire({ nom, whatsapp, ip }) {
@@ -270,6 +328,7 @@ async function supprimerCompte(id, forcer) {
   const bal = await solde(id); if (bal > 0 && !forcer) return { http: 200, body: { erreur: 'solde', solde: bal } };
   const arr = (await redis(['HGETALL', 'dcs:rv:index'])) || [];
   for (let i = 0; i + 1 < arr.length; i += 2) if (arr[i + 1] === id) await redis(['HDEL', 'dcs:rv:index', arr[i]]); // la clé API cesse de marcher tout de suite
+  await retirerCode(id);
   await redis(['HDEL', 'dcs:rv:comptes', id]); await redis(['HDEL', 'dcs:rv:solde', id]); await redis(['DEL', 'dcs:rv:stat:' + id]);
   await redis(['LPUSH', 'dcs:rv:log', JSON.stringify({ ts: new Date().toISOString(), id, montant: 0, note: 'COMPTE SUPPRIMÉ : ' + c.nom + ' (solde perdu : ' + bal + ' F)' })]);
   return { http: 200, body: { ok: true } };
@@ -277,7 +336,7 @@ async function supprimerCompte(id, forcer) {
 
 
 // ================= Routes =================
-const clef = (req) => { const h = req.headers || {}; const a = String(h['x-api-key'] || '').trim(); if (a) return a; const m = /^Bearer\s+(\S+)/i.exec(String(h.authorization || '')); return m ? m[1] : ''; };
+const clef = (req) => { const h = req.headers || {}; const a = String(h['x-api-key'] || h['x-session'] || '').trim(); if (a) return a; const m = /^Bearer\s+(\S+)/i.exec(String(h.authorization || '')); return m ? m[1] : ''; };
 const ipDe = (req) => String((req.headers || {})['x-forwarded-for'] || '').split(',')[0].trim() || 'inconnue';
 const envoyer = (res, r) => res.status(r.http).json(r.body);
 
@@ -287,7 +346,8 @@ async function v1(req, res) {
   const r = String((req.query || {}).r || ''), q = req.query || {}, b = req.body && typeof req.body === 'object' ? req.body : {};
   try {
     if (r === 'signup') { if (req.method !== 'POST') return res.status(405).end(); return envoyer(res, await inscrire({ nom: b.nom, whatsapp: b.whatsapp, ip: ipDe(req) })); }
-    const compte = await compteParCle(clef(req));
+    if (r === 'login') { if (req.method !== 'POST') return res.status(405).end(); return envoyer(res, await connexionCode(b.code, ipDe(req))); }
+    const compte = await compteAuth(clef(req));
     if (!compte) { await new Promise((ok) => setTimeout(ok, 400)); return envoyer(res, erreur(401, 'invalid_api_key', 'Clé API invalide ou absente (en-tête X-API-Key).')); }
     if (await limite(compte.id)) return envoyer(res, erreur(429, 'rate_limited', 'Trop d’appels : 120 par minute maximum.'));
     const GET = req.method === 'GET', POST = req.method === 'POST';
@@ -296,8 +356,10 @@ async function v1(req, res) {
     if (r === 'check-player' && POST) return envoyer(res, await verifierJoueur(b.player_id, b.product_id));
     if (r === 'account' && GET) {
       const st = (await redis(['HGETALL', 'dcs:rv:stat:' + compte.id])) || []; const o = {}; for (let i = 0; i + 1 < st.length; i += 2) o[st[i]] = Number(st[i + 1]) || 0;
-      return res.status(200).json({ id: compte.id, name: compte.nom, key_prefix: compte.prefixe, suspended: suspendu(compte), suspended_until: suspendu(compte) ? (compte.jusqu || null) : null, topup_fee_percent: await fraisPct(), withdrawal_minimum: RETRAIT_MIN, balance: await solde(compte.id), currency: 'XOF', delivered_orders: o.n || 0, total_spent: o.depense || 0, topup_enabled: jekoPret() });
+      return res.status(200).json({ id: compte.id, name: compte.nom, key_prefix: compte.prefixe, has_code: !!compte.codeH, suspended: suspendu(compte), suspended_until: suspendu(compte) ? (compte.jusqu || null) : null, topup_fee_percent: await fraisPct(), withdrawal_minimum: RETRAIT_MIN, balance: await solde(compte.id), currency: 'XOF', delivered_orders: o.n || 0, total_spent: o.depense || 0, topup_enabled: jekoPret() });
     }
+    if (r === 'set-code' && POST) return envoyer(res, await definirCode(compte, b.code));
+    if (r === 'logout' && POST) { await deconnexion(clef(req)); return res.status(200).json({ ok: true }); }
     if (r === 'rotate-key' && POST) { const cle = await nouvelleCle(compte.id); return res.status(200).json({ api_key: cle, message: 'Ancienne clé désactivée. Garde celle-ci : elle ne sera plus affichée.' }); }
     if (r === 'orders') {
       if (POST) {
@@ -350,12 +412,13 @@ async function admin(req, res) {
       for (let i = 0; i + 1 < plat.length; i += 2) {
         const c = lireJson(plat[i + 1]); if (!c) continue;
         const st = (await redis(['HGETALL', 'dcs:rv:stat:' + c.id])) || []; const o = {}; for (let k = 0; k + 1 < st.length; k += 2) o[st[k]] = Number(st[k + 1]) || 0;
-        out.push({ id: c.id, nom: c.nom, whatsapp: c.whatsapp, date: c.date, pct: pctPerso(c), bloque: suspendu(c), jusqu: suspendu(c) ? (c.jusqu || null) : null, prefixe: c.prefixe, solde: S[c.id] || 0, livrees: o.n || 0, depense: o.depense || 0, marge: o.marge || 0 });
+        out.push({ id: c.id, nom: c.nom, whatsapp: c.whatsapp, date: c.date, pct: pctPerso(c), code: !!c.codeH, bloque: suspendu(c), jusqu: suspendu(c) ? (c.jusqu || null) : null, prefixe: c.prefixe, solde: S[c.id] || 0, livrees: o.n || 0, depense: o.depense || 0, marge: o.marge || 0 });
       }
       out.sort((x, y) => (y.date > x.date ? 1 : -1));
       let kb = null; try { const k = await kora('/balance', { ms: 12000 }); kb = k.s === 200 ? k.d.balance : null; } catch (e) { /* ignoré */ }
       return res.status(200).json({ comptes: out, pct: await pourcentage(), frais: await fraisPct(), kora: kb, jeko: jekoPret() });
     }
+    if (act === 'reset_code') { const id = String(b.id || ''); if (!lireJson(await redis(['HGET', 'dcs:rv:comptes', id]))) return res.status(404).json({ erreur: 'introuvable' }); await retirerCode(id); return res.status(200).json({ ok: true }); }
     if (act === 'credit') {
       const id = String(b.id || ''), m = Number(b.montant);
       if (!lireJson(await redis(['HGET', 'dcs:rv:comptes', id])) || !Number.isInteger(m) || m < 100 || m > 5000000) return res.status(400).json({ erreur: 'donnees' });
@@ -411,4 +474,4 @@ async function hook(req, res) {
   return res.status(200).json({ ok: true });
 }
 
-module.exports = { pctDe, pctPerso, demanderRetrait, traiterRetrait, supprimerCompte, retraitsDe, fraisPct, calculFrais, suspendu, v1, admin, hook, kora, produits, publicProduit, pourcentage, prixRevendeur, compteParCle, solde, inscrire, nouvelleCle, limite, commander, commande, parReference, historique, verifierJoueur, creerRecharge, verifierRecharge, recharges, jekoPret, erreur, sha, lireJson, MOYENS };
+module.exports = { definirCode, connexionCode, compteAuth, retirerCode, pctDe, pctPerso, demanderRetrait, traiterRetrait, supprimerCompte, retraitsDe, fraisPct, calculFrais, suspendu, v1, admin, hook, kora, produits, publicProduit, pourcentage, prixRevendeur, compteParCle, solde, inscrire, nouvelleCle, limite, commander, commande, parReference, historique, verifierJoueur, creerRecharge, verifierRecharge, recharges, jekoPret, erreur, sha, lireJson, MOYENS };
