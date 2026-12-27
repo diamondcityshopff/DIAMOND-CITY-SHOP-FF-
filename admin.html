@@ -134,7 +134,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 .tab td{padding:12px;border-bottom:1px solid #1b2236}
 .tab tbody tr:nth-child(even) td{background:#0d121e}.tab tbody tr:hover td{background:#141b2e}.tab tbody tr:last-child td{border-bottom:0}
 .tab tfoot td{background:#151d33;font-weight:800;border-top:1px solid var(--l);border-bottom:0}
-.tw{overflow-x:auto;border-radius:16px}.tw .tab{min-width:460px}
+.tw{overflow-x:auto;border-radius:16px}.tw .tab{min-width:0}.tab th,.tab td{padding-left:9px;padding-right:9px}
 .who{display:flex;align-items:center;gap:10px;text-align:left;font-weight:700}.who small{display:block;color:var(--m);font-weight:400;font-size:11.5px}
 .av2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--b),#6a3df0);flex:none}
 .av2.f{background:linear-gradient(135deg,var(--y),#ff8a00);color:#1a1400}.av2.big{width:46px;height:46px;font-size:18px}
@@ -168,6 +168,93 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 .pied2 .liens a{color:#dbe3f5;text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--l);background:var(--p);border-radius:12px;padding:9px 13px}
 .pied2 .sys{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pied2 .bas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid #1b2236;color:#6f7b96;font-size:12px}
+
+/* ===== Refonte v12 : tout le tableau ===== */
+::selection{background:#ffc40055}
+*{scrollbar-width:thin;scrollbar-color:#2a3350 transparent}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+input,select,textarea{transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px #ffc4002b;background:#0a0e19}
+input::placeholder,textarea::placeholder{color:#6f7b96}
+input,select{padding:13px 14px}
+button{transition:transform .12s,filter .15s,box-shadow .15s,background .15s;letter-spacing:.1px}
+button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.55;cursor:not-allowed}
+.go{background:linear-gradient(180deg,#ffd23d,#ffb800);box-shadow:0 6px 18px #ffc4002e,inset 0 1px 0 #fff6}.go:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 8px 22px #ffc40044}
+.gris{background:#1b2236;border:1px solid #2a3350}.gris:hover{background:#222b44}
+.non{background:#2a1212;border:1px solid #5a2020;color:#ff8a8a}.vert{background:linear-gradient(180deg,#3de68b,#25c06a);box-shadow:0 6px 18px #2fd67b33}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a7b1c7 50%),linear-gradient(135deg,#a7b1c7 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+.lab{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8b97b3;margin:16px 0 6px}
+.sdesc{color:var(--m);font-size:13.5px;margin:-4px 0 14px;max-width:62ch}
+/* connexion */
+.login{position:relative;overflow:hidden;background:radial-gradient(900px 520px at 50% -10%,#12306b77,transparent),radial-gradient(600px 400px at 100% 100%,#ffc40018,transparent),var(--bg)}
+.login::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(circle at 50% 40%,#000 25%,transparent 75%);pointer-events:none}
+.lc{position:relative;background:linear-gradient(170deg,#141a2b,#0d111c);border-color:#2a3350;box-shadow:0 30px 80px #000c,0 0 0 1px #ffffff08 inset;animation:ent .5s ease both}
+@keyframes ent{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lc h1{font-size:23px}
+.lc .feat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 20px}
+.ring{animation:ring 4s ease-in-out infinite}@keyframes ring{50%{box-shadow:0 0 40px #ffc40066}}
+/* en-tête */
+.moi{background:linear-gradient(160deg,#151c30,var(--p));border-color:#2a3350}.av{background:linear-gradient(135deg,var(--b),#6a3df0);color:#fff}
+.q{background:#1b2236;border:1px solid #2a3350}.q:hover{background:#262f4a}
+/* cartes et KPI */
+.c{border-color:#232b42;box-shadow:0 8px 24px #0004}
+.c:hover{border-color:#2f3a58}
+.k{background:linear-gradient(160deg,#141b2e,var(--p));border-color:#232b42;border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.k small{font-size:12px;letter-spacing:.2px}.k b{font-size:25px;margin-top:6px;font-variant-numeric:tabular-nums}
+.k.or{border-color:#6b5410;background:linear-gradient(160deg,#2a2206,#13100a)}.k .p{color:var(--m);font-size:12px;margin-top:3px}
+.k::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#1e6bff1f,transparent 70%)}.k.or::after{background:radial-gradient(circle,#ffc40033,transparent 70%)}
+.grille{gap:12px}
+/* période (segmenté) */
+.per{background:#0b0f1a;border:1px solid #232b42;border-radius:14px;padding:4px;gap:4px;margin:0 0 14px}
+.per button{background:transparent;border:0;border-radius:11px;color:var(--m);padding:10px 6px}.per button.on{background:linear-gradient(180deg,#ffd23d,#ffb800);color:#1a1400;box-shadow:0 4px 14px #ffc4003a}
+/* répartition de l'argent */
+.stackc{margin-top:12px}
+.stack{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#1b2236;margin:12px 0 10px;box-shadow:inset 0 1px 3px #0008}.stack i{display:block;height:100%;min-width:0;transition:width .6s}
+.stack .s1{background:linear-gradient(90deg,#1e6bff,#4d8dff)}.stack .s2{background:linear-gradient(90deg,#5a6785,#7a87a6)}.stack .s3{background:linear-gradient(90deg,#ffb800,#ffd23d)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--m)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}.legend b{color:#fff;font-variant-numeric:tabular-nums}
+/* étapes d'un formulaire */
+.stp{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;margin:18px 0 8px}.stp:first-child{margin-top:0}
+.stp i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#1a1400;font-style:normal;font-size:12px;font-weight:900;flex:none}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fgrid .full{grid-column:1/-1}.fgrid input{min-width:0}
+.fgrid label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8b97b3;font-weight:800;margin-bottom:6px}
+/* packs (recharge) */
+.tuiles .t{background:linear-gradient(160deg,#141b2e,var(--p));border:1px solid #232b42;border-radius:14px;padding:12px 6px;position:relative}
+.tuiles .t:hover{border-color:#3a4668;transform:translateY(-1px)}
+.tuiles .t.on{border-color:var(--y);background:linear-gradient(160deg,#2a2206,#13100a);box-shadow:0 0 0 1px var(--y),0 8px 24px #ffc4002b}
+.tuiles .t b{font-size:21px;font-variant-numeric:tabular-nums}
+.opt{background:linear-gradient(160deg,#0d1220,#0a0e19);border:1.5px solid #232b42;border-radius:14px;padding:13px}.opt:hover{border-color:#3a4668}
+.opt:has(input:checked){border-color:var(--y);background:linear-gradient(160deg,#241d05,#0e0b05);box-shadow:0 0 0 3px #ffc40018}
+/* gain / affiche : bandeaux */
+.gb{border-radius:18px;padding:16px;background:linear-gradient(135deg,#2a2206,#12100a 60%);border-color:#6b5410;box-shadow:0 10px 30px #0006;font-size:16px;position:relative;overflow:hidden}
+.gb::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-52%);font-size:28px;color:var(--y);opacity:.7}
+.gb .gs{margin-right:22px}.gb:hover{border-color:var(--y)}
+#aff .gb{background:linear-gradient(135deg,#0e1c3d,#0b0f1a 60%);border-color:#1f3a6e}#aff .gb::after{color:#7fb0ff}
+.barre{height:14px;box-shadow:inset 0 1px 3px #0009}.barre i{background:linear-gradient(90deg,#1e6bff,#ffc400);position:relative}.barre i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff5,transparent);animation:brl 2.4s linear infinite}@keyframes brl{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#gainPanel,#affPanel{margin-top:12px}
+/* commandes */
+.toolbar{margin:10px 0 0}.sb{display:flex;align-items:center;gap:8px;background:#0b0f1a;border:1px solid #232b42;border-radius:14px;padding:0 6px 0 14px}.sb:focus-within{border-color:var(--y);box-shadow:0 0 0 3px #ffc4002b}
+.sb input{border:0;background:transparent;padding:13px 4px;box-shadow:none!important}.sb button{width:36px;height:36px;padding:0;background:#1b2236;border:0;border-radius:10px;flex:none}
+.tuiles#tuiles{grid-template-columns:repeat(3,1fr)}@media(min-width:700px){.tuiles#tuiles{grid-template-columns:repeat(6,1fr)}}
+#tuiles .t{border-top:3px solid #34405c}#tuiles .t-delivered{border-top-color:var(--ok)}#tuiles .t-processing{border-top-color:#4d8dff}#tuiles .t-pending_payment{border-top-color:var(--y)}#tuiles .t-failed{border-top-color:var(--ko)}#tuiles .t-expired{border-top-color:#5a6785}
+#liste .c{border-left:4px solid #34405c;border-radius:16px;padding:13px 14px}
+#liste .c.o-delivered{border-left-color:var(--ok)}#liste .c.o-processing{border-left-color:#4d8dff}#liste .c.o-pending_payment{border-left-color:var(--y)}#liste .c.o-failed{border-left-color:var(--ko)}#liste .c.o-expired{border-left-color:#5a6785}
+#liste .c .g{background:#0a0e19;border:1px solid #1b2236;border-radius:10px;padding:8px 10px}
+.s{border:1px solid transparent;font-size:11.5px}.delivered{border-color:#1d5a3b}.failed{border-color:#5a2020}.processing{border-color:#1f3a6e}.pending_payment{border-color:#6b5410}
+/* sondage */
+.vt{margin:0 0 12px}.vt .t1{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}.vt .t1 b{font-variant-numeric:tabular-nums;color:#dbe3f5}
+.vb{height:10px;border-radius:99px;background:#1b2236;overflow:hidden;box-shadow:inset 0 1px 3px #0009}.vb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1e6bff,#7aa8ff);transition:width .6s}.vt.top .vb i{background:linear-gradient(90deg,#ffb800,#ffd23d)}
+.vq{font-weight:800;font-size:15px;margin:0 0 12px;color:#fff}
+/* avis */
+#avisListeA .c .h b{color:#ffd23d}
+/* fenêtres */
+.mod{background:#000c;backdrop-filter:blur(6px);animation:fd .2s ease both}@keyframes fd{from{opacity:0}to{opacity:1}}
+.mb{border-color:#2a3350;border-radius:22px;background:linear-gradient(170deg,#141a2b,#0e121e);box-shadow:0 30px 80px #000c;animation:ent .25s ease both}
+/* sections */
+section{position:relative}
+.vide2{border:1px dashed #2a3350;border-radius:16px;padding:16px;text-align:center;color:var(--m);font-size:13.5px}
+.pied2{background:linear-gradient(180deg,transparent,#0b0f1a 40%)}
+.nav a{transition:all .15s}.nav a:hover{color:#fff;border-color:#3a4668}
+@media(prefers-reduced-motion:reduce){.barre i::after,.ring,.lc,.mb,.mod{animation:none}}
 </style>
 </head>
 <body>
@@ -176,10 +263,11 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 <div class="ring"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#000" stroke-width="1.2" fill="none"/></svg><img class="logo" alt="Logo Diamond City Shop"></span></div>
 <h1>Bienvenue sur le tableau de bord</h1>
 <p class="sous">DIAMOND CITY SHOP FF · ADMINISTRATION</p>
+<div class="feat"><span class="chip ok">🔒 Connexion sécurisée</span><span class="chip b">📊 Données en direct</span></div>
 <div class="champ"><input id="code" type="password" autocomplete="current-password" placeholder="Ton code personnel"><button id="voir" type="button" aria-label="Afficher ou masquer le code">👁</button></div>
 <button class="go" id="ok" type="button">Se connecter</button>
 <p class="m" id="err" style="color:var(--ko);min-height:18px;margin:10px 0 0"></p>
-<p class="m sec">🔒 Connexion sécurisée · Accès réservé à l’équipe</p>
+<p class="m sec">Accès réservé à l’équipe · ne partage jamais ton code</p>
 </div></div>
 
 <div id="tableau" hidden>
@@ -213,14 +301,19 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 </section>
 
 <section id="topAj" hidden>
-<h2>➕ Ajouter une vente au Top (fondateur)</h2>
-<p class="m" style="margin:0 0 8px">Pour une vente faite hors du site (ex. boutique Kora). Chaque vente compte une seule fois.</p>
-<input id="taUid" inputmode="numeric" maxlength="20" placeholder="UID du joueur">
-<input id="taPs" maxlength="24" placeholder="Pseudo" style="margin-top:8px">
-<input id="taMt" inputmode="numeric" maxlength="7" placeholder="Montant payé (F), ex. 800" style="margin-top:8px">
-<input id="taPk" type="number" inputmode="numeric" placeholder="Diamants (ex. 110) — facultatif" style="margin-top:8px"><input id="taDt" type="date" style="margin-top:8px"><input id="taHr" type="time" style="margin-top:8px"><p class="m" style="margin:4px 0 0">Date et heure de la recharge (vide = maintenant). L’heure permet d’ajouter 2 recharges le même jour (ex. 22:00 puis 22:10) et sert à la notification « il y a X h ».</p>
+<h2>➕ Ajouter une vente au Top</h2>
+<p class="sdesc">Pour une vente faite hors du site (ex. boutique Kora). Chaque vente compte une seule fois dans le classement du mois.</p>
+<div class="c"><div class="fgrid">
+<div><label for="taUid">UID du joueur</label><input id="taUid" inputmode="numeric" maxlength="20" placeholder="Ex : 123456789"></div>
+<div><label for="taPs">Pseudo</label><input id="taPs" maxlength="24" placeholder="Pseudo en jeu"></div>
+<div><label for="taMt">Montant payé (F)</label><input id="taMt" inputmode="numeric" maxlength="7" placeholder="Ex : 800"></div>
+<div><label for="taPk">Diamants (facultatif)</label><input id="taPk" type="number" inputmode="numeric" placeholder="Ex : 110"></div>
+<div><label for="taDt">Date</label><input id="taDt" type="date"></div>
+<div><label for="taHr">Heure</label><input id="taHr" type="time"></div>
+<p class="m full" style="margin:0">Date et heure de la recharge (vide = maintenant). L’heure permet d’ajouter 2 recharges le même jour (ex. 22:00 puis 22:10) et sert à la notification « il y a X h ».</p>
+</div>
 <button class="go" id="taOk" type="button">Ajouter au Top</button>
-<p class="m" id="taRes" style="min-height:18px;margin:8px 0 0"></p>
+<p class="m" id="taRes" style="min-height:18px;margin:8px 0 0"></p></div>
 </section>
 
 <section id="rvSec" hidden>
@@ -239,7 +332,8 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 </section>
 
 <section id="votes" hidden>
-<h2>🗳️ Sondage (fondateur)</h2>
+<h2>🗳️ Sondage</h2>
+<p class="sdesc">Résultats en direct des votes des clients.</p>
 <p class="m" id="vQ" style="margin:0 0 10px"></p>
 <div id="vL"></div>
 <p class="m" id="vT" style="margin:10px 0 18px"></p>
@@ -250,7 +344,8 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 </section>
 
 <section id="finances" hidden>
-<h2>💰 Finances (fondateur)</h2>
+<h2>💰 Finances</h2>
+<p class="sdesc">Ce que tu encaisses, ce que tu paies à Kora et ce qu’il te reste, sur la période choisie.</p>
 <div class="per" id="per"></div>
 <div class="grille">
 <div class="k or"><small>💎 Gain net (pays Kora)</small><b id="kGain">—</b><div class="p" id="kGainP"></div></div>
@@ -258,6 +353,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 <div class="k"><small>💳 Frais de paiement Kora</small><b id="kFrais">—</b></div>
 <div class="k"><small>🇲🇬 Coût des livraisons Madagascar</small><b id="kMada">—</b><div class="p" id="kMadaP"></div></div>
 </div>
+<div class="c stackc" id="stkC"><div class="h"><b>Où va l’argent encaissé</b><span class="m" id="stkT"></span></div><div class="stack" id="stk"></div><div class="legend" id="stkL"></div></div>
 <h2>📊 Gain par pack (pays Kora)</h2>
 <div class="tw"><table class="tab"><thead><tr><th>Pack</th><th>Ventes</th><th>Gain moyen</th><th>Gain total</th></tr></thead><tbody id="parPack"></tbody><tfoot id="parPackF"></tfoot></table></div>
 <p class="m">Calculé sur les 50 dernières commandes chez Kora. Gain net = prix payé − prix Kora − frais (petits packs des combinés déduits). Madagascar : votre gain = revenus Chariow − coût indiqué ci-dessus.</p>
@@ -265,17 +361,21 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 
 <section id="recharge">
 <h2>⚡ Recharger</h2>
+<p class="sdesc">Recharge un joueur au prix admin, en quelques clics.</p>
 <div class="sub">🏷️ Vous avez le prix admin</div>
 <div class="c">
+<div class="stp"><i>1</i> Vérifie l’UID du joueur</div>
 <input id="rUid" type="text" inputmode="numeric" placeholder="UID du joueur Free Fire" autocomplete="off">
 <button class="go" id="rVer" type="button">Vérifier l’UID</button>
 <button class="info-b" id="infB" type="button"><span aria-hidden="true">⚠️</span> Informations importantes</button>
 <p class="m" id="rMsg" style="min-height:18px;margin:8px 0 0"></p>
 <div id="rEtape" hidden>
+<div class="stp"><i>2</i> Choisis le pack</div>
 <div class="tuiles" id="rPacks"></div>
-<div class="qv">Votre recharge est :</div>
+<div class="stp"><i>3</i> Visibilité de ta recharge</div>
 <label class="opt"><input type="radio" name="rVis" value="anon" checked><span><b>🔒 Anonyme</b><small>Les autres admins voient la livraison, sans l’UID ni le pseudo du joueur.</small></span></label>
 <label class="opt"><input type="radio" name="rVis" value="vis"><span><b>👁 Afficher ma recharge</b><small>Les autres admins voient l’UID, le pseudo du joueur et ton nom.</small></span></label>
+<div class="stp"><i>4</i> Paiement</div>
 <input id="rTel" type="tel" inputmode="tel" placeholder="Numéro Mobile Money (ex : +2250700000000)" autocomplete="tel">
 <button class="go" id="rPay" type="button">Payer et recharger</button>
 </div>
@@ -349,12 +449,14 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l)
 
 <section id="avisMod" hidden>
 <h2>⭐ Avis clients <span class="nb" id="avisNb" hidden></span></h2>
+<p class="sdesc">Valide ou retire les avis laissés par les clients.</p>
 <p class="m" id="avisMsg" style="min-height:16px;margin:0"></p>
 <div id="avisListeA"></div>
 </section>
 
 <h2 id="commandes">📦 Commandes</h2>
 <div class="m" id="jour"></div>
+<div class="toolbar"><div class="sb"><span aria-hidden="true">🔎</span><input id="rech" type="search" placeholder="Chercher un pseudo, un UID, un pack…" autocomplete="off"><button id="rechX" type="button" hidden aria-label="Effacer la recherche">✕</button></div></div>
 <div class="tuiles" id="tuiles"></div>
 <div id="liste"></div>
 </div>
@@ -435,6 +537,7 @@ function navigation(){
   liste.forEach(([id, nom]) => { const a = el("a", null, nom); a.href = "#" + id; a.onclick = e => { e.preventDefault(); const t = $(id); if (t) t.scrollIntoView({behavior: "smooth", block: "start"}); }; N.appendChild(a); });
   N.hidden = false;
 }
+{ let tm = null; $("rech").oninput = () => { clearTimeout(tm); tm = setTimeout(() => rendre(true), 150); }; $("rechX").onclick = () => { $("rech").value = ""; rendre(true); $("rech").focus(); }; }
 $("haut").onclick = e => { e.preventDefault(); window.scrollTo({top: 0, behavior: "smooth"}); };
 function finances(){
   pouls();
@@ -445,6 +548,13 @@ function finances(){
   $("kCA").textContent = F(som(kora, "montant")); $("kCAp").textContent = "avant frais et coûts Kora";
   $("kFrais").textContent = F(som(kora, "frais"));
   $("kMada").textContent = F(som(mada, "cout")); $("kMadaP").textContent = mada.length + " livraison(s) payée(s) sur ton solde Kora";
+  { const ca = som(kora, "montant"), fr = som(kora, "frais"), ga = som(kora, "gain"), co = Math.max(0, ca - fr - ga);
+    $("stkC").hidden = !ca; $("stkT").textContent = "sur " + F(ca) + " encaissés";
+    const S = $("stk"); S.textContent = ""; const Lg = $("stkL"); Lg.textContent = "";
+    [["s1", "#1e6bff", "Coût Kora", co], ["s2", "#7a87a6", "Frais de paiement", fr], ["s3", "#ffc400", "Ton gain net", ga]].forEach(([c, col, nom, v]) => {
+      const i = document.createElement("i"); i.className = c; i.style.width = (ca ? v / ca * 100 : 0) + "%"; S.appendChild(i);
+      const sp = el("span"); const sw = el("i"); sw.style.background = col; sp.append(sw, nom + " ", el("b", null, F(v) + (ca ? " (" + Math.round(v / ca * 100) + " %)" : ""))); Lg.appendChild(sp);
+    }); }
   const T = $("parPack"); T.textContent = "";
   const par = {}; kora.forEach(v => { (par[v.pack] = par[v.pack] || []).push(Number(v.gain) || 0); });
   const packs = Object.keys(par).sort((a, b) => a - b);
@@ -460,21 +570,23 @@ function finances(){
   const TF = $("parPackF"); TF.textContent = ""; const trf = document.createElement("tr"); ["Total", sumN, F(Math.round(sumG / Math.max(1, sumN))), F(sumG)].forEach(x => trf.appendChild(el("td", null, x))); TF.appendChild(trf);
 }
 
-function rendre(){
+function rendre(leger){
   const n = k => k === "tout" ? ventes.length : ventes.filter(v => v.statut === k).length;
   const auj = ventes.filter(v => new Date(v.date) >= debut("jour"));
   $("jour").textContent = "Aujourd’hui : " + auj.length + " commande(s), dont " + auj.filter(v => v.statut === "delivered").length + " livrée(s).";
   $("tuiles").textContent = "";
   GROUPES.forEach(([k, nom]) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "t" + (filtre === k ? " on" : "");
+    const b = document.createElement("button"); b.type = "button"; b.className = "t t-" + k + (filtre === k ? " on" : "");
     b.innerHTML = "<b>" + n(k) + "</b><span></span>"; b.querySelector("span").textContent = nom;
     b.onclick = () => { filtre = k; rendre(); }; $("tuiles").appendChild(b);
   });
   const L = $("liste"); L.textContent = "";
-  const lignes = ventes.filter(v => filtre === "tout" || v.statut === filtre);
-  if (!lignes.length) { L.innerHTML = '<p class="m">Aucune commande dans cette catégorie.</p>'; }
+  const rq = (($("rech") && $("rech").value) || "").trim().toLowerCase();
+  $("rechX").hidden = !rq;
+  const lignes = ventes.filter(v => (filtre === "tout" || v.statut === filtre) && (!rq || [v.article, v.pseudo, v.uid, origine(v)].join(" ").toLowerCase().includes(rq)));
+  if (!lignes.length) { L.innerHTML = '<div class="vide2">' + (rq ? "Aucune commande ne correspond à « " + rq.replace(/[<>&]/g, "") + " »." : "Aucune commande dans cette catégorie.") + '</div>'; }
   lignes.forEach(v => {
-    const d = document.createElement("div"); d.className = "c";
+    const d = document.createElement("div"); d.className = "c o-" + v.statut;
     const h = document.createElement("div"); h.className = "h";
     const t = document.createElement("b"); t.textContent = v.article;
     const s = document.createElement("span"); s.className = "s " + v.statut; s.textContent = LIB[v.statut] || v.statut;
@@ -496,7 +608,7 @@ function rendre(){
     }
     L.appendChild(d);
   });
-  if (role === "fondateur") { finances(); votes(); revendeurs(); }
+  if (role === "fondateur" && !leger) { finances(); votes(); revendeurs(); }
 }
 
 /* ---- Annonce aux administrateurs : 15 s, ✕ après 10 s, bouton après 15 s ---- */
@@ -1105,21 +1217,16 @@ async function votes1(sond, idQ, idL, idT) {
     const r = await fetch("/api/admin-commandes?f=vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, s: sond }) });
     const j = await r.json();
     if (!r.ok) { T.textContent = "Résultats indisponibles."; return; }
-    $(idQ).textContent = "Question : " + j.question;
+    $(idQ).textContent = j.question; $(idQ).className = "vq";
     const rs = j.resultats || {}; let tot = 0;
     j.options.forEach(o => tot += Number(rs[o.id]) || 0);
     const lignes = j.options.map(o => ({ nom: o.nom, n: Number(rs[o.id]) || 0 })).sort((a, b) => b.n - a.n);
     L.textContent = "";
     lignes.forEach((x, i) => {
       const pc = tot ? Math.round(x.n * 100 / tot) : 0;
-      const d = document.createElement("div"); d.style.cssText = "margin:0 0 9px";
-      const t = document.createElement("div"); t.style.cssText = "display:flex;justify-content:space-between;font-size:14px;margin-bottom:3px";
-      const a = document.createElement("span"); a.textContent = (i === 0 && x.n ? "🥇 " : "") + x.nom;
-      const b = document.createElement("b"); b.textContent = x.n + " vote" + (x.n > 1 ? "s" : "") + " · " + pc + " %";
-      t.append(a, b);
-      const barre = document.createElement("div"); barre.style.cssText = "height:8px;border-radius:6px;background:#2a2a2a;overflow:hidden";
-      const q = document.createElement("div"); q.style.cssText = "height:100%;background:#FF6B00;width:" + pc + "%";
-      barre.appendChild(q); d.append(t, barre); L.appendChild(d);
+      const d = el("div", "vt" + (i === 0 && x.n ? " top" : "")), t = el("div", "t1");
+      t.append(el("span", null, (i === 0 && x.n ? "🥇 " : "") + x.nom), el("b", null, x.n + " vote" + (x.n > 1 ? "s" : "") + " · " + pc + " %"));
+      const barre = el("div", "vb"), q = document.createElement("i"); q.style.width = pc + "%"; barre.appendChild(q); d.append(t, barre); L.appendChild(d);
     });
     T.textContent = "Total : " + tot + " vote" + (tot > 1 ? "s" : "");
   } catch (e) { T.textContent = "Résultats indisponibles."; }
