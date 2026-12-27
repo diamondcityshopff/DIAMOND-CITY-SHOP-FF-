@@ -77,10 +77,10 @@ async function compteParSession(tok) {
 const compteAuth = (tok) => (String(tok || '').startsWith('dcs_ses_') ? compteParSession(tok) : compteParCle(tok));
 function verifierCode(code) {
   code = String(code || '').trim();
-  if (code.length < 6 || code.length > 24) return 'Ton code doit faire entre 6 et 24 caractères.';
+  if (code.length < 4 || code.length > 24) return 'Ton code doit faire entre 4 et 24 caractères.';
   if (!/^[A-Za-z0-9._@#!$*+=-]+$/.test(code)) return 'Utilise seulement des lettres, chiffres et . _ - @ # ! $ * + =';
   if (/^(.)\1+$/.test(code)) return 'Code trop simple : choisis-en un plus difficile à deviner.';
-  if (/^\d+$/.test(code) && code.length < 8) return 'Un code 100 % chiffres doit faire au moins 8 chiffres (ou ajoute des lettres).';
+  if (/^\d+$/.test(code) && code.length < 6) return 'Un code 100 % chiffres doit faire au moins 6 chiffres (ou ajoute des lettres).';
   return '';
 }
 async function definirCode(compte, code) {
@@ -417,6 +417,11 @@ async function admin(req, res) {
       out.sort((x, y) => (y.date > x.date ? 1 : -1));
       let kb = null; try { const k = await kora('/balance', { ms: 12000 }); kb = k.s === 200 ? k.d.balance : null; } catch (e) { /* ignoré */ }
       return res.status(200).json({ comptes: out, pct: await pourcentage(), frais: await fraisPct(), kora: kb, jeko: jekoPret() });
+    }
+    if (act === 'new_key') { // le revendeur a perdu sa clé ET son code : nouvelle clé (affichée une seule fois) + ancien code et connexions supprimés
+      const id = String(b.id || ''); const cle = await nouvelleCle(id);
+      if (!cle) return res.status(404).json({ erreur: 'introuvable' });
+      await retirerCode(id); return res.status(200).json({ ok: true, api_key: cle });
     }
     if (act === 'reset_code') { const id = String(b.id || ''); if (!lireJson(await redis(['HGET', 'dcs:rv:comptes', id]))) return res.status(404).json({ erreur: 'introuvable' }); await retirerCode(id); return res.status(200).json({ ok: true }); }
     if (act === 'credit') {
