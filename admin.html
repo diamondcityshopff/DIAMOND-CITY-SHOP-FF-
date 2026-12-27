@@ -2,9 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#07090F">
+<link rel="manifest" href="/manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="/ad-apple-touch.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DCS Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Administration — Diamond City Shop FF</title>
 <style>
 :root{--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7;--y:#FFC400;--ok:#2FD67B;--ko:#FF5A5A;--b:#1E6BFF}
@@ -255,9 +261,18 @@ section{position:relative}
 .pied2{background:linear-gradient(180deg,transparent,#0b0f1a 40%)}
 .nav a{transition:all .15s}.nav a:hover{color:#fff;border-color:#3a4668}
 @media(prefers-reduced-motion:reduce){.barre i::after,.ring,.lc,.mb,.mod{animation:none}}
+
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#0f1c3d,#10141F);border:1px solid #2d4a8f;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.inst img{width:44px;height:44px;border-radius:11px;flex:none}.inst .it{flex:1;font-size:12.5px;color:#c4d3f2;line-height:1.35}.inst .it b{display:block;color:#fff;font-size:14px}
+.inst .ib{flex:none;width:auto;background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:800 13px system-ui;cursor:pointer}.inst .ix{flex:none;width:auto;background:transparent;border:0;color:var(--m);font-size:18px;padding:6px;cursor:pointer}.inst .it{min-width:0}
+.insm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+.insm>div{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:18px;max-width:380px;font-size:14.5px;line-height:1.7}.insm b{color:#fff}
+.insm button{margin-top:12px;width:100%;background:var(--b);color:#fff;border:0;border-radius:12px;padding:13px;font:800 15px system-ui;cursor:pointer}
 </style>
 </head>
 <body>
+<div class="inst" id="inst" hidden><img src="/ad-icon-192.png" alt=""><div class="it"><b>📲 Installe l’appli DCS Admin</b>Accès direct depuis ton téléphone, en plein écran.</div><button type="button" class="ib" id="instB">Installer</button><button type="button" class="ix" id="instX" aria-label="Fermer">✕</button></div>
+<div class="insm" id="insM" hidden role="dialog" aria-modal="true" aria-label="Comment installer l’appli"><div><div id="insMc"></div><button type="button" id="insMx">OK, compris</button></div></div>
 
 <div id="connexion" class="login"><div class="lc">
 <div class="ring"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" stroke="#000" stroke-width="1.2" fill="none"/></svg><img class="logo" alt="Logo Diamond City Shop"></span></div>
@@ -1087,6 +1102,7 @@ function boiteReglage(o){
 }
 const gainPour1000 = p => Math.round(1000 * p / (100 + p));
 function enEdition(){ const a = document.activeElement; return !!(a && /INPUT|TEXTAREA/.test(a.tagName) && $("rvSec").contains(a)) || Array.from(document.querySelectorAll("#rvL input")).some(i => i.value.trim() && i.id !== "x"); }
+let rvNK = null; // nouvelle clé API à afficher une fois (gardée en mémoire seulement)
 async function revendeurs(force){
   if (!force && Date.now() - rvDern < 15000) return;
   rvDern = Date.now(); if (force) rvSig = "";
@@ -1144,7 +1160,29 @@ async function revendeurs(force){
     const cr = el("button", "go", "Créditer"); cr.type = "button"; const rowc = el("div", "cr"); rowc.append(mt, cr); k.appendChild(rowc);
     const hi = el("button", null, "📜 Historique"), bl = el("button", null, c.bloque ? "▶️ Réactiver" : "⏸️ Suspendre"), sp = el("button", "dg", "🗑 Supprimer");
     const rc = el("button", null, "🔐 Code d’accès : " + (c.code ? "actif · réinitialiser" : "non créé")); rc.disabled = !c.code;
-    [hi, bl, sp, rc].forEach(x => x.type = "button"); const ac = el("div", "ac"); ac.append(hi, bl, sp); k.appendChild(ac); k.appendChild(rc); rc.style.cssText = "width:100%;margin-top:8px";
+    const nk = el("button", null, "🔑 Nouvelle clé API (clé + code perdus)");
+    [hi, bl, sp, rc, nk].forEach(x => x.type = "button"); const ac = el("div", "ac"); ac.append(hi, bl, sp); k.appendChild(ac); k.appendChild(rc); rc.style.cssText = "width:100%;margin-top:8px";
+    k.appendChild(nk); nk.style.cssText = "width:100%;margin-top:8px"; const nkz = el("div"); k.appendChild(nkz);
+    const montrerCle = () => {
+      nkz.textContent = ""; if (!rvNK || rvNK.id !== c.id) return;
+      const bx = el("div", "cr"); const inp = document.createElement("input"); inp.readOnly = true; inp.value = rvNK.key; inp.setAttribute("aria-label", "Nouvelle clé API"); inp.onfocus = () => inp.select();
+      const cp = el("button", "go", "Copier"); cp.type = "button"; cp.onclick = async () => { try { await navigator.clipboard.writeText(rvNK.key); cp.textContent = "Copié ✓"; } catch(e){ inp.select(); cp.textContent = "Sélectionnée"; } };
+      bx.append(inp, cp);
+      const note = el("p", "m", "⚠️ Copie-la maintenant et envoie-la à " + c.nom + " en privé : elle ne sera plus affichée après. Il se connecte avec (onglet « Première connexion »), puis crée un nouveau code."); note.style.cssText = "color:#ffe9a8;font-size:13px;margin:8px 0 0";
+      const fin = el("button", null, "✅ Je l’ai envoyée, masquer la clé"); fin.type = "button"; fin.style.cssText = "width:100%;margin-top:8px"; fin.onclick = () => { rvNK = null; nkz.textContent = ""; };
+      nkz.append(bx, note, fin);
+    };
+    montrerCle();
+    nk.onclick = async () => {
+      if (!confirm("Donner une NOUVELLE clé API à " + c.nom + " ?\n\n• L’ancienne clé ne marchera plus.\n• Son code d’accès et ses connexions ouvertes sont supprimés.\n• Son solde est conservé.\n\nÀ faire seulement si tu es sûr que c’est bien lui (WhatsApp).")) return;
+      nk.disabled = true;
+      try {
+        const r = await apiRv("new_key", {id: c.id});
+        if (r.ok && r.api_key) { rvNK = {id: c.id, key: r.api_key}; montrerCle(); $("rvM").textContent = "✅ Nouvelle clé créée pour " + c.nom + "."; }
+        else { $("rvM").textContent = "Erreur."; }
+      } catch(e){ $("rvM").textContent = "Erreur."; }
+      nk.disabled = false;
+    };
     rc.onclick = async () => {
       if (!confirm("Réinitialiser le code d’accès de " + c.nom + " ?\nSon code et ses connexions ouvertes seront supprimés. Il se reconnectera avec sa clé API puis créera un nouveau code.")) return;
       try { const r = await apiRv("reset_code", {id: c.id}); $("rvM").textContent = r.ok ? "✅ Code de " + c.nom + " réinitialisé." : "Erreur."; } catch(e){} revendeurs(true);
@@ -1242,6 +1280,36 @@ $("ok").onclick = () => { code = $("code").value; if (!code) return; sessionStor
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("ok").click(); });
 $("quitter").onclick = () => sortir("");
 if (code) demarrer();
+</script>
+<script>
+/* 📲 Installer l'appli admin : Android/Chrome = 1 clic · iPhone = petit guide · sinon guide manuel (menu du navigateur) */
+(function(){
+  var K = "dcs_ad_inst_non", box = document.getElementById("inst"), evt = null;
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (standalone || /[?&]lancement/.test(location.search)) return;
+  var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), iosSafari = ios && !/crios|fxios|fbav|fban|instagram|line\//i.test(ua);
+  var inApp = /fbav|fban|instagram|whatsapp|tiktok|snapchat|line\/|; wv\)/i.test(ua);
+  function masque(){ try { var t = Number(localStorage.getItem(K)); return t && Date.now() - t < 7 * 86400000; } catch(e){ return false; } }
+  function montrer(){ if (!masque()) box.hidden = false; }
+  function guide(){
+    var c = document.getElementById("insMc"); c.textContent = "";
+    function l(t, g){ var d = document.createElement(g ? "b" : "div"); d.textContent = t; c.appendChild(d); }
+    if (inApp){ l("Ouvre d’abord dans ton navigateur", 1); l("Tu es dans une application (WhatsApp, Facebook…) : l’installation n’y marche pas."); l("1. Appuie sur les 3 points ⋮ (ou « Partager »)."); l("2. Choisis « Ouvrir dans Chrome » (ou Safari)."); l("3. Puis appuie encore sur « Installer »."); }
+    else if (ios){ l(iosSafari ? "Installer l’appli sur iPhone" : "Installer sur iPhone : ouvre dans Safari", 1); l("1. Appuie sur Partager ⬆️ (en bas de Safari)."); l("2. Choisis « Sur l’écran d’accueil »."); l("3. Appuie sur « Ajouter »."); }
+    else { l("Installer l’appli sur Android", 1); l("1. Ouvre cette page dans Chrome."); l("2. Appuie sur les 3 points ⋮ en haut à droite."); l("3. Choisis « Installer l’application » (ou « Ajouter à l’écran d’accueil »)."); l("4. Confirme avec « Installer »."); }
+    document.getElementById("insM").hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); evt = e; montrer(); });
+  window.addEventListener("appinstalled", function(){ box.hidden = true; evt = null; });
+  montrer();
+  document.getElementById("instX").onclick = function(){ box.hidden = true; try { localStorage.setItem(K, String(Date.now())); } catch(e){} };
+  document.getElementById("instB").onclick = async function(){
+    if (evt){ evt.prompt(); try { var r = await evt.userChoice; if (r && r.outcome === "accepted") box.hidden = true; } catch(e){} evt = null; }
+    else guide();
+  };
+  document.getElementById("insMx").onclick = function(){ document.getElementById("insM").hidden = true; };
+})();
+if ("serviceWorker" in navigator) addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js").catch(function(){}); });
 </script>
 </body>
 </html>

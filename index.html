@@ -299,6 +299,23 @@ body:not([data-step="1"]) .promo{display:none!important}
 .vote .vn{margin:10px 0 0;font-size:12px;color:var(--m)}
 .vote.t2{border-color:#ffb300aa;background:linear-gradient(135deg,#2b210a 0%,var(--p) 70%)}.vote.t2 .vh i{background:#ffb300;color:#2b1c00}.vote.t2 .vo.on{border-color:#ffb300;background:#ffb30022}.vote.t2 .vo.on b{border-color:#ffb300}.vote.t2 .vgo{background:linear-gradient(135deg,#ffb300,#ff8f00);color:#2b1c00}.vote.t2 .vr.moi .l span:first-child{color:#ffd166}.vote.t2 .vr .t u{background:linear-gradient(90deg,#ffb300,#ff8f00)}
 body:not([data-step="1"]) .vote{display:none!important}
+
+/* 👑 Tableau d'honneur : champion du mois précédent (7 premiers jours du mois) */
+.chm{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,#3a2a05 0,#120d02 46%,#05070d 100%);opacity:0;transition:opacity .45s;overflow:hidden}.chm[hidden]{display:none}.chm.on{opacity:1}
+.chm .ray{position:absolute;left:50%;top:32%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,200,60,.17) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%);animation:chmSpin 50s linear infinite}
+.chm .cf{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;opacity:.92;animation:chmFall linear infinite;pointer-events:none}
+.chc{position:relative;width:min(100%,400px);max-height:100%;overflow:auto;text-align:center;padding:24px 20px 20px;border:1px solid #b8891a;border-radius:24px;background:linear-gradient(170deg,rgba(44,32,5,.93),rgba(12,14,24,.95));box-shadow:0 0 0 1px rgba(255,214,90,.15),0 20px 70px rgba(0,0,0,.7),0 0 70px rgba(255,190,40,.2)}
+.chc .cr{display:block;width:92px;height:92px;margin:0 auto 2px;filter:drop-shadow(0 0 16px rgba(255,200,50,.75));animation:chmBob 3s ease-in-out infinite}
+.chc .ky{font-size:12px;font-weight:800;letter-spacing:3px;color:#ffd35a}.chc .mo{font-size:14px;color:#eadfbd;margin-top:2px}
+.chc .ps{font-size:34px;line-height:1.12;font-weight:900;margin:14px 0 4px;word-break:break-word;color:#ffe27a;text-shadow:0 0 18px rgba(255,200,40,.45)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.chc .ps{background:linear-gradient(90deg,#ffe27a,#fff6cf,#ffc400,#fff6cf,#ffe27a);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:chmShine 3.2s linear infinite}}
+.chc .st{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.chc .st span{background:rgba(255,196,0,.12);border:1px solid rgba(255,196,0,.42);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800;color:#ffe9a8}
+.chc p{margin:8px 0;font-size:14px;line-height:1.55;color:#e8ebf4}.chc .pd{font-size:12.5px;color:#c0c9de}
+.chc .nx{border-top:1px dashed #6b5314;margin-top:12px;padding-top:12px;font-size:13.5px;color:#ffe9a8}
+.chc .bt{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 15px/1.2 Poppins,system-ui,sans-serif;margin-top:10px;cursor:pointer}.chc .b1{background:linear-gradient(135deg,#ffc400,#ff9100);color:#1a1000}.chc .b2{background:transparent;color:#c7d0e4;border:1px solid #39435f}
+.chb{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;text-align:left;cursor:pointer;color:#fff;font:600 14px/1.35 Poppins,system-ui,sans-serif;border:1px solid #b8891a;border-radius:14px;padding:11px 14px;background:linear-gradient(120deg,#3a2a02,#5a4004 50%,#3a2a02)}.chb[hidden]{display:none}.chb b{color:#ffe27a}.chb small{display:block;color:#e6d9ae;font-size:12px}.chb svg{flex:none;width:30px;height:30px}
+@keyframes chmSpin{to{transform:rotate(360deg)}}@keyframes chmFall{0%{transform:translateY(-6vh) rotate(0)}100%{transform:translateY(112vh) rotate(720deg)}}@keyframes chmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes chmShine{to{background-position:200% center}}
+@media (prefers-reduced-motion:reduce){.chm .ray,.chc .cr,.chc .ps{animation:none}}
 </style>
 </head>
 <body data-step="1">
@@ -389,7 +406,7 @@ body:not([data-step="1"]) .vote{display:none!important}
 
 <div id="pP" class="card" hidden><h2>Pass &amp; abonnements</h2><p class="msg" id="aboNote"></p><div class="packs" id="abos"></div></div>
 
-<section class="tpc" id="tpcBox" hidden><h2>🏆 Top clients du mois</h2><p class="sous" id="tpcSous"></p><div id="tpcListe"></div></section>
+<section class="tpc" id="tpcBox" hidden><h2>🏆 Top clients du mois</h2><p class="sous" id="tpcSous"></p><button type="button" class="chb" id="chBan" hidden></button><div id="tpcListe"></div></section>
 
 <section class="avx" id="avxBox" hidden><h2>⭐ Avis de nos clients</h2><p class="sous" id="avxSous"></p><div id="avxListe"></div></section>
 
@@ -1028,7 +1045,7 @@ chargerAvis();
 const tpcF = n => Number(n).toLocaleString("fr-FR") + " F";
 async function chargerTop(){
   try {
-    const d = await (await fetch("/api/top")).json();
+    const d = await (await fetch("/api/top" + (/[?&]champion=1/.test(location.search) ? "?apercu=1" : ""))).json();
     if (d.erreur || !d.mois) return;
     const mois = new Date(d.mois + "-15T12:00:00").toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
     $("tpcSous").textContent = mois.charAt(0).toUpperCase() + mois.slice(1) + " · Les clients qui ont le plus rechargé ce mois-ci.";
@@ -1046,6 +1063,7 @@ async function chargerTop(){
       r.append(rg, nm, mt); L.appendChild(r);
     });
     $("tpcBox").hidden = false;
+    window.__champ = d.champion; if (window.dcsChampion) window.dcsChampion(d.champion);
   } catch(e){}
 }
 // Situation du joueur dont l'UID vient d'être vérifié (serveur Afrique seulement)
@@ -1183,7 +1201,7 @@ s0.parentNode.insertBefore(s1,s0);
     var fin = function(){ n.classList.remove("on"); setTimeout(function(){ n.remove(); }, 400); };
     n.onclick = fin; setTimeout(fin, 10500);
   }
-  function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
+  function occupe(){ var d = document.body.dataset.step; return !!document.querySelector(".chm.on") || d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
   async function lancer(){
     var liste = [], jour = new Date().toDateString();
     try { liste = (await (await fetch("/api/admin-commandes?f=recents")).json()).recents || []; } catch(e){}
@@ -1215,7 +1233,7 @@ s0.parentNode.insertBefore(s1,s0);
   try { if (sessionStorage.getItem(CLE)) return; } catch(e){}
   v.src = "/promo-prix.mp4"; v.load();   /* téléchargement automatique */
   var pret = false; v.addEventListener("canplay", function(){ pret = true; });
-  function occupe(){ var d = document.body.dataset.step; return d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
+  function occupe(){ var d = document.body.dataset.step; return !!document.querySelector(".chm.on") || d === "3" || document.documentElement.classList.contains("lance") || !!document.querySelector(".mnu-v:not([hidden])"); }
   function fermer(){ box.classList.remove("on"); try { v.pause(); sessionStorage.setItem(CLE, "1"); } catch(e){} setTimeout(function(){ box.hidden = true; }, 300); }
   function ouvrir(){
     if (occupe() || !pret){ if (++essais < 30) setTimeout(ouvrir, 1500); return; }
@@ -1230,6 +1248,61 @@ s0.parentNode.insertBefore(s1,s0);
   document.getElementById("pvs").onclick = function(){ v.muted = !v.muted; this.textContent = v.muted ? "🔇 Activer le son" : "🔊 Son activé"; if (v.paused) v.play().catch(function(){}); };
 })();
 </script>
+<div class="chm" id="chm" hidden role="dialog" aria-modal="true" aria-labelledby="chPs"><div class="ray" aria-hidden="true"></div><div id="chCf" aria-hidden="true"></div>
+<div class="chc"><svg class="cr" viewBox="0 0 84 84" role="img" aria-label="Couronne"><defs><linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#e0a100"/></linearGradient></defs><path d="M10 62L15 26L33 44L42 14L51 44L69 26L74 62Z" fill="url(#chG)" stroke="#8a5f00" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="62" width="64" height="9" rx="3" fill="url(#chG)" stroke="#8a5f00" stroke-width="2"/><circle cx="42" cy="53" r="4.5" fill="#1E6BFF" stroke="#fff" stroke-width="1.5"/><circle cx="25" cy="55" r="3" fill="#ff5a5a"/><circle cx="59" cy="55" r="3" fill="#2FD67B"/></svg><div class="ky">CHAMPION DU MOIS</div><div class="mo" id="chMo"></div>
+<div class="ps" id="chPs"></div><div class="st" id="chSt"></div>
+<p id="chMsg"></p><p class="pd" id="chPd" hidden></p>
+<div class="nx" id="chNx"></div>
+<button type="button" class="bt b1" id="chGo"></button><button type="button" class="bt b2" id="chX">Fermer</button></div></div>
+<script>
+/* 👑 Tableau d'honneur : le champion du mois précédent est félicité les 7 premiers jours du nouveau mois */
+(function(){
+  var box = document.getElementById("chm"), ban = document.getElementById("chBan"), cur = null, vu = false;
+  if (!box || /[?&]lancement/.test(location.search) || /^\/admin/.test(location.pathname)) return;
+  var reduit = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var F = function(n){ return Number(n).toLocaleString("fr-FR") + " F"; };
+  var maj = function(t){ return t.charAt(0).toUpperCase() + t.slice(1); };
+  var nomMois = function(m){ return maj(new Date(m + "-15T12:00:00").toLocaleDateString("fr-FR", {month:"long"})); };
+  function confettis(){
+    var c = document.getElementById("chCf"); c.textContent = ""; if (reduit) return;
+    var cols = ["#ffc400","#ffe27a","#ff9100","#1E6BFF","#2FD67B","#ff5a5a","#ffffff"];
+    for (var i = 0; i < 38; i++){ var e = document.createElement("i"); e.className = "cf"; e.style.cssText = "left:" + (Math.random() * 100) + "%;background:" + cols[i % cols.length] + ";animation-duration:" + (4 + Math.random() * 4) + "s;animation-delay:-" + (Math.random() * 7) + "s;width:" + (6 + Math.random() * 6) + "px;height:" + (10 + Math.random() * 8) + "px"; c.appendChild(e); }
+  }
+  function fermer(){ box.classList.remove("on"); document.removeEventListener("keydown", touche); setTimeout(function(){ box.hidden = true; document.getElementById("chCf").textContent = ""; }, 400); }
+  function touche(e){ if (e.key === "Escape") fermer(); }
+  function ouvrir(){
+    if (!cur) return; box.hidden = false; confettis();
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.add("on"); document.getElementById("chX").focus(); }); });
+    document.addEventListener("keydown", touche);
+    try { localStorage.setItem("dcs_champ_" + cur.mois, "1"); } catch(e){}
+  }
+  document.getElementById("chX").onclick = fermer;
+  document.getElementById("chGo").onclick = function(){ fermer(); var t = document.getElementById("tpcBox"); if (t) setTimeout(function(){ t.scrollIntoView({behavior: reduit ? "auto" : "smooth", block: "start"}); }, 420); };
+  ban.onclick = ouvrir;
+  window.dcsChampion = function(c){
+    if (!c || !c.pseudo){ ban.hidden = true; return; }
+    cur = c;
+    var mc = new Date().toISOString().slice(0, 7), M = nomMois(c.mois), Mc = nomMois(c.apercu ? c.mois : mc);
+    document.getElementById("chMo").textContent = M + " " + c.mois.slice(0, 4);
+    document.getElementById("chPs").textContent = c.pseudo;
+    var st = document.getElementById("chSt"); st.textContent = "";
+    [["💎 " + F(c.depense) + " rechargés"], ["⚡ " + c.nb + " recharge" + (c.nb > 1 ? "s" : "")]].forEach(function(x){ var sp = document.createElement("span"); sp.textContent = x[0]; st.appendChild(sp); });
+    document.getElementById("chMsg").textContent = "Félicitations ! Tu es le meilleur client de " + M + ". Toute l’équipe Diamond City Shop FF te dit un grand merci pour ta fidélité. 🙏";
+    var pd = document.getElementById("chPd");
+    if (c.podium && c.podium.length){ pd.hidden = false; pd.textContent = "Sur le podium avec toi : " + c.podium.map(function(p, i){ return (i ? "🥉 " : "🥈 ") + p.pseudo; }).join(" · "); } else pd.hidden = true;
+    document.getElementById("chNx").textContent = "Le classement de " + Mc + " est lancé : qui prendra la couronne ? Ce tableau reste affiché encore " + c.jours + " jour" + (c.jours > 1 ? "s" : "") + ".";
+    document.getElementById("chGo").textContent = "🏆 Voir le classement de " + Mc;
+    ban.hidden = false; ban.textContent = "";
+    var ic = document.createElement("span"); ic.setAttribute("aria-hidden", "true"); ic.textContent = "👑"; ic.style.fontSize = "26px";
+    var tx = document.createElement("span"), b = document.createElement("b"), sm = document.createElement("small");
+    b.textContent = "Champion de " + M + " : " + c.pseudo; sm.textContent = "Touche pour revoir le tableau d’honneur"; tx.append(b, sm); ban.append(ic, tx);
+    var deja = false; try { deja = !!localStorage.getItem("dcs_champ_" + c.mois); } catch(e){}
+    if (!deja && !vu){ vu = true; setTimeout(function(){ if (document.querySelector(".mnu-v:not([hidden])") || document.body.dataset.step === "3") return; ouvrir(); }, 1200); }
+  };
+  if (window.__champ) window.dcsChampion(window.__champ);
+})();
+</script>
+<div class="insm" id="insA" hidden><div><b>Installer l’appli sur Android</b><br>1. Ouvre cette page dans <b>Chrome</b> (pas dans WhatsApp ou Facebook).<br>2. Appuie sur les <b>3 points ⋮</b> en haut à droite.<br>3. Choisis <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).<button type="button" id="insAx">OK, compris</button></div></div>
 <div class="insm" id="insM" hidden><div><b>Installer l’appli sur iPhone</b><br>1. Appuie sur le bouton <b>Partager</b> ⬆️ en bas de Safari.<br>2. Choisis <b>« Sur l’écran d’accueil »</b>.<br>3. Appuie sur <b>Ajouter</b>.<button type="button" id="insMx">OK, compris</button></div></div>
 <script>
 /* 📲 Bouton « Installer l'appli » : Android/Chrome = installation en 1 clic, iPhone = petit guide. Jamais dans l'appli déjà installée. */
@@ -1242,13 +1315,15 @@ s0.parentNode.insertBefore(s1,s0);
   function montrer(){ if (!masque()) box.hidden = false; }
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); evt = e; montrer(); });
   window.addEventListener("appinstalled", function(){ box.hidden = true; evt = null; });
-  if (ios) montrer();
+  if (ios) montrer(); else if (/android|mobile/i.test(navigator.userAgent)) setTimeout(function(){ if (!evt) montrer(); }, 4000);
   document.getElementById("instX").onclick = function(){ box.hidden = true; try { localStorage.setItem(K, String(Date.now())); } catch(e){} };
   document.getElementById("instB").onclick = async function(){
     if (evt){ evt.prompt(); try { var r = await evt.userChoice; if (r && r.outcome === "accepted") box.hidden = true; } catch(e){} evt = null; }
     else if (ios){ document.getElementById("insM").hidden = false; }
+    else { document.getElementById("insA").hidden = false; }
   };
   document.getElementById("insMx").onclick = function(){ document.getElementById("insM").hidden = true; };
+  document.getElementById("insAx").onclick = function(){ document.getElementById("insA").hidden = true; };
 })();
 </script>
 </body>
