@@ -1143,7 +1143,12 @@ async function revendeurs(force){
     const mt = document.createElement("input"); mt.inputMode = "numeric"; mt.placeholder = "Montant à créditer (F)";
     const cr = el("button", "go", "Créditer"); cr.type = "button"; const rowc = el("div", "cr"); rowc.append(mt, cr); k.appendChild(rowc);
     const hi = el("button", null, "📜 Historique"), bl = el("button", null, c.bloque ? "▶️ Réactiver" : "⏸️ Suspendre"), sp = el("button", "dg", "🗑 Supprimer");
-    [hi, bl, sp].forEach(x => x.type = "button"); const ac = el("div", "ac"); ac.append(hi, bl, sp); k.appendChild(ac);
+    const rc = el("button", null, "🔐 Code d’accès : " + (c.code ? "actif · réinitialiser" : "non créé")); rc.disabled = !c.code;
+    [hi, bl, sp, rc].forEach(x => x.type = "button"); const ac = el("div", "ac"); ac.append(hi, bl, sp); k.appendChild(ac); k.appendChild(rc); rc.style.cssText = "width:100%;margin-top:8px";
+    rc.onclick = async () => {
+      if (!confirm("Réinitialiser le code d’accès de " + c.nom + " ?\nSon code et ses connexions ouvertes seront supprimés. Il se reconnectera avec sa clé API puis créera un nouveau code.")) return;
+      try { const r = await apiRv("reset_code", {id: c.id}); $("rvM").textContent = r.ok ? "✅ Code de " + c.nom + " réinitialisé." : "Erreur."; } catch(e){} revendeurs(true);
+    };
     const det = el("div", "det"); k.appendChild(det);
     cr.onclick = async () => {
       const m = Number(mt.value); if (!Number.isInteger(m) || m < 100){ $("rvM").textContent = "Montant invalide."; return; }
