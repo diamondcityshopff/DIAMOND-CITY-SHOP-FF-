@@ -55,6 +55,7 @@ a.dl{display:block;text-align:center;text-decoration:none;background:var(--o);co
 .stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.stat3 div{background:#0e0e0e;border:1px solid var(--l);border-radius:10px;padding:8px 6px;text-align:center}.stat3 b{display:block;font-size:17px;color:var(--o)}.stat3 span{font-size:11px;color:var(--m)}
 [hidden]{display:none!important}
 .bar{height:12px;border-radius:99px;background:#262626;overflow:hidden;margin:10px 0 8px}.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--o),#ffc14d);transition:width .6s}
+.pz{background:#2b1d05;border:1px solid #8a5f00;color:#ffe3a0;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.45}.pz[hidden]{display:none}
 .susp{background:#2a0e0e;border:1px solid #7a1f1f;color:#ffb3b3;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
 .rt{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--l);font-size:13px}.rt:last-child{border:0}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}.mod .card{width:100%;max-width:420px;margin:0}
@@ -194,6 +195,7 @@ nav button{border-radius:99px;background:#181818;font-size:13.5px}
   <section id="home">
     <div class="wl"><div class="av" id="avN">D</div><div><h1>Bienvenue,<br><b id="wNom">ta boutique</b></h1><span class="chip" id="chip"><i></i><span id="chipT">Compte actif</span></span></div></div>
     <div class="susp" id="susp" hidden></div>
+    <div class="pz" id="pz" hidden role="status"></div>
 
     <div class="card solde"><div class="m">Solde disponible</div><div class="big" id="sol">—</div>
       <div class="acts"><button class="p" id="btRech">➕ Recharger</button><button class="s" id="btGoCmd" type="button">⚡ Commander</button></div><div class="msg" id="msgRech"></div></div>
@@ -407,6 +409,7 @@ nav button{border-radius:99px;background:#181818;font-size:13.5px}
     $("sol").textContent = fmt(a.balance); $("stN").textContent = a.delivered_orders || 0; $("stD").textContent = fmt(a.total_spent);
     var S = $("susp"); S.hidden = !a.suspended;
     if (a.suspended) S.textContent = "⛔ Compte suspendu" + (a.suspended_until ? " jusqu’au " + new Date(a.suspended_until).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "") + ". Commandes, recharges et retraits sont bloqués. Contacte le support : " + WA + ".";
+    var Z = $("pz"); Z.hidden = !a.paused; if (a.paused) Z.textContent = "⏸️ Recharges en pause. " + (a.pause_message || ""); $("btCmd").disabled = !!a.paused; $("btCmd").textContent = a.paused ? "Recharges en pause" : "Commander";
     var nom = (a.name || "").trim() || "ta boutique"; $("wNom").textContent = nom; $("avN").textContent = nom.charAt(0).toUpperCase();
     $("chip").className = "chip" + (a.suspended ? " ko" : ""); $("chipT").textContent = a.suspended ? "Compte suspendu" : "Compte actif";
     var td2 = (a.balance || 0) > 0 || (a.delivered_orders || 0) > 0, td3 = (a.delivered_orders || 0) > 0;
@@ -517,7 +520,7 @@ nav button{border-radius:99px;background:#181818;font-size:13.5px}
       var st = r.d.order.status;
       msg("msgCmd", st === "delivered" ? "✅ Recharge livrée à " + (r.d.order.player_name || uid) + "." : st === "failed" ? "Échec : montant rendu sur ton solde." : "Livraison en cours… elle apparaît dans l’historique.", st !== "failed");
       $("uid").value = ""; solde(); historique();
-    } else msg("msgCmd", (r.d.error && r.d.error.message) || "Erreur, réessaie.", false);
+    } else { msg("msgCmd", (r.d.error && r.d.error.message) || "Erreur, réessaie.", false); if (r.s === 503) solde(); }
   };
 
   // --- recharge du solde

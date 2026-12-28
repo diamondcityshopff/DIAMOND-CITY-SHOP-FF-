@@ -468,6 +468,7 @@ section{position:relative}
 <p class="sdesc">Valide ou retire les avis laissés par les clients.</p>
 <p class="m" id="avisMsg" style="min-height:16px;margin:0"></p>
 <div id="avisListeA"></div>
+<div id="avisExtra"></div>
 </section>
 
 <h2 id="commandes">📦 Commandes</h2>
@@ -844,8 +845,52 @@ async function apiAvis(action, extra){
   if (!d) throw new Error("http" + r.status);
   return d;
 }
+function avisExtra(){
+  const X = $("avisExtra"); if (X.dataset.ok) return; X.dataset.ok = "1";
+  // ✍️ Ajouter à la main
+  const dt = document.createElement("details"); dt.style.marginTop = "12px";
+  const sm = document.createElement("summary"); sm.textContent = "✍️ Ajouter un avis à la main"; sm.style.cssText = "cursor:pointer;font-weight:700;padding:8px 0"; dt.appendChild(sm);
+  const champ = (l, el2) => { const w = el("label", "m", l); w.style.cssText = "display:block;margin-top:8px"; el2.style.cssText = "width:100%;margin-top:4px"; w.appendChild(el2); return w; };
+  const ps = document.createElement("input"); ps.maxLength = 24;
+  const nt = document.createElement("select"); [5, 4, 3, 2, 1].forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = "★".repeat(n) + "☆".repeat(5 - n) + " (" + n + ")"; nt.appendChild(o); });
+  const pk = document.createElement("input"); pk.inputMode = "numeric"; pk.placeholder = "ex. 110"; pk.maxLength = 5;
+  const da = document.createElement("input"); da.type = "date"; da.max = new Date().toISOString().slice(0, 10);
+  const tx = document.createElement("input"); tx.maxLength = 200; tx.placeholder = "Ce que le client avait écrit";
+  const pb = document.createElement("input"); pb.type = "checkbox"; pb.checked = true; const pbl = el("label", "m", " Publier tout de suite"); pbl.prepend(pb); pbl.style.cssText = "display:block;margin-top:10px";
+  const go = el("button", "go", "Ajouter l’avis"); go.type = "button"; go.style.cssText = "width:100%;margin-top:10px";
+  const msg = el("p", "m", ""); msg.style.minHeight = "16px";
+  go.onclick = async () => {
+    const pack = Number(pk.value); if (!ps.value.trim()){ msg.textContent = "Mets le pseudo."; return; } if (!Number.isInteger(pack) || pack < 1){ msg.textContent = "Mets le pack (ex. 110)."; return; }
+    go.disabled = true; msg.textContent = "";
+    try { const r = await apiAvis("ajouter", {pseudo: ps.value, note: Number(nt.value), pack, date: da.value || null, texte: tx.value, publier: pb.checked});
+      if (r.ok){ msg.textContent = "✅ Avis ajouté."; ps.value = tx.value = pk.value = ""; avisSig = ""; await chargerAvisMod(); } else msg.textContent = r.erreur === "texte" ? "Pas de lien ni de numéro dans le texte." : "Erreur, vérifie les champs.";
+    } catch(e){ msg.textContent = "Connexion perdue, réessaie."; }
+    go.disabled = false;
+  };
+  dt.append(champ("Pseudo du joueur", ps), champ("Note", nt), champ("Pack (diamants)", pk), champ("Date de l’avis (vide = aujourd’hui)", da), champ("Texte", tx), pbl, go, msg);
+  // 🗑 Corbeille
+  const cb = el("button", null, "🗑 Corbeille (avis supprimés, 30 jours)"); cb.type = "button"; cb.style.cssText = "width:100%;margin-top:12px";
+  const CL = document.createElement("div");
+  cb.onclick = async () => {
+    if (CL.dataset.ouvert){ CL.textContent = ""; CL.dataset.ouvert = ""; return; }
+    CL.dataset.ouvert = "1"; CL.textContent = "Chargement…";
+    try {
+      const r = await apiAvis("corbeille"); CL.textContent = "";
+      if (!(r.corbeille || []).length){ CL.appendChild(el("p", "m", "La corbeille est vide.")); return; }
+      r.corbeille.forEach(a => {
+        const c = el("div", "c"), h = el("div", "h"); h.append(el("b", null, a.pseudo + " · " + "★".repeat(a.note) + "☆".repeat(5 - a.note))); c.appendChild(h);
+        if (a.texte) c.appendChild(el("div", "l", "“" + a.texte + "”"));
+        c.appendChild(el("div", "l", "Supprimé le " + heure(a.supprimeLe)));
+        const rs = el("button", "go", "↩️ Restaurer"); rs.type = "button"; rs.onclick = async () => { rs.disabled = true; try { const x = await apiAvis("restaurer", {id: a.id}); if (x.ok){ avisSig = ""; await chargerAvisMod(); CL.dataset.ouvert = ""; cb.onclick(); } else rs.disabled = false; } catch(e){ rs.disabled = false; } };
+        c.appendChild(rs); CL.appendChild(c);
+      });
+    } catch(e){ CL.textContent = "Erreur, réessaie."; CL.dataset.ouvert = ""; }
+  };
+  X.append(dt, cb, CL);
+}
 async function chargerAvisMod(){
   try {
+    avisExtra();
     const d = await apiAvis("liste"); if (d.erreur === "stockage") { $("avisMsg").textContent = "Active d’abord le stockage Vercel (Upstash) pour recevoir les avis."; return; }
     if (d.erreur) return;
     const sig = JSON.stringify(d.avis || []); if (sig === avisSig) return; avisSig = sig;
@@ -861,7 +906,7 @@ async function chargerAvisMod(){
       c.appendChild(el("div", "l", (a.pack === 9001 ? "Abo hebdo" : a.pack === 9002 ? "Abo mois" : a.pack + " 💎") + " · " + heure(a.date)));
       const ligne = el("div", "ligne"), btns = [];
       if (a.statut !== "ok"){ const ok = el("button", "go", "✅ Publier"); ok.type = "button"; ok.onclick = () => modererAvis(a.id, "ok", btns); btns.push(ok); ligne.appendChild(ok); }
-      const non = el("button", "non", a.statut === "ok" ? "🗑 Retirer" : "🗑 Supprimer"); non.type = "button"; non.onclick = () => modererAvis(a.id, "supprimer", btns); btns.push(non); ligne.appendChild(non);
+      const non = el("button", "non", a.statut === "ok" ? "🗑 Retirer" : "🗑 Supprimer"); non.type = "button"; non.onclick = () => { if (confirm((a.statut === "ok" ? "Retirer" : "Supprimer") + " l’avis de " + a.pseudo + " ?\n\nIl ira dans la corbeille 30 jours : tu pourras le restaurer.")) modererAvis(a.id, "supprimer", btns); }; btns.push(non); ligne.appendChild(non);
       c.appendChild(ligne); L.appendChild(c);
     });
   } catch(e){}
@@ -1103,6 +1148,7 @@ function boiteReglage(o){
 }
 const gainPour1000 = p => Math.round(1000 * p / (100 + p));
 function enEdition(){ const a = document.activeElement; return !!(a && /INPUT|TEXTAREA/.test(a.tagName) && $("rvSec").contains(a)) || Array.from(document.querySelectorAll("#rvL input")).some(i => i.value.trim() && i.id !== "x"); }
+let rvForceCfg = false, rvPauseVu = null;
 let rvNK = null; // nouvelle clé API à afficher une fois (gardée en mémoire seulement)
 async function revendeurs(force){
   if (!force && Date.now() - rvDern < 15000) return;
@@ -1128,14 +1174,27 @@ async function revendeurs(force){
   $("fJeko").textContent = "Recharge auto : " + (d.jeko ? "activée" : "inactive"); $("fJeko").className = "chip " + (d.jeko ? "ok" : "");
   retraitsAdmin(force);
   // --- réglages globaux (marge + frais)
-  if (!enEdition()){
+  if (!enEdition() || rvForceCfg || rvPauseVu !== !!d.pause){
+    rvForceCfg = false; rvPauseVu = !!d.pause;
     const C = $("rvCfg"); C.textContent = "";
     const bg = boiteReglage({titre: "Marge globale", val: d.pct, max: 200, pas: 0.5, hint: v => Number.isFinite(v) ? "Appliquée aux revendeurs sans marge perso · ≈ " + fF(gainPour1000(v)) + " de gain pour 1 000 F dépensés" : "", ok: async v => { try { const r = await apiRv("pct", {pct: v}); $("rvCfgM").textContent = r.ok ? "✅ Marge globale : " + pctTxt(v) : "Erreur."; } catch(e){} revendeurs(true); }});
     const bf = boiteReglage({titre: "Frais de recharge", val: d.frais, max: 30, pas: 0.5, hint: v => Number.isFinite(v) ? "Payés par le revendeur en plus du montant crédité (pour 10 000 F : " + fF(Math.ceil(10000 * v / 100)) + ")" : "", ok: async v => { try { const r = await apiRv("frais", {frais: v}); $("rvCfgM").textContent = r.ok ? "✅ Frais de recharge : " + pctTxt(v) : "Erreur."; } catch(e){} revendeurs(true); }});
-    C.append(bg, bf);
+    const pz = el("div", "mg"), pt = el("div", "t1"); pt.append(el("span", null, "⏸️ Pause des recharges revendeurs"));
+    const pc = el("span", "chip " + (d.pause ? "ko" : "ok"), d.pause ? "EN PAUSE" : "Actif"); pt.appendChild(pc);
+    const pm = document.createElement("input"); pm.type = "text"; pm.maxLength = 200; pm.value = d.pause_msg || ""; pm.placeholder = "Message pour les revendeurs (facultatif)"; pm.setAttribute("aria-label", "Message de pause"); pm.style.cssText = "width:100%;margin-top:8px";
+    const pb = el("button", d.pause ? "go" : "non", d.pause ? "▶️ Reprendre les recharges" : "⏸️ Mettre en pause"); pb.type = "button"; pb.style.cssText = "width:100%;margin-top:8px";
+    const ph = el("div", "hint", d.pause ? "Les revendeurs gardent l’accès à leur espace, mais ne peuvent plus commander. Un bandeau les prévient." : "Pendant une mise à jour ou un réapprovisionnement : l’espace reste ouvert, seules les commandes sont bloquées.");
+    pb.onclick = async () => {
+      if (!d.pause && !confirm("Mettre les recharges des revendeurs en pause ?\nLeur espace reste ouvert, mais ils ne pourront plus commander.")) return;
+      pb.disabled = true;
+      try { const r = await apiRv("pause", {on: !d.pause, message: pm.value}); $("rvCfgM").textContent = r.ok ? (r.pause ? "⏸️ Recharges revendeurs en pause." : "✅ Recharges revendeurs reprises.") : "Erreur."; pm.blur(); pb.blur(); rvForceCfg = true; rvDern = 0; rvSig = ""; await revendeurs(true); }
+      catch(e){ $("rvCfgM").textContent = "Erreur."; }
+      pb.disabled = false;
+    };
+    pz.append(pt, pm, pb, ph); C.append(bg, bf, pz);
   }
   // --- liste des revendeurs
-  const sig = JSON.stringify(d.comptes) + d.pct;
+  const sig = JSON.stringify(d.comptes) + d.pct + (d.pause ? "P" : "");
   if (sig === rvSig || enEdition()) return;
   rvSig = sig;
   const L = $("rvL"); L.textContent = "";
