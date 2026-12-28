@@ -1,0 +1,33 @@
+{
+  "id": "/revendeur.html",
+  "name": "DCS ONLINE · Espace revendeur",
+  "short_name": "DCS ONLINE",
+  "description": "Espace revendeur DCS ONLINE : solde, commandes, prix et retraits.",
+  "lang": "fr",
+  "start_url": "/revendeur.html?lancement=1",
+  "scope": "/revendeur.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/rv-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/rv-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/rv-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
