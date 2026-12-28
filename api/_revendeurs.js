@@ -36,6 +36,14 @@ async function fraisPct() {
   const v = brut === null || brut === undefined || brut === '' ? NaN : Number(brut);
   return Number.isFinite(v) && v >= 0 && v <= 30 ? v : (Number.isFinite(Number(process.env.RV_FRAIS)) && process.env.RV_FRAIS ? Number(process.env.RV_FRAIS) : 4);
 }
+const pauseInfo = async () => { const P = await etatPause(); return { paused: P.pause, pause_message: P.pause ? P.msg : null }; };
+const PAUSE_MSG = 'Mise à jour en cours : les recharges reprennent très bientôt. Ton espace et ton solde sont en sécurité, rien n’est perdu.';
+// ⏸️ Pause des recharges revendeurs (mise à jour / réapprovisionnement) : l'espace reste ouvert, seules les commandes sont suspendues
+async function etatPause() {
+  const on = String((await redis(['HGET', 'dcs:rv:cfg', 'pause'])) || '') === '1';
+  const m = String((await redis(['HGET', 'dcs:rv:cfg', 'pausemsg'])) || '').trim();
+  return { pause: on, msg: m || PAUSE_MSG };
+}
 const calculFrais = (montant, pct) => Math.ceil(montant * pct / 100);
 // Suspension : définitive (jusqu'à réactivation) ou temporaire (date de fin, la levée est automatique)
 const suspendu = (c) => !!c && !!c.bloque && (!c.jusqu || Date.now() < Date.parse(c.jusqu));
@@ -351,18 +359,19 @@ async function v1(req, res) {
     if (!compte) { await new Promise((ok) => setTimeout(ok, 400)); return envoyer(res, erreur(401, 'invalid_api_key', 'Clé API invalide ou absente (en-tête X-API-Key).')); }
     if (await limite(compte.id)) return envoyer(res, erreur(429, 'rate_limited', 'Trop d’appels : 120 par minute maximum.'));
     const GET = req.method === 'GET', POST = req.method === 'POST';
-    if (r === 'balance' && GET) return res.status(200).json({ balance: await solde(compte.id), currency: 'XOF' });
-    if (r === 'products' && GET) return res.status(200).json({ products: (await produits(compte)).map(publicProduit) });
+    if (r === 'balance' && GET) { const P = await etatPause(); return res.status(200).json({ balance: await solde(compte.id), currency: 'XOF', paused: P.pause, pause_message: P.pause ? P.msg : null }); }
+    if (r === 'products' && GET) { const P = await etatPause(); return res.status(200).json({ products: (await produits(compte)).map(publicProduit), paused: P.pause, pause_message: P.pause ? P.msg : null }); }
     if (r === 'check-player' && POST) return envoyer(res, await verifierJoueur(b.player_id, b.product_id));
     if (r === 'account' && GET) {
       const st = (await redis(['HGETALL', 'dcs:rv:stat:' + compte.id])) || []; const o = {}; for (let i = 0; i + 1 < st.length; i += 2) o[st[i]] = Number(st[i + 1]) || 0;
-      return res.status(200).json({ id: compte.id, name: compte.nom, key_prefix: compte.prefixe, has_code: !!compte.codeH, suspended: suspendu(compte), suspended_until: suspendu(compte) ? (compte.jusqu || null) : null, topup_fee_percent: await fraisPct(), withdrawal_minimum: RETRAIT_MIN, balance: await solde(compte.id), currency: 'XOF', delivered_orders: o.n || 0, total_spent: o.depense || 0, topup_enabled: jekoPret() });
+      return res.status(200).json({ id: compte.id, name: compte.nom, key_prefix: compte.prefixe, has_code: !!compte.codeH, ...(await pauseInfo()), suspended: suspendu(compte), suspended_until: suspendu(compte) ? (compte.jusqu || null) : null, topup_fee_percent: await fraisPct(), withdrawal_minimum: RETRAIT_MIN, balance: await solde(compte.id), currency: 'XOF', delivered_orders: o.n || 0, total_spent: o.depense || 0, topup_enabled: jekoPret() });
     }
     if (r === 'set-code' && POST) return envoyer(res, await definirCode(compte, b.code));
     if (r === 'logout' && POST) { await deconnexion(clef(req)); return res.status(200).json({ ok: true }); }
     if (r === 'rotate-key' && POST) { const cle = await nouvelleCle(compte.id); return res.status(200).json({ api_key: cle, message: 'Ancienne clé désactivée. Garde celle-ci : elle ne sera plus affichée.' }); }
     if (r === 'orders') {
       if (POST) {
+        { const P = await etatPause(); if (P.pause) return envoyer(res, erreur(503, 'service_paused', P.msg)); }
         if (b.test === true) {
           const p = (await produits(compte)).find((x) => x.id === b.product_id);
           if (!p) return envoyer(res, erreur(404, 'product_not_found', 'Article inconnu : utilise les id de /products.'));
@@ -416,7 +425,8 @@ async function admin(req, res) {
       }
       out.sort((x, y) => (y.date > x.date ? 1 : -1));
       let kb = null; try { const k = await kora('/balance', { ms: 12000 }); kb = k.s === 200 ? k.d.balance : null; } catch (e) { /* ignoré */ }
-      return res.status(200).json({ comptes: out, pct: await pourcentage(), frais: await fraisPct(), kora: kb, jeko: jekoPret() });
+      const PZ = await etatPause();
+      return res.status(200).json({ comptes: out, pct: await pourcentage(), frais: await fraisPct(), kora: kb, jeko: jekoPret(), pause: PZ.pause, pause_msg: (await redis(['HGET', 'dcs:rv:cfg', 'pausemsg'])) || '' });
     }
     if (act === 'new_key') { // le revendeur a perdu sa clé ET son code : nouvelle clé (affichée une seule fois) + ancien code et connexions supprimés
       const id = String(b.id || ''); const cle = await nouvelleCle(id);
@@ -445,6 +455,11 @@ async function admin(req, res) {
       return res.status(200).json({ ok: true, pct: pctPerso(c), effectif: await pctDe(c) });
     }
     if (act === 'supprimer') { const r = await supprimerCompte(String(b.id || ''), b.forcer === true); return res.status(r.http).json(r.body); }
+    if (act === 'pause') {
+      const on = b.on === true; const m = String(b.message || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+      await redis(['HSET', 'dcs:rv:cfg', 'pause', on ? '1' : '0']); await redis(['HSET', 'dcs:rv:cfg', 'pausemsg', m]);
+      return res.status(200).json({ ok: true, pause: on, message: m || PAUSE_MSG });
+    }
     if (act === 'frais') {
       const v = Number(b.frais); if (!Number.isFinite(v) || v < 0 || v > 30) return res.status(400).json({ erreur: 'donnees' });
       await redis(['HSET', 'dcs:rv:cfg', 'frais', String(v)]); return res.status(200).json({ ok: true, frais: v });

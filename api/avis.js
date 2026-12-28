@@ -11,6 +11,14 @@ const KORA = 'https://koratopup.com/api/v1';
 const net = (t, n) => String(t || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const interdit = /(https?:|www\.|\.com|\.net|\.org|\.ci\b|wa\.me|t\.me|\+?\d[\d\s.-]{7,})/i; // liens et numéros de téléphone
 
+const CORB = 'dcs:avis:corb';
+async function lireCorbeille() {
+  const r = await redis(['HGETALL', CORB]);
+  const paires = Array.isArray(r) ? r : Object.entries(r || {}).flat();
+  const liste = [];
+  for (let i = 1; i < paires.length; i += 2) { try { liste.push(JSON.parse(paires[i])); } catch (e) { /* ignoré */ } }
+  return liste.sort((a, b) => String(b.supprimeLe).localeCompare(String(a.supprimeLe)));
+}
 async function lireAvis() {
   const r = await redis(['HGETALL', 'dcs:avis']);
   const paires = Array.isArray(r) ? r : Object.entries(r || {}).flat();
@@ -74,16 +82,41 @@ module.exports = async (req, res) => {
     }
 
     // Modération : réservée aux admins et au fondateur (code personnel)
-    if (b.action === 'liste' || b.action === 'moderer') {
+    if (['liste', 'moderer', 'corbeille', 'restaurer', 'ajouter'].includes(b.action)) {
       const admins = administrateurs();
       const f = empreinte(b.code || '');
       const admin = admins.find((a) => crypto.timingSafeEqual(f, empreinte(a.code)));
       if (!admin) { await new Promise((ok) => setTimeout(ok, 800)); return res.status(401).json({ erreur: 'code' }); }
       if (b.action === 'liste') return res.status(200).json({ avis: (await lireAvis()).slice(0, 100) });
+      // 🗑 Corbeille : les avis supprimés restent 30 jours et peuvent être rétablis
+      if (b.action === 'corbeille') {
+        const l = await lireCorbeille(); const limite = Date.now() - 30 * 86400000, gardes = [];
+        for (const a of l) { if (Date.parse(a.supprimeLe) < limite) await redis(['HDEL', CORB, a.id]); else gardes.push(a); }
+        return res.status(200).json({ corbeille: gardes });
+      }
+      if (b.action === 'restaurer') {
+        const rid = String(b.id || ''); const brutC = await redis(['HGET', CORB, rid]);
+        if (!brutC) return res.status(200).json({ erreur: 'introuvable' });
+        const a = JSON.parse(brutC); delete a.supprimeLe;
+        await redis(['HSET', 'dcs:avis', rid, JSON.stringify(a)]); await redis(['HDEL', CORB, rid]);
+        return res.status(200).json({ ok: true });
+      }
+      // ✍️ Ajouter à la main un avis réel (ex. rétabli après une suppression par erreur), avec sa date d'origine
+      if (b.action === 'ajouter') {
+        const note = Number(b.note), texte = net(b.texte, 200), pseudo = net(b.pseudo, 24), pack = Number(b.pack) || 0;
+        if (!pseudo) return res.status(400).json({ erreur: 'pseudo' });
+        if (!Number.isInteger(note) || note < 1 || note > 5) return res.status(400).json({ erreur: 'note' });
+        if (interdit.test(texte)) return res.status(200).json({ erreur: 'texte' });
+        let d = new Date(); if (b.date) { const t = Date.parse(String(b.date)); if (Number.isFinite(t) && t <= Date.now() && t > Date.now() - 800 * 86400000) d = new Date(t); }
+        const avisId = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+        const avis = { id: avisId, pseudo, note, texte, pack: Number.isInteger(pack) && pack >= 0 && pack < 100000 ? pack : 0, date: d.toISOString(), statut: b.publier === true ? 'ok' : 'attente', ajoutManuel: true };
+        await redis(['HSET', 'dcs:avis', avisId, JSON.stringify(avis)]);
+        return res.status(200).json({ ok: true, id: avisId });
+      }
       const id = String(b.id || '');
       const brut = await redis(['HGET', 'dcs:avis', id]);
       if (!brut) return res.status(200).json({ erreur: 'introuvable' });
-      if (b.decision === 'supprimer') await redis(['HDEL', 'dcs:avis', id]);
+      if (b.decision === 'supprimer') { const a = JSON.parse(brut); a.supprimeLe = new Date().toISOString(); await redis(['HSET', CORB, id, JSON.stringify(a)]); await redis(['HDEL', 'dcs:avis', id]); } // corbeille 30 jours
       else if (b.decision === 'ok') { const a = JSON.parse(brut); a.statut = 'ok'; await redis(['HSET', 'dcs:avis', id, JSON.stringify(a)]); }
       else return res.status(400).json({ erreur: 'requete' });
       return res.status(200).json({ ok: true });
