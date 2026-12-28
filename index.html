@@ -317,6 +317,18 @@ body:not([data-step="1"]) .vote{display:none!important}
 @keyframes chmSpin{to{transform:rotate(360deg)}}@keyframes chmFall{0%{transform:translateY(-6vh) rotate(0)}100%{transform:translateY(112vh) rotate(720deg)}}@keyframes chmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes chmShine{to{background-position:200% center}}
 @media (prefers-reduced-motion:reduce){.chm .ray,.chc .cr,.chc .ps{animation:none}}
 </style>
+<style>
+.packs{row-gap:16px;padding-top:4px}
+.pk .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:900;letter-spacing:.5px;border-radius:99px;padding:3px 9px;line-height:1.4;z-index:1}
+.pk.pop{border-color:#ffb300;box-shadow:0 0 16px #ffb30045;background:linear-gradient(170deg,#2a2007,#0b101b 75%)}
+.pk .tag.tp{background:linear-gradient(90deg,#ffd54a,#ff9500);color:#241600}
+.pk.out{border:2px dashed #5a2a30;background:#0a0c12;box-shadow:none;cursor:not-allowed}
+.pk.out svg{filter:grayscale(1);opacity:.3}
+.pk.out b{color:#8b93a6}
+.pk.out span{background:none;border-color:#2b3142;color:#6d7487;text-decoration:line-through}
+.pk.out .tag.tp{position:static;transform:none;opacity:.6}
+.pk .tag.to{background:#e5263a;color:#fff;font-size:8.5px;letter-spacing:.3px;padding:3px 7px}
+</style>
 </head>
 <body data-step="1">
 <div id="lancement" aria-hidden="true"><i><b></b></i></div>
@@ -574,7 +586,10 @@ function renderPacks(){
     const prix = prixDe(id), b = document.createElement("button");
     b.type = "button"; b.className = "pk" + (etat.pack && etat.pack.id === id ? " sel" : "");
     b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#1E6BFF"/></svg><b>' + id + " Diamants</b><span>" + fmt(prix) + "</span>" + ((etat.region === "af" && BAISSE[id] && (!local() || local().t === "af")) ? '<u class="bs">−1 %</u>' : "");
-    b.onclick = () => { etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150); };
+    const out = etat.region !== "eu" && id === 110, pop = etat.region !== "eu" && (id === 583 || id === 814);
+    if (out){ b.classList.add("out"); b.querySelectorAll(".bs").forEach(x => x.remove()); b.insertAdjacentHTML("afterbegin", '<i class="tag to" style="font-style:normal">RUPTURE DE STOCK</i>'); b.insertAdjacentHTML("beforeend", '<i class="tag tp" style="font-style:normal">★ POPULAIRE</i>'); b.setAttribute("aria-disabled","true"); }
+    if (pop){ b.classList.add("pop"); b.insertAdjacentHTML("afterbegin", '<i class="tag tp" style="font-style:normal">★ POPULAIRE</i>'); }
+    b.onclick = () => { if (out) return; etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150); };
     $("packs").appendChild(b);
   });
   if (etat.region === "eu"){
