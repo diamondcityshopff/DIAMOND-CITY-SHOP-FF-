@@ -37,11 +37,30 @@ module.exports = async (req, res) => {
       const r = await fetch(KORA + '/orders', { headers: { 'X-API-Key': cle }, signal: AbortSignal.timeout(15000) });
       const d = await r.json();
       const liste = d.orders || d.data || (Array.isArray(d) ? d : []);
-      const recentes = liste
+      const vues = liste
         .filter((o) => /^DCS-\d+-[a-f0-9]+$/.test(o.reference || '') && o.status === 'delivered')
-        .map((o) => ({ pseudo: net(o.player_name, 24), pack: Number(/^DCS-(\d+)-/.exec(o.reference)[1]), date: o.delivered_at || o.created_at }))
-        .filter((o) => o.pseudo && o.date)
-        .sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 3);
+        .map((o) => ({ ref: o.reference, pseudo: net(o.player_name, 24), pack: Number(/^DCS-(\d+)-/.exec(o.reference)[1]), date: o.delivered_at || o.created_at }))
+        .filter((o) => o.pseudo && o.date);
+      // Kora ne donne que les 50 dernières commandes (revendeurs et petits packs compris) : on garde en mémoire les vraies recharges vues,
+      // pour que « il y a N jours » reste toujours juste et avance normalement.
+      let toutes = vues.slice();
+      if (stockage()) {
+        try {
+          for (const v of vues) await redis(['HSET', 'dcs:vues', v.ref, JSON.stringify(v)]);
+          const r2 = await redis(['HGETALL', 'dcs:vues']);
+          const p = Array.isArray(r2) ? r2 : Object.entries(r2 || {}).flat();
+          const gardees = [];
+          for (let i = 1; i < p.length; i += 2) { try { gardees.push(JSON.parse(p[i])); } catch (e) { /* ignoré */ } }
+          toutes = gardees;
+          const vieux = gardees.sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(30);
+          for (const v of vieux) await redis(['HDEL', 'dcs:vues', v.ref]);
+        } catch (e) { toutes = vues; }
+      }
+      const limite = Date.now() - 72 * 3600 * 1000; // plus vieux que 3 jours : on n'affiche rien plutôt qu'une date figée
+      const recentes = toutes
+        .filter((o) => new Date(o.date).getTime() > limite)
+        .sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 3)
+        .map((o) => ({ pseudo: o.pseudo, pack: o.pack, date: o.date }));
       res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
       return res.status(200).json({ recentes });
     } catch (e) { return res.status(200).json({ recentes: [] }); }
