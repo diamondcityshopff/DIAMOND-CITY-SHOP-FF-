@@ -433,6 +433,16 @@ section{position:relative}
 <div id="gDemandes"></div>
 <h2>👥 Parts de l’équipe</h2>
 <div class="tw"><table class="tab"><thead><tr><th>Admin</th><th>Part</th><th>Réclamé</th><th>Reste</th></tr></thead><tbody id="gEquipe"></tbody></table></div>
+<h2>⏸️ Pause du site</h2>
+<p class="m" id="psTxt" style="margin:0">Quand Kora est en pause, le site se ferme tout seul chez les clients. Tu peux aussi le fermer ou le rouvrir toi-même ici.</p>
+<button id="psBtn" type="button" style="margin:8px 0 16px">Chargement…</button>
+<h2>🤝 Retraits parrainage</h2>
+<p class="m" id="rtTxt" style="margin:0">Les clients qui ont atteint 1 500 F de gain de parrainage demandent leur argent ici. Paie-les par Mobile Money, puis touche « Payé ».</p>
+<div id="rtListe"></div>
+<h2>↩️ Remboursement (retirer les points et le gain parrain)</h2>
+<p class="m" id="rtMsg" style="min-height:16px;margin:0">Après avoir remboursé un client, colle ici la référence de sa commande (ex : DCS-P985-ab12cd34). Les points du client et le gain d’argent du parrain sur cet achat sont retirés.</p>
+<input id="rbRef" placeholder="Référence de la commande" autocomplete="off" style="width:100%;margin:8px 0;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0b0f1a;color:#fff">
+<button id="rbGo" type="button">Retirer les points</button>
 </div>
 </div>
 </section>
@@ -727,6 +737,49 @@ $("rPay").onclick = async () => {
 /* ---- Gain : parts des admins ---- */
 let gOuvert = false, gEtat = null, gMinuteur = null, gSigDem = "", gSigMes = "";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+
+// Retraits du parrainage (fondateur)
+async function apiRet(op, id){
+  const r = await fetch("/api/admin-commandes?f=compte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"admin", code, op, id})});
+  return r.json();
+}
+async function chargerRetraits(){
+  const box = $("rtListe"); if (!box) return;
+  let d; try { d = await apiRet("liste"); } catch(e){ return; }
+  box.textContent = "";
+  const l = (d && d.retraits) || [];
+  if (!l.length){ box.appendChild(el("p", "m", "Aucune demande pour le moment.")); return; }
+  l.forEach(x => {
+    const c = el("div", "card"); c.style.cssText = "padding:12px;margin:8px 0;border:1px solid rgba(255,255,255,.12);border-radius:12px";
+    c.appendChild(el("b", "", x.nom + " · " + Number(x.montant).toLocaleString("fr-FR") + " F"));
+    c.appendChild(el("div", "m", x.operateur + " · " + x.tel + " · " + new Date(x.date).toLocaleString("fr-FR")));
+    if (x.statut === "attente"){
+      const ok = el("button", "", "✅ Payé"), non = el("button", "", "✖ Refuser"); ok.style.marginRight = "8px";
+      const go = async (op) => { ok.disabled = non.disabled = true; try { await apiRet(op, x.id); } catch(e){} chargerRetraits(); };
+      ok.onclick = () => go("payer"); non.onclick = () => go("refuser"); c.append(ok, non);
+    } else c.appendChild(el("div", "m", x.statut === "paye" ? "✅ Payé" : "✖ Refusé"));
+    box.appendChild(c);
+  });
+}
+// Pause du site (fondateur) : bouton pour fermer / rouvrir le site chez tous les clients
+let psOn = false;
+async function pauseEtat(op){
+  try {
+    const r = await (await fetch("/api/admin-commandes?f=compte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"admin", code, op})})).json();
+    if (r && typeof r.pause === "boolean"){ psOn = r.pause; const b = $("psBtn"); b.textContent = psOn ? "▶️ Rouvrir le site" : "⏸️ Mettre le site en pause"; $("psTxt").textContent = psOn ? "🔴 Le site est FERMÉ chez les clients (pause manuelle). Touche pour rouvrir." : r.auto ? "🟠 Kora est en pause : le site est fermé automatiquement. Il se rouvre tout seul." : "🟢 Le site est ouvert. Il se ferme tout seul si Kora est en pause."; }
+  } catch(e){}
+}
+// Remboursement : retire les points gagnés sur une commande (fondateur)
+async function rembourser(){
+  const ref = $("rbRef").value.trim(), m = $("rtMsg"); if (!ref) return;
+  $("rbGo").disabled = true; m.textContent = "Envoi…";
+  try {
+    const r = await (await fetch("/api/admin-commandes?f=compte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"admin", code, op:"rembourser", ref})})).json();
+    m.textContent = r.ok ? "✅ Points retirés pour " + ref : r.erreur === "introuvable" ? "Commande introuvable ou sans compte client." : r.erreur === "reference" ? "Référence invalide." : "Erreur, réessaie.";
+    if (r.ok) $("rbRef").value = "";
+  } catch(e){ m.textContent = "Connexion perdue, réessaie."; }
+  $("rbGo").disabled = false;
+}
 const GST = {attente:["En attente","pending_payment"], paye:["Payé","delivered"], refuse:["Refusé","failed"]};
 const GERR = {stockage:"Les réclamations ne sont pas encore activées (stockage Vercel).", verrou:"Le retrait n’est pas encore débloqué.", attente:"Tu as déjà une demande en attente.", montant:"Montant trop bas (voir le minimum).", dispo:"Montant supérieur à ta part disponible.", pays:"Choisis le pays.", moyen:"Choisis le moyen de réception.", numero:"Numéro invalide pour ce pays.", introuvable:"Demande introuvable.", deja:"Cette demande est déjà traitée."};
 async function apiGain(action, extra){
@@ -796,7 +849,7 @@ function rendreGain(){
     if (!(d.mes || []).length) M.appendChild(el("p", "m", "Aucune demande pour le moment."));
     (d.mes || []).forEach(x => M.appendChild(carteDemande(x, false)));
   }
-  $("gFond").hidden = !fond;
+  $("gFond").hidden = !fond; if (fond){ pauseEtat("pause_etat"); $("psBtn").onclick = () => pauseEtat(psOn ? "pause_off" : "pause_on"); chargerRetraits(); if ($("rbGo")) $("rbGo").onclick = rembourser; }
   if (fond){
     const sd = JSON.stringify(d.demandes || []);
     if (sd !== gSigDem){

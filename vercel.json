@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/kora-notification.js": { "maxDuration": 30 },
+    "api/statut-commande.js": { "maxDuration": 20 }
+  },
+  "crons": [
+    { "path": "/api/kora-notification", "schedule": "0 6 * * *" }
+  ]
+}

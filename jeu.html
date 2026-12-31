@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090F">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<title>LO SHOP — Bientôt disponible</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#07090F;--p:#10141F;--l:#252C3F;--m:#A7B1C7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.w{max-width:560px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:#07090Fee;border-bottom:1px solid var(--l)}
+header .w{display:flex;align-items:center;height:58px;gap:10px}
+header a{color:#fff;text-decoration:none;font-weight:900;letter-spacing:1.2px}
+header a.r{margin-left:auto;font:800 12px/1 system-ui,sans-serif;letter-spacing:0;border:1px solid var(--l);background:var(--p);border-radius:99px;padding:9px 13px}
+.hero{position:relative;overflow:hidden;margin-top:14px;border-radius:22px;min-height:210px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #ffffff22;background:radial-gradient(120% 140% at 100% 0%,var(--c1) 0%,var(--c2) 38%,var(--c3) 100%)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000000c0,#0000 70%)}
+.hero .big{position:absolute;right:-4px;top:-6px;font-size:130px;line-height:1;opacity:.3;transform:rotate(-8deg)}
+.hero>*{position:relative}
+.tg{align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:.8px;padding:5px 10px;border-radius:99px;background:#ffffff26;border:1px solid #ffffff55;margin-bottom:8px}
+h1{margin:0;font-size:30px;line-height:1.1;font-weight:900}
+.hero p{margin:6px 0 0;color:#eef2fb;font-size:14px}
+.card{margin-top:14px;background:var(--p);border:1px solid var(--l);border-radius:18px;padding:16px}
+.card h2{margin:0 0 4px;font-size:18px}.card p{margin:0;color:var(--m);font-size:14px}
+.go{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font:900 16px/1 system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7c4dff,#a07bff);cursor:pointer}
+.go:disabled{opacity:.5}
+.ok{margin-top:12px;color:#2FD67B;font-weight:800;font-size:14px}
+.ko{margin-top:12px;color:#ffb3b3;font-size:14px}
+.ghost{display:block;text-align:center;margin:14px 0 40px;color:#cfd8ee;font-weight:800;text-decoration:none;border:1px solid var(--l);border-radius:14px;padding:13px;background:var(--p)}
+.rbx{margin-top:14px}.rbx .c{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:16px;margin-bottom:12px}.rbx h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:9px}
+.rbx .ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:linear-gradient(145deg,#ff5a4e,#a3140c)}
+.rbx p{margin:0;color:var(--m);font-size:14px;line-height:1.5}.rbx p b{color:#fff}
+.rbx ol{list-style:none;margin:0;padding:0;counter-reset:s}.rbx li{counter-increment:s;position:relative;padding:11px 0 11px 44px;border-top:1px solid #1b2236;font-size:14.5px;color:#dfe5f3;line-height:1.45}.rbx li:first-child{border-top:0}
+.rbx li:before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 14px system-ui;background:#FF4B3E;color:#fff}.rbx li b{color:#fff}
+.rbx .gl{border-color:#2b5fd9;background:linear-gradient(120deg,#0e1a3a,var(--p))}
+.rbx .pr{border-color:#7a5d12;background:linear-gradient(120deg,#241b06,var(--p))}.rbx .pr .tag{display:inline-block;margin-top:10px;font:900 11px system-ui;letter-spacing:.8px;color:#ffd24a;background:#2a2108;border:1px solid #7a5d12;border-radius:99px;padding:5px 11px}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="/">LO SHOP</a><a class="r" href="/#jeux">🎮 Tous les jeux</a></div></header>
+<main class="w">
+<div class="hero" id="hero"><div class="big" id="big"></div><span class="tg">BIENTÔT DISPONIBLE</span><h1 id="nom"></h1><p id="txt"></p></div>
+<section class="rbx" id="rbx" hidden>
+<div class="c"><h2><span class="ic">⚡</span>Livraison immédiate</h2><p>Tu paies, et ton <b>code Roblox</b> arrive tout de suite. Tu le copies, tu l’actives sur roblox.com, et tes <b>Robux</b> sont à toi.</p></div>
+<div class="c"><h2><span class="ic">📋</span>Comment utiliser ta carte Roblox</h2><ol>
+<li>Ouvre <b>roblox.com/redeem</b> (ou cherche « Roblox redeem » sur Google).</li>
+<li><b>Connecte-toi</b> à ton compte Roblox.</li>
+<li>Colle le <b>code</b> reçu dans le champ prévu.</li>
+<li>Appuie sur <b>« Utiliser »</b>.</li>
+<li>Tes Robux sont ajoutés <b>aussitôt</b> à ton compte.</li>
+<li>Achète des objets, des game passes… et profite !</li></ol></div>
+<div class="c gl"><h2><span class="ic" style="background:linear-gradient(145deg,#4C8DFF,#1b3f9c)">🌍</span>Carte globale</h2><p>Ces codes fonctionnent avec <b>n’importe quel compte Roblox</b>, quel que soit ton pays.</p></div>
+<div class="c pr"><h2><span class="ic" style="background:linear-gradient(145deg,#FFD84A,#FF9A00)">💰</span>Prix des cartes</h2><p>Les montants et les prix en FCFA arrivent très bientôt.</p><span class="tag">⏳ BIENTÔT</span></div>
+</section>
+<a class="ghost" href="/freefire.html">🔥 En attendant, recharger Free Fire</a>
+</main>
+<script>
+(function(){
+var J={pubg:["PUBG Mobile","🪖","#E0B52E","#8a6a10","#2b2408"],delta:["Delta Force","🎯","#2FD67B","#127a4a","#06241a"],roblox:["Roblox","🧱","#FF4B3E","#a3140c","#2a0907"],mlbb:["Mobile Legends","⚔️","#4C8DFF","#6a35e0","#0f1240"],blood:["Blood Strike","💥","#FF2D55","#8a0f2c","#2a050f"]};
+var g=(new URLSearchParams(location.search).get("g")||"");
+if(g==="freefire"){location.replace("/freefire.html");return}
+if(g==="pubg"||g==="delta"){location.replace("/recharge.html?g="+g);return}
+if(!J[g]){location.replace("/");return}
+var j=J[g],$=function(i){return document.getElementById(i)};
+if(g==="roblox"){$("rbx").hidden=false}
+var h=$("hero");h.style.setProperty("--c1",j[2]);h.style.setProperty("--c2",j[3]);h.style.setProperty("--c3",j[4]);
+$("nom").textContent=j[0];$("big").textContent=j[1];$("txt").textContent=g==="roblox"?"Cartes Roblox (Robux) : livraison immédiate du code, très bientôt sur LO SHOP.":"La recharge "+j[0]+" arrive bientôt sur LO SHOP.";
+document.title="LO SHOP — "+j[0]+" bientôt disponible";
+})();
+</script>
+<script src="/lo-pause.js"></script>
+</body>
+</html>

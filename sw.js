@@ -1,8 +1,8 @@
 // DCS FF — service worker minimal et sûr.
 // Il ne touche JAMAIS à /api/ (paiements, vérification UID, admin) ni aux sites externes.
 // Réseau d'abord : le client a toujours la dernière version du site ; le cache ne sert que hors connexion.
-const VERSION = "dcs-v9";
-const SHELL = ["/", "/icon-192.png", "/icon-512.png", "/fond-app.jpg", "/revendeur.html", "/rv-icon-192.png", "/rv-icon-512.png", "/ad-icon-192.png", "/ad-icon-512.png"];
+const VERSION = "dcs-v15";
+const SHELL = ["/", "/freefire.html", "/recharge.html", "/icon-192.png", "/icon-512.png", "/fond-app.jpg", "/revendeur.html", "/lo-menu.js", "/logo-96.png", "/rv-icon-192.png", "/rv-icon-512.png", "/ad-icon-192.png", "/ad-icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();
