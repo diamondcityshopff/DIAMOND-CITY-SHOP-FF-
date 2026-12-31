@@ -135,7 +135,9 @@ async function lireMasques() {
 module.exports = async (req, res) => {
   // Vercel (offre gratuite) limite le nombre de fonctions : le vote, les recharges récentes et les outils fondateur passent par cette même fonction (?f=…).
   const f = req.query && req.query.f;
+  if (f === 'compte') return require('./_compte.js')(req, res);
   if (f === 'vote') return require('./_vote.js')(req, res);
+  if (f === 'pause') return require('./_pause.js')(req, res);
   if (f === 'recents') return require('./_recents.js')(req, res);
   if (f === 'extra') return require('./_admin-extra.js')(req, res);
   if (f === 'v1') return require('./_revendeurs.js').v1(req, res);
