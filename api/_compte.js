@@ -38,6 +38,11 @@ async function enregistrer(token, ref, pack, prix, eu, pts, extra) {
     if (t) await redis(['SADD', K.tels(sub), t]); if (i) await redis(['SADD', K.ips(sub), i]);
     if (Number(pts) > 0) await redis(['HSET', K.pu(sub), ref, String(Math.floor(Number(pts)))]);
     await redis(['LTRIM', K.cmd(sub), '0', '199']);
+    // Email de confirmation (une seule fois par commande ; n'empêche jamais le paiement)
+    try {
+      const u = await profil(sub);
+      if (u && u.email && await redis(['SET', 'dcs:mail:' + ref, '1', 'NX', 'EX', String(7 * 86400)])) await require('./_email.js').confirmationCommande({ to: u.email, nom: nomCourt(u.nom), jeu: (extra && extra.jeu) || 'freefire', pack, prix, ref });
+    } catch (e) { console.error('EMAIL : ' + e.message); }
   } catch (e) { console.error('COMPTE : ' + e.message); }
 }
 
