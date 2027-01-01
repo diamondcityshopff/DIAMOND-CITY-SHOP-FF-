@@ -29,10 +29,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradi
 .w{max-width:760px;margin:auto;padding:0 16px}
 header{position:sticky;top:0;z-index:5;background:#07090Fee;backdrop-filter:blur(8px);border-bottom:1px solid var(--l)}
 header .w{display:flex;align-items:center;gap:10px;height:62px}
-.lg{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:0}
-.lg b{display:block;font-size:20px;font-weight:900;letter-spacing:1.4px;line-height:1}
+.sup{display:none!important}.lg{overflow:hidden;display:flex;align-items:center;gap:8px;flex:1 1 auto;text-decoration:none;color:#fff;min-width:0}
+.lg b{display:block;font-size:15px;font-weight:900;letter-spacing:.3px;line-height:1;white-space:nowrap}
 .lg b i{font-style:normal;background:linear-gradient(90deg,#6EA8FF,#A07BFF);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lg span{display:block;color:var(--m);font-size:10px;font-weight:700;letter-spacing:1.2px;margin-top:3px}
+.lg span{display:block;color:var(--m);font-size:9px;font-weight:700;letter-spacing:.4px;margin-top:3px;white-space:nowrap}
 .sup{margin-left:auto;flex:none;border:1px solid var(--l);background:var(--p);color:#fff;border-radius:99px;padding:9px 13px;font:800 12px/1 system-ui,sans-serif;cursor:pointer}
 /* Bandeau défilant */
 .cr{margin-top:14px;position:relative}
@@ -109,7 +109,7 @@ footer .lk{margin-top:8px}
 </head>
 <body>
 <header><div class="w">
-<a class="lg" href="/" aria-label="LO SHOP"><img src="/logo-96.png" width="40" height="40" alt="" style="display:block;flex:none"><div><b>LO <i>SHOP</i></b><span>RECHARGE DE JEUX MOBILES</span></div></a>
+<a class="lg" href="/" aria-label="LO SHOP"><img src="/logo-96.png" width="40" height="40" alt="" style="display:block;flex:none"><div><b>LO <i>SHOP</i> GAMING</b><span>RECHARGE MULTIPLE JEUX</span></div></a>
 <button class="sup" id="sup" type="button" aria-label="Support">💬</button><button class="lmb" id="lmB" type="button" aria-label="Menu"><i></i></button>
 </div></header>
 <main class="w">
@@ -178,7 +178,7 @@ document.getElementById("sup").onclick=function(){try{Tawk_API.maximize()}catch(
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-Tawk_API.customStyle = { visibility: { desktop: { position: 'br', xOffset: 15, yOffset: 20 }, mobile: { position: 'br', xOffset: 10, yOffset: 20 } } };
+Tawk_API.customStyle = { visibility: { desktop: { position: 'br', xOffset: 15, yOffset: 90 }, mobile: { position: 'br', xOffset: 10, yOffset: 90 } } };
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;

@@ -45,7 +45,7 @@
   var F = function(n){ return Number(n || 0).toLocaleString("fr-FR") + " F"; };
   var ETOILES = function(n){ n = Math.max(0, Math.min(5, Number(n) || 0)); return "★".repeat(n) + "☆".repeat(5 - n); };
   var DEPUIS = function(d){ var m = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000)); return m < 60 ? "il y a " + Math.max(1, m) + " min" : m < 1440 ? "il y a " + Math.round(m / 60) + " h" : m < 2880 ? "hier" : "il y a " + Math.round(m / 1440) + " jours"; };
-  var nbPack = function(n){ n = Number(n); return n === 9001 ? "Pass hebdo" : n === 9002 ? "Pass mensuel" : n + " 💎"; };
+  var nbPack = function(n, j){ n = Number(n); return n === 9001 ? "Pass hebdo" : n === 9002 ? "Pass mensuel" : n + (j === "pubg" ? " UC" : j === "delta" ? " Coins" : " 💎"); };
   var lock = function(on){ document.body.style.overflow = on ? "hidden" : ""; };
 
   /* ---------- Tiroir ---------- */
@@ -143,7 +143,7 @@
     if (!a.length) pb.appendChild(el("p", "lm-s", "Aucun avis pour le moment."));
     a.forEach(function(v){
       var c = el("div", "lm-av"), h = el("div", "h"); h.append(el("b", "", v.pseudo), el("span", "st", ETOILES(v.note)));
-      c.appendChild(h); if (v.texte) c.appendChild(el("p", "", v.texte)); c.appendChild(el("small", "", nbPack(v.pack) + " · " + DEPUIS(v.date)));
+      c.appendChild(h); if (v.texte) c.appendChild(el("p", "", v.texte)); c.appendChild(el("small", "", nbPack(v.pack, v.jeu) + " · " + DEPUIS(v.date)));
       pb.appendChild(c);
     });
   };
@@ -186,12 +186,12 @@
   try { var rf = (new URLSearchParams(location.search).get("ref") || "").toUpperCase(); if (/^[A-Z0-9]{6}$/.test(rf)) localStorage.setItem("lo_ref", rf); } catch(e){}
   var LS = function(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} return null; };
   var CAPI = "/api/admin-commandes?f=compte";
-  var PIECE = function(n){ return '<svg viewBox="0 0 32 32" width="' + n + '" height="' + n + '" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#FFC400" stroke="#C98400" stroke-width="1.6"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fff7" stroke-width="1.3"/><path d="M17.6 6.8 10.4 17.6h4.7L14 25.2l7.6-11.2h-4.9z" fill="#7a4a00"/></svg>'; };
+  var PIECE = function(n){ return '<span aria-hidden="true" style="font-size:' + Math.round(n * .85) + 'px;line-height:1;display:inline-block;filter:drop-shadow(0 1px 3px #0008)">⭐</span>'; };
   var chip = el("button", "lm-pts"); chip.type = "button"; chip.id = "lmPts"; chip.setAttribute("aria-label", "Mes points"); chip.innerHTML = PIECE(24) + "<b>0</b>";
-  var ancre = document.getElementById("mnuB") || document.getElementById("lmB");
-  if (ancre && ancre.parentNode) ancre.parentNode.insertBefore(chip, ancre);
+  var hw0 = document.querySelector("header .w"), ancre = document.getElementById("sup");
+  if (hw0){ if (ancre && ancre.parentNode === hw0) hw0.insertBefore(chip, ancre); else { chip.style.marginLeft = "auto"; hw0.appendChild(chip); } }
   var nbPts = function(){ return LS("lo_tok") ? Math.max(0, Number(LS("lo_pts")) || 0) : 0; };
-  var majChip = function(){ chip.lastChild.textContent = nbPts().toLocaleString("fr-FR"); chip.classList.toggle("on", !!LS("lo_tok")); };
+  var majChip = function(){ chip.lastChild.textContent = nbPts().toLocaleString("fr-FR"); chip.classList.toggle("on", !!LS("lo_tok")); var bd = document.getElementById("lnBd"); if (bd){ bd.textContent = nbPts().toLocaleString("fr-FR"); bd.hidden = !(LS("lo_tok") && nbPts() > 0); } };
   var rafraichirPts = function(){
     var t = LS("lo_tok"); if (!t){ majChip(); return Promise.resolve(); }
     return fetch(CAPI, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "points", token: t})})
@@ -251,6 +251,58 @@
   }
   chip.onclick = function(){ if (window.loCompte) return window.loCompte(); ouvrirPoints(); };
 
-  /* Bouton ☰ de la page (freefire.html : #mnuB, accueil : #lmB) */
-  ["mnuB", "lmB"].forEach(function(id){ var b = document.getElementById(id); if (b) b.onclick = window.loMenu; });
+  /* ---------- En-tête : flèche retour + menu ☰ à gauche ---------- */
+  var isHub = /^\/(index\.html)?$/.test(location.pathname), isRech = /recharge/.test(location.pathname);
+  document.documentElement.classList.add(isRech ? "lo-r" : "lo-n");
+  var css2 = ""
+  + "header .w{display:flex;align-items:center;gap:10px}header .tj{display:none!important}"
+  + ".lm-bk,.lm-mb{flex:none;width:42px;height:42px;padding:0;background:none;border:1px solid #252C3F;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:#fff}"
+  + ".lm-bk svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}"
+  + ".lm-mb i{display:block;width:20px;height:2px;background:#fff;border-radius:2px;box-shadow:0 -6px 0 #fff,0 6px 0 #fff}"
+  + ".lnav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:#0b0f1afa;border-top:1px solid #252C3F;padding:6px 6px max(6px,env(safe-area-inset-bottom));backdrop-filter:blur(8px)}"
+  + ".lnav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#8f9ab3;font:700 11px/1.1 system-ui,sans-serif;padding:6px 2px;border-radius:12px;cursor:pointer}"
+  + ".lnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}"
+  + ".lnav button.on{color:#fff;background:#1e6bff26}.lnav button.on svg{stroke:#6fb6ff}"
+  + ".lnav .lnb{position:absolute;top:1px;left:54%;background:#FFC400;color:#1a1100;border-radius:99px;font:900 9.5px/1 system-ui;padding:3px 6px}"
+  + ".lnsp{height:84px}"
+  + "html.lo-n body[data-step=\"3\"].avecpack .lnav,html.lo-r body[data-step=\"2\"].avecpack .lnav{display:none}"
+  + ".avx-toast{bottom:88px!important}";
+  var st2 = document.createElement("style"); st2.textContent = css2; document.head.appendChild(st2);
+
+  window.loRetour = function(){
+    var b = document.body, n = Number(b.dataset.step) || 1;
+    if (n > 1 && n < 4 && typeof window.goStep === "function"){ window.goStep(n - 1); return; }
+    var mm = false; try { mm = document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch(e){}
+    if (mm) history.back(); else location.href = "/";
+  };
+  var hw = document.querySelector("header .w");
+  var mb = document.getElementById("mnuB") || document.getElementById("lmB");
+  if (hw){
+    if (!mb){ mb = el("button", "lm-mb"); mb.type = "button"; mb.setAttribute("aria-label", "Menu"); mb.appendChild(document.createElement("i")); }
+    mb.style.marginLeft = "0"; hw.insertBefore(mb, hw.firstChild);
+    if (!isHub){
+      var bk = el("button", "lm-bk"); bk.type = "button"; bk.setAttribute("aria-label", "Retour");
+      bk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>'; bk.onclick = window.loRetour; hw.insertBefore(bk, hw.firstChild);
+    }
+  }
+  if (mb) mb.onclick = window.loMenu;
+
+  /* ---------- Barre du bas : Accueil · Boutique · Points · Compte ---------- */
+  var IC = {
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M9 4v16M15 4v16"/></svg>',
+    pts: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+    me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></svg>'
+  };
+  var nav = el("nav", "lnav"); nav.setAttribute("aria-label", "Navigation principale");
+  [["home", "Accueil", isHub, function(){ if (isHub) window.scrollTo({top: 0, behavior: "smooth"}); else location.href = "/"; }],
+   ["shop", "Boutique", !isHub, function(){ var j = document.getElementById("jeux"); if (isHub && j) j.scrollIntoView({behavior: "smooth"}); else location.href = "/#jeux"; }],
+   ["pts", "Points", false, function(){ ouvrirPoints(); }],
+   ["me", "Compte", false, function(){ if (LS("lo_tok") && !window.loCompte) location.href = "/freefire.html#compte"; else if (window.loCompte) window.loCompte(); else ouvrirPoints(); }]
+  ].forEach(function(t){
+    var b = el("button", t[2] ? "on" : ""); b.type = "button"; b.innerHTML = IC[t[0]]; b.appendChild(document.createTextNode(t[1]));
+    if (t[0] === "pts"){ var bd = el("i", "lnb"); bd.id = "lnBd"; bd.hidden = true; b.appendChild(bd); }
+    b.onclick = t[3]; nav.appendChild(b);
+  });
+  document.body.appendChild(nav); var sp = el("div", "lnsp"); document.body.appendChild(sp); majChip();
 })();

@@ -412,6 +412,14 @@ details.fq p{margin:0;padding:0 16px 15px;color:var(--m);font-size:14px;line-hei
 <a class="go" href="https://wa.me/" id="sSupport" style="display:none"></a>
 <button class="chip" id="sRetour" type="button" style="width:100%;margin-top:14px">Revenir à la boutique</button>
 </div>
+<div class="card avx-f" id="avxForm" hidden>
+<h3>⭐ Ta recharge est arrivée ? Donne ton avis</h3><p class="sous">Il s’affichera avec « ✅ Livraison vérifiée » sur la boutique.</p>
+<div class="stars" id="avxStars"></div>
+<textarea id="avxTexte" maxlength="200" placeholder="Ex : livraison rapide, merci ! (facultatif)"></textarea>
+<button class="go" id="avxOk" type="button" style="width:100%;margin-top:12px;background:var(--b);color:#fff">Envoyer mon avis</button>
+<div class="msg" id="avxMsg" role="status"></div>
+<p class="note">Ton pseudo de jeu sera affiché, jamais ton UID. Un avis par recharge, validé avant d’apparaître.</p>
+</div>
 
 <div id="boutique">
 <div class="card top" id="hbn">
@@ -456,7 +464,7 @@ details.fq p{margin:0;padding:0 16px 15px;color:var(--m);font-size:14px;line-hei
 <details class="fq"><summary>⏱️ Combien de temps pour recevoir ma recharge ?</summary><p>En général quelques minutes après le paiement. Tu peux suivre ta commande sur la page qui s’affiche après le paiement.</p></details>
 <details class="fq"><summary>💳 Quels moyens de paiement ?</summary><p>Mobile Money : Orange Money, MTN MoMo, Moov, Wave, Airtel Money… selon ton pays.</p></details>
 <details class="fq"><summary>⚠️ Et si je me trompe d’ID ?</summary><p>Vérifie bien ton ID avant de payer : une recharge livrée sur un mauvais ID ne peut pas être récupérée. En cas de doute, écris-nous avant de payer.</p></details>
-<details class="fq"><summary>🪙 Comment gagner des points ?</summary><p>Connecte-toi avant de payer : chaque recharge de 1 000 F ou plus te rapporte 1 % en points (1 point = 1 F de réduction). Parraine tes amis pour gagner 2 % en argent réel sur chacune de leurs recharges de 1 000 F ou plus (retrait dès 1 500 F).</p></details>
+<details class="fq"><summary>⭐ Comment gagner des points ?</summary><p>Connecte-toi avant de payer : chaque recharge de 1 000 F ou plus te rapporte 1 % en points (1 point = 1 F de réduction). Parraine tes amis pour gagner 2 % en argent réel sur chacune de leurs recharges de 1 000 F ou plus (retrait dès 1 500 F).</p></details>
 <a class="xc wa" href="https://wa.me/2250544530596?text=Bonjour%20LO%20SHOP%2C%20j%27ai%20besoin%20d%27aide%20pour%20ma%20recharge." target="_blank" rel="noopener" style="width:100%;max-width:none;margin:12px 0 0"><span class="i">🎧</span><span class="t"><b>Besoin d’aide ? Écris au support</b><small>Une vraie personne te répond sur WhatsApp</small></span><span class="g">ÉCRIRE</span></a>
 </section>
 </div>
@@ -545,7 +553,7 @@ function numeroComplet(){ let n = $("tel").value.trim(); if (["243","233","254"]
 // Points d'achat : 1 point = 1 F de réduction (le serveur recalcule toujours la remise)
 let ptsCle = "", ptsRep = null;
 const tokLo = () => { try { return localStorage.getItem("lo_tok"); } catch(e){ return null; } };
-const PIECE = '<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#FFC400" stroke="#C98400" stroke-width="1.6"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fff7" stroke-width="1.3"/><path d="M17.6 6.8 10.4 17.6h4.7L14 25.2l7.6-11.2h-4.9z" fill="#7a4a00"/></svg>';
+const PIECE = '<span aria-hidden="true" style="font-size:30px;line-height:1;display:inline-block">⭐</span>';
 const prixNet = () => etat.pack ? etat.pack.prix - ((etat.usePts && ptsRep && ptsRep.remise) || 0) : 0;
 const seConnecter = () => { const c = document.getElementById("lmPts"); if (c) c.click(); };
 async function majPoints(){
@@ -620,6 +628,39 @@ $("btnPayer").onclick = async () => {
   maj(); alert("Les recharges " + J.jeu + " sont momentanément indisponibles. Réessaie dans quelques minutes ou écris-nous sur le chat.");
 };
 
+
+// ---- Avis après livraison (un avis par recharge, validé avant d'apparaître) ----
+let avxNote = 0;
+function proposerAvis(){
+  const id = q.get("order"); if (!id || $("avxForm").dataset.init) return;
+  $("avxForm").dataset.init = "1";
+  try { if (localStorage.getItem("dcs_avis_" + id)) { $("avxForm").hidden = false; avxMerci(); return; } } catch(e){}
+  const S = $("avxStars");
+  for (let i = 1; i <= 5; i++){
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", i + " étoile" + (i > 1 ? "s" : ""));
+    b.onclick = () => { avxNote = i; S.querySelectorAll("button").forEach((x, k) => x.classList.toggle("on", k < i)); };
+    S.appendChild(b);
+  }
+  $("avxForm").hidden = false;
+}
+function avxMerci(txt){
+  const f = $("avxForm"); f.textContent = "";
+  const h = document.createElement("h3"); h.textContent = "✅ " + (txt || "Merci pour ton avis !");
+  const p = document.createElement("p"); p.className = "sous"; p.textContent = "Il s’affichera sur la boutique après validation.";
+  f.append(h, p);
+}
+$("avxOk").onclick = async () => {
+  const id = q.get("order"), m = $("avxMsg"), bad = t => { m.textContent = t; m.className = "msg ko"; };
+  if (!avxNote) return bad("Choisis une note de 1 à 5 étoiles.");
+  m.textContent = "Envoi…"; m.className = "msg load"; $("avxOk").disabled = true;
+  try {
+    const r = await (await fetch("/api/avis", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"envoyer", order:id, note:avxNote, texte:$("avxTexte").value})})).json();
+    if (r.ok || r.erreur === "deja"){ try { localStorage.setItem("dcs_avis_" + id, "1"); } catch(e){} avxMerci(r.ok ? "Merci pour ton avis !" : "Ton avis pour cette recharge est déjà envoyé."); return; }
+    bad(r.erreur === "texte" ? "Les liens et numéros de téléphone ne sont pas acceptés dans l’avis." : r.erreur === "pas_livree" ? "L’avis s’ouvre quand la recharge est livrée." : "L’avis est indisponible pour le moment, réessaie plus tard.");
+  } catch(e){ bad("Connexion perdue, réessaie."); }
+  $("avxOk").disabled = false;
+};
+
 // Retour de paiement : suivi en direct de la commande
 async function suivre(){
   $("boutique").hidden = true; document.querySelector(".bar").style.display = "none";
@@ -641,6 +682,7 @@ async function suivre(){
       $("dId").textContent = d.player_id || "—"; $("dPs").textContent = d.player_name || "—";
       $("dMt").textContent = d.montant ? nb(d.montant) + " F" : "—";
     }
+    if (d.status === "delivered") proposerAvis();
     if (d.status === "delivered" && window.loPts && window.loPts.rafraichir) { try { window.loPts.rafraichir(); } catch(x){} }
     if (["delivered","expired","failed"].includes(d.status) || ++essais > 120) return;
     setTimeout(tour, 3000);

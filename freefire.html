@@ -361,6 +361,8 @@ body:not([data-step="1"]) .vote{display:none!important}
 .cp-who{display:flex;align-items:center;gap:12px;margin-bottom:14px}.cp-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#6EA8FF,#7C4DFF);display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#fff;overflow:hidden;flex:none}.cp-av img{width:100%;height:100%;object-fit:cover}
 .cp-who b{display:block;font-size:16px}.cp-who small{color:var(--m);font-size:12.5px;word-break:break-all}.cp-out{margin-left:auto;background:none;border:1px solid var(--l);color:var(--m);border-radius:99px;padding:7px 12px;font:700 12px system-ui;cursor:pointer}
 .cp-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.cp-st div{background:linear-gradient(135deg,#131a2c,#0e1322);border:1px solid var(--l);border-radius:16px;padding:14px}.cp-st small{display:block;color:var(--m);font-size:12px}.cp-st b{display:block;font:900 22px system-ui;margin-top:4px;color:#fff}.cp-st .g b{color:#FFC400}
+.cp-tabs{display:flex;gap:6px;margin-bottom:14px;background:#0b0f1a;border:1px solid var(--l);border-radius:14px;padding:4px}.cp-tabs button{flex:1;border:0;background:none;color:var(--m);font:800 13px/1.1 system-ui,sans-serif;padding:11px 4px;border-radius:10px;cursor:pointer}.cp-tabs button.on{background:#1e6bff;color:#fff}
+.cp-big{border-radius:20px;padding:20px 16px;margin-bottom:14px;text-align:center;border:1px solid #5a4410;background:radial-gradient(circle at 50% 0,#4a3507,#14100a 72%)}.cp-big small{display:block;color:#d9c48a;font:800 11px system-ui;letter-spacing:1.4px}.cp-big b{display:block;font:900 46px/1.1 system-ui;color:#FFC400;margin:8px 0 4px}.cp-big span{color:#e8d9b5;font-size:13px}
 .cp-sec{background:#10141F;border:1px solid var(--l);border-radius:18px;padding:14px;margin-bottom:14px}.cp-sec h3{margin:0 0 10px;font:800 15px system-ui}.cp-sec p{color:var(--m);font-size:13px;margin:6px 0 0;line-height:1.45}
 .cp-ord{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #1b2236}.cp-ord:first-of-type{border-top:0}.cp-ord .d{flex:1;min-width:0}.cp-ord .d b{display:block;font-size:14px}.cp-ord .d small{color:var(--m);font-size:11.5px}.cp-ord .p{font-size:13px;color:#cfd6e6;font-weight:700}
 .cp-tag{font:800 10.5px system-ui;border-radius:99px;padding:4px 9px;white-space:nowrap}.cp-tag.ok{background:rgba(47,214,123,.15);color:#2FD67B}.cp-tag.cr{background:rgba(255,196,0,.15);color:#FFC400}.cp-tag.ko{background:rgba(255,90,90,.15);color:#FF5A5A}
@@ -548,12 +550,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!V.hidden)fermer()}
 <div class="prx-toast" id="prxToast" hidden role="status"><div><b>⚠️ Important</b><span id="prxTxt"></span></div><button type="button" id="prxX" aria-label="Fermer">×</button></div>
 
 
-<nav class="bnav" aria-label="Navigation principale">
-<button type="button" class="on" id="bnHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Accueil</button>
-<button type="button" id="bnTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7"/></svg>Top clients</button>
-<button type="button" id="bnAvis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>Avis</button>
-<button type="button" id="bnSup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg>Support</button>
-</nav>
+
 <div class="bar"><div class="w">
 <div class="t"><small id="aide">Vérifie ton UID joueur pour continuer.</small><b id="barTotal">Choisis ta recharge</b></div>
 <button class="go" id="btnPayer" type="button" disabled>PAYER</button>
@@ -922,7 +919,7 @@ async function majPoints(){
 }
 function dessinerPoints(box){
   box.hidden = false; box.textContent = "";
-  const PIECE = '<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#FFC400" stroke="#C98400" stroke-width="1.6"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fff7" stroke-width="1.3"/><path d="M17.6 6.8 10.4 17.6h4.7L14 25.2l7.6-11.2h-4.9z" fill="#7a4a00"/></svg>';
+  const PIECE = '<span aria-hidden="true" style="font-size:30px;line-height:1;display:inline-block">⭐</span>';
   const r = document.createElement("div"); r.className = "r"; r.innerHTML = PIECE;
   const t = document.createElement("div"); t.className = "t"; const b = document.createElement("span"), sm = document.createElement("small"); t.append(b, sm); r.appendChild(t); box.appendChild(r);
   const nb = n => Number(n).toLocaleString("fr-FR");
@@ -1039,11 +1036,6 @@ function majPromo(){
 }
 $("prB").onclick = () => { if (europeOuvert()){ if (CONFIG.PAUSE){ pause(); return; } setRegion("eu"); setTimeout(() => goStep(2), 250); } else { $("svCard").scrollIntoView({behavior:"smooth", block:"center"}); } };
 majPromo(); setInterval(majPromo, 30000);
-const bnav = id => document.getElementById(id);
-bnav("bnHome").onclick = () => { if (document.body.dataset.step !== "1") goStep(1); window.scrollTo({top:0, behavior:"smooth"}); };
-bnav("bnTop").onclick = () => window.dcsTop && window.dcsTop();
-bnav("bnAvis").onclick = () => window.dcsAvis && window.dcsAvis();
-bnav("bnSup").onclick = () => { try { Tawk_API.maximize(); } catch(e){} };
 // ---- Vote : quel jeu ajouter ? (1 vote par téléphone) ----
 function initVote(P){
   const V = document.getElementById(P.v), H = document.getElementById(P.h), B = document.getElementById(P.b), TG = document.getElementById(P.t);
@@ -1130,7 +1122,7 @@ async function chargerAvis(){
       h.append(b, st); c.appendChild(h);
       if (a.texte){ const p = document.createElement("p"); p.textContent = a.texte; c.appendChild(p); }
       const v = document.createElement("span"); v.className = "v"; v.textContent = "✅ Livraison vérifiée";
-      const sm = document.createElement("small"); sm.textContent = nbPack(a.pack) + " · " + avxDepuis(a.date);
+      const sm = document.createElement("small"); sm.textContent = (a.jeu === "pubg" ? a.pack + " UC" : a.jeu === "delta" ? a.pack + " Coins" : nbPack(a.pack)) + " · " + avxDepuis(a.date);
       c.append(v, sm); L.appendChild(c);
     });
     $("avxBox").hidden = false;
@@ -1385,7 +1377,7 @@ s0.parentNode.insertBefore(s1,s0);
   async function vueConnexion(C){
     C.textContent = "";
     const sec = el("div", "cp-sec");
-    sec.append(el("h3", "", "🪙 Connecte-toi pour profiter de plus d'offres"), el("p", "", "Gagne des points à chaque recharge de 1 000 F ou plus (1 point = 1 F de réduction) et de l'argent réel en parrainant tes amis (2 % sur chacune de leurs recharges de 1 000 F ou plus). Connexion Google, sans mot de passe."));
+    sec.append(el("h3", "", "⭐ Connecte-toi pour profiter de plus d'offres"), el("p", "", "Gagne des points à chaque recharge de 1 000 F ou plus (1 point = 1 F de réduction) et de l'argent réel en parrainant tes amis (2 % sur chacune de leurs recharges de 1 000 F ou plus). Connexion Google, sans mot de passe."));
     const g = el("div", "gbox"); g.id = "gbtn"; sec.appendChild(g);
     const m = el("p", "cp-msg"); m.id = "gmsg"; sec.appendChild(m);
     sec.appendChild(el("p", "", "Tu peux toujours recharger sans compte. Le compte sert à gagner des points, voir ton historique et parrainer."));
@@ -1426,15 +1418,17 @@ s0.parentNode.insertBefore(s1,s0);
     out.onclick = async () => { try { await post({action:"deconnexion", token:lire("lo_tok")}); } catch(e){} ecrire("lo_tok", null); majBouton(); afficher(); };
     who.append(av, nm, out); C.appendChild(who);
 
-    const st = el("div", "cp-st");
-    [["Total dépensé", F(t.total_depense), ""], ["Recharges", String(t.nb_recharges), ""], ["Mes points", Number((t.points||{}).solde||0).toLocaleString("fr-FR"), "g"], ["Mon gain", F(t.solde || 0), "g"]].forEach(a => { const d = el("div", a[2]); d.append(el("small", "", a[0]), el("b", "", a[1])); st.appendChild(d); });
-    C.appendChild(st);
+    const PD = el("div"), PP = el("div"), PT = el("div"), PAN = {dep: PD, par: PP, pts: PT};
+    const tabs = el("div", "cp-tabs"); let ong = window.__cpOng || "dep";
+    const montrer = k => { ong = window.__cpOng = k; Object.keys(PAN).forEach(x => { PAN[x].hidden = x !== k; }); tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); };
+    [["dep", "💳 Dépenses"], ["par", "🤝 Parrainage"], ["pts", "⭐ Points"]].forEach(a => { const b = el("button", "", a[1]); b.type = "button"; b.dataset.k = a[0]; b.onclick = () => montrer(a[0]); tabs.appendChild(b); });
+    C.appendChild(tabs); C.append(PD, PP, PT);
 
     // Mes points
     const pt = t.points || {solde:0, gagnes:0, utilises:0, taux:1, max_pct:20, min_paye:1000, historique:[]};
     if (window.loPts) window.loPts.maj(pt.solde);
     const ps0 = el("div", "cp-sec"); ps0.style.cssText = "border-color:#5a4410;background:linear-gradient(135deg,#241b06,#10141F 70%)";
-    ps0.appendChild(el("h3", "", "🪙 Mes points"));
+    ps0.appendChild(el("h3", "", "⭐ Mes points"));
     const gr = el("div"); gr.style.cssText = "display:flex;align-items:baseline;gap:8px"; const nbp = el("b", "", Number(pt.solde).toLocaleString("fr-FR")); nbp.style.cssText = "font:900 38px/1 system-ui;color:#FFC400"; gr.append(nbp, el("span", "", "points = " + F(pt.solde) + " de réduction")); gr.lastChild.style.cssText = "color:#c9bf9f;font-size:13px"; ps0.appendChild(gr);
     ps0.appendChild(el("p", "", "Tu gagnes " + pt.taux + " % de chaque recharge de " + F(pt.min_achat || 1000) + " ou plus, en points. Au moment de payer, active « Utiliser mes points » : ils paient au plus " + pt.max_pct + " % de la commande, et il reste au moins " + F(pt.min_paye) + " à payer."));
     const go0 = el("a", "cp-btn", "🎮 Recharger avec mes points"); go0.href = "#"; go0.style.cssText = "display:block;text-align:center;text-decoration:none;margin-top:10px"; go0.onclick = e => { e.preventDefault(); fermer("cptM"); window.scrollTo({top:0, behavior:"smooth"}); }; ps0.appendChild(go0);
@@ -1446,10 +1440,11 @@ s0.parentNode.insertBefore(s1,s0);
         const v = el("span", "cp-tag " + (gagne ? "ok" : "cr"), (gagne ? "+" : "−") + m.pts + " pts"); row.append(d, v); hh.appendChild(row); });
       ps0.appendChild(hh);
     }
-    C.appendChild(ps0);
+    PT.appendChild(ps0);
 
     // Mes recharges
-    const rs = el("div", "cp-sec"); rs.appendChild(el("h3", "", "🎮 Mes recharges"));
+    const big = el("div", "cp-big"); big.append(el("small", "", "TOTAL DÉPENSÉ"), el("b", "", F(t.total_depense)), el("span", "", t.nb_recharges + " recharge" + (t.nb_recharges > 1 ? "s" : "") + " effectuée" + (t.nb_recharges > 1 ? "s" : ""))); PD.appendChild(big);
+    const rs = el("div", "cp-sec"); rs.appendChild(el("h3", "", "🎮 Recharges effectuées"));
     if (!t.commandes.length) rs.appendChild(el("p", "", "Pas encore de recharge avec ce compte. Connecte-toi avant de payer : tes prochaines recharges apparaîtront ici."));
     t.commandes.forEach(c => {
       const row = el("div", "cp-ord"), d = el("div", "d");
@@ -1458,10 +1453,13 @@ s0.parentNode.insertBefore(s1,s0);
       const tg = el("span", "cp-tag " + (c.statut === "livre" ? "ok" : c.statut === "echec" ? "ko" : "cr"), c.statut === "livre" ? "✅ Livré" : c.statut === "echec" ? "❌ Échec" : "⏳ En cours");
       row.append(d, tg); rs.appendChild(row);
     });
-    C.appendChild(rs);
+    PD.appendChild(rs);
 
     // Parrainage
-    const ps = el("div", "cp-sec"); ps.appendChild(el("h3", "", "🤝 Mon parrainage"));
+    const nbR = (t.filleuls || []).reduce((n, f) => n + (f.recharges || 0), 0), st = el("div", "cp-st");
+    [["Filleuls", String(t.nb_filleuls || 0), ""], ["Recharges de tes filleuls", String(nbR), ""], ["Gain total", F(t.gain_total || 0), "g"], ["Disponible", F(t.solde || 0), "g"]].forEach(a => { const d = el("div", a[2]); d.append(el("small", "", a[0]), el("b", "", a[1])); st.appendChild(d); });
+    PP.appendChild(st);
+    const ps = el("div", "cp-sec"); ps.appendChild(el("h3", "", "🔗 Ton code et ton lien"));
     const cd = el("div", "cp-code"), inp = el("input"); inp.readOnly = true; inp.value = t.code; inp.setAttribute("aria-label", "Mon code de parrainage");
     const cp = el("button", "cp-btn", "Copier"); cp.type = "button";
     const lien = location.origin + "/?ref=" + t.code;
@@ -1474,7 +1472,7 @@ s0.parentNode.insertBefore(s1,s0);
     wa.href = "https://wa.me/?text=" + encodeURIComponent("Recharge tes jeux préférés (Free Fire, PUBG, Delta Force…) sur LO SHOP : " + lien);
     ps.appendChild(wa);
     ps.appendChild(el("p", "", "Ton ami recharge normalement, au même prix que tout le monde. Toi, tu gagnes " + t.pct + " % en argent réel sur chacune de ses recharges de 1 000 F ou plus, et tu peux retirer ton gain dès " + F(t.min_retrait || 1500) + "."));
-    C.appendChild(ps);
+    PP.appendChild(ps);
 
     // Filleuls
     const fs = el("div", "cp-sec"); fs.appendChild(el("h3", "", "👥 Mes filleuls (" + t.nb_filleuls + ")"));
@@ -1483,7 +1481,7 @@ s0.parentNode.insertBefore(s1,s0);
       const h = el("div", "cp-fr h"); h.append(el("span", "", "Ami"), el("span", "", "Recharges"), el("span", "", "Gain")); fs.appendChild(h);
       t.filleuls.forEach(f => { const r = el("div", "cp-fr"); r.append(el("span", "", f.nom), el("span", "", String(f.recharges)), el("span", "", F(f.gain || 0))); const g = r.lastChild; g.style.color = "#FFC400"; g.style.fontWeight = "800"; fs.appendChild(r); });
     }
-    C.appendChild(fs);
+    PP.appendChild(fs);
 
     // Gain : barre jusqu'à 1 500 F + retrait
     const gs = el("div", "cp-sec"); gs.appendChild(el("h3", "", "💰 Mon gain"));
@@ -1511,7 +1509,8 @@ s0.parentNode.insertBefore(s1,s0);
         ok.disabled = false;
       };
     }
-    C.appendChild(gs);
+    PP.appendChild(gs);
+    montrer(ong);
     const rf = el("button", "cp-btn s", "🔄 Actualiser"); rf.type = "button"; rf.style.width = "100%"; rf.onclick = afficher; C.appendChild(rf);
   }
   function majBouton(){ OV("cptB").classList.toggle("on", !!lire("lo_tok")); if (!lire("lo_tok")) ecrire("lo_pts", null); if (window.loPts) window.loPts.maj(); }
