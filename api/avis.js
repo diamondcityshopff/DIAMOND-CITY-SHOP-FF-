@@ -71,7 +71,7 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const ok = (await lireAvis()).filter((a) => a.statut === 'ok');
       const moyenne = ok.length ? Math.round(ok.reduce((s, a) => s + a.note, 0) / ok.length * 10) / 10 : 0;
-      return res.status(200).json({ total: ok.length, moyenne, avis: ok.slice(0, 12).map((a) => ({ pseudo: a.pseudo, note: a.note, texte: a.texte, pack: a.pack, date: a.date })) });
+      return res.status(200).json({ total: ok.length, moyenne, avis: ok.slice(0, 12).map((a) => ({ pseudo: a.pseudo, note: a.note, texte: a.texte, pack: a.pack, jeu: a.jeu || 'freefire', date: a.date })) });
     }
     if (req.method !== 'POST') return res.status(405).end();
     const b = req.body || {};
@@ -90,12 +90,12 @@ module.exports = async (req, res) => {
       if (r.status === 404) return res.status(200).json({ erreur: 'introuvable' });
       const d = await r.json().catch(() => ({}));
       const o = d.order || d;
-      const m = /^DCS-(\d+)-/.exec((o && o.reference) || '');
+      const m = /^DCS-([PD]?)(\d+)-/.exec((o && o.reference) || '');
       if (!m) return res.status(200).json({ erreur: 'introuvable' });
       if (o.status !== 'delivered') return res.status(200).json({ erreur: 'pas_livree' });
       const avisId = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
       if (!(await redis(['SET', 'dcs:avisdej:' + id, avisId, 'NX']))) return res.status(200).json({ erreur: 'deja' });
-      const avis = { id: avisId, pseudo: net(o.player_name, 24) || 'Joueur', note, texte, pack: Number(m[1]), date: new Date().toISOString(), statut: 'attente' };
+      const avis = { id: avisId, pseudo: net(o.player_name, 24) || 'Joueur', note, texte, pack: Number(m[2]), jeu: m[1] === 'P' ? 'pubg' : m[1] === 'D' ? 'delta' : 'freefire', date: new Date().toISOString(), statut: 'attente' };
       await redis(['HSET', 'dcs:avis', avisId, JSON.stringify(avis)]);
       return res.status(200).json({ ok: true });
     }
