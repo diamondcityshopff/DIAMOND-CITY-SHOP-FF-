@@ -1477,6 +1477,15 @@ s0.parentNode.insertBefore(s1,s0);
     ps.appendChild(wa);
     ps.appendChild(el("p", "", "Ton ami recharge normalement, au même prix que tout le monde. Toi, tu gagnes " + t.pct + " % en argent réel sur chacune de ses recharges de 1 000 F ou plus, et tu peux retirer ton gain dès " + F(t.min_retrait || 1500) + "."));
     PP.appendChild(ps);
+    if (t.peut_parrain){
+      const pc = el("div", "cp-sec"); pc.appendChild(el("h3", "", "🎁 J'ai un code parrain"));
+      pc.appendChild(el("p", "", "Un ami ou un créateur t'a donné son code ? Colle-le ici avant ta première recharge."));
+      const pr = el("div", "cp-code"), pi = el("input"); pi.maxLength = 6; pi.placeholder = "CODE"; pi.setAttribute("aria-label", "Code parrain"); pi.autocapitalize = "characters";
+      const pb2 = el("button", "cp-btn", "Valider"); pb2.type = "button"; const pm = el("p", "", ""); pm.style.cssText = "margin:6px 0 0;font-size:13px";
+      const ERR = {deja:"Tu as déjà un parrain.", trop_tard:"Trop tard : tu as déjà fait une recharge.", code:"Le code fait 6 caractères.", inconnu:"Code introuvable.", soi:"Tu ne peux pas utiliser ton propre code.", refuse:"Ce code ne peut pas être utilisé sur cet appareil.", session:"Reconnecte-toi."};
+      pb2.onclick = async () => { const v = pi.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); pb2.disabled = true; try { const r = await (await fetch("/api/admin-commandes?f=compte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"parrain", token: tokLo(), code: v})})).json(); if (r.ok){ pm.style.color = "#39d98a"; pm.textContent = "✅ Code parrain enregistré."; setTimeout(() => { if (window.loCompte) window.loCompte(); }, 900); } else { pm.style.color = "#ff8a8a"; pm.textContent = ERR[r.erreur] || "Impossible pour le moment."; } } catch(e){ pm.style.color = "#ff8a8a"; pm.textContent = "Connexion perdue. Réessaie."; } pb2.disabled = false; };
+      pr.append(pi, pb2); pc.append(pr, pm); PP.appendChild(pc);
+    }
 
     // Filleuls
     const fs = el("div", "cp-sec"); fs.appendChild(el("h3", "", "👥 Mes filleuls (" + t.nb_filleuls + ")"));
