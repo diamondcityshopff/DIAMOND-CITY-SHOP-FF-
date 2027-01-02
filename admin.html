@@ -269,6 +269,23 @@ section{position:relative}
 .insm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px}
 .insm>div{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:18px;max-width:380px;font-size:14.5px;line-height:1.7}.insm b{color:#fff}
 .insm button{margin-top:12px;width:100%;background:var(--b);color:#fff;border:0;border-radius:12px;padding:13px;font:800 15px system-ui;cursor:pointer}
+
+/* ===== Espace fondateur : version pro ===== */
+.pz{border-radius:22px;padding:16px;border:1px solid var(--l);background:var(--p);margin:4px 0 14px}
+.pz.on{border-color:#2fd67b66;background:radial-gradient(100% 100% at 0% 0%,#2fd67b22,#0000 60%),var(--p)}
+.pz.off{border-color:#ff5a5a77;background:radial-gradient(100% 100% at 0% 0%,#ff5a5a26,#0000 60%),var(--p)}
+.pz.auto{border-color:#ff9f1a77;background:radial-gradient(100% 100% at 0% 0%,#ff9f1a26,#0000 60%),var(--p)}
+.pzt{display:flex;align-items:center;gap:12px}.pzt i{font-style:normal;font-size:26px;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:#0b0f1c;flex:none}
+.pzt b{font-size:16px;display:block}.pzt small{font-size:12px;color:var(--m);display:block;line-height:1.35;margin-top:2px}
+.pzp{margin-left:auto;font-size:11px;font-weight:900;padding:6px 11px;border-radius:99px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}.pzp:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pz.on .pzp{background:#0f2a20;color:var(--ok)}.pz.off .pzp{background:#3a1212;color:#ff7b7b}.pz.auto .pzp{background:#3a2608;color:#ffb44d}
+button.pzb{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(90deg,#ff5b5b,#d93a3a);box-shadow:0 6px 18px #d93a3a44}
+.pz.off button.pzb{background:linear-gradient(90deg,#39d98a,#1fa855);color:#04210f;box-shadow:0 6px 18px #1fa85544}
+.pzi{display:flex;gap:8px;margin-top:12px;font-size:11.5px;color:#9aa6c4;line-height:1.4;background:#0b0f1c;border-radius:12px;padding:10px}
+.sec{display:flex;align-items:center;gap:8px;margin:22px 2px 8px}.sec h2{margin:0;flex:1;font-size:12px;letter-spacing:1.2px;color:var(--m);text-transform:uppercase}
+button.vid{width:auto;padding:7px 11px;font-size:12px;border-radius:99px;background:#1a2133;border:1px solid #2b3550;color:#cdd5ea}
+button.sup{width:auto;margin-top:10px;padding:9px 13px;font-size:12.5px;border-radius:11px;background:#1a2133;border:1px solid #2b3550;color:#ff9c9c}
+.tab td:first-child .mi{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:900;margin-right:8px;vertical-align:middle;background:#1d3a8a}
 </style>
 </head>
 <body>
@@ -338,7 +355,7 @@ section{position:relative}
 <div id="rvAlert"></div>
 <div class="cfg" id="rvCfg" style="margin-top:12px"></div>
 <p class="m" id="rvCfgM" style="min-height:16px;margin:8px 0 0"></p>
-<h2 id="rvRet">💸 Demandes de retrait</h2>
+<h2 id="rvRet" style="display:flex;align-items:center;gap:8px">💸 Demandes de retrait <button class="vid" id="rvVider" type="button" style="margin-left:auto">🗑️ Vider les traitées</button></h2>
 <p class="m" id="rtM" style="min-height:16px;margin:0 0 4px"></p>
 <div id="rtL"></div>
 <h2 id="rvListe">👥 Revendeurs</h2>
@@ -428,18 +445,19 @@ section{position:relative}
 <h2>📨 Mes demandes</h2>
 <div id="gMes"></div>
 <div id="gFond" hidden>
-<h2>📥 Demandes des admins</h2>
+<div class="sec"><h2>📥 Demandes des admins</h2><button class="vid" id="gVider" type="button">🗑️ Vider les traitées</button></div>
 <p class="m" id="gFondMsg" style="min-height:16px;margin:0"></p>
 <div id="gDemandes"></div>
-<h2>👥 Parts de l’équipe</h2>
+<div class="sec"><h2>👥 Parts de l’équipe</h2></div>
 <div class="tw"><table class="tab"><thead><tr><th>Admin</th><th>Part</th><th>Réclamé</th><th>Reste</th></tr></thead><tbody id="gEquipe"></tbody></table></div>
-<h2>⏸️ Pause du site</h2>
-<p class="m" id="psTxt" style="margin:0">Quand Kora est en pause, le site se ferme tout seul chez les clients. Tu peux aussi le fermer ou le rouvrir toi-même ici.</p>
-<button id="psBtn" type="button" style="margin:8px 0 16px">Chargement…</button>
-<h2>🤝 Retraits parrainage</h2>
+<div class="sec"><h2>⏸️ Pause du site</h2></div>
+<div class="pz" id="psCard"><div class="pzt"><i id="psIc">⏳</i><div><b id="psTi">Chargement…</b><small id="psTxt"></small></div><span class="pzp" id="psPill"></span></div>
+<button id="psBtn" class="pzb" type="button">Chargement…</button>
+<div class="pzi"><span>ℹ️</span><span>La pause affiche un écran plein avec le logo, le WhatsApp de support et la chaîne. Si Kora est en pause, le site se ferme tout seul. Le bouton manuel, lui, ne se rouvre pas tout seul.</span></div></div>
+<div class="sec"><h2>🤝 Retraits parrainage</h2><button class="vid" id="rtVider" type="button">🗑️ Vider les traités</button></div>
 <p class="m" id="rtTxt" style="margin:0">Les clients qui ont atteint 1 500 F de gain de parrainage demandent leur argent ici. Paie-les par Mobile Money, puis touche « Payé ».</p>
 <div id="rtListe"></div>
-<h2>↩️ Remboursement (retirer les points et le gain parrain)</h2>
+<div class="sec"><h2>↩️ Remboursement</h2></div>
 <p class="m" id="rtMsg" style="min-height:16px;margin:0">Après avoir remboursé un client, colle ici la référence de sa commande (ex : DCS-P985-ab12cd34). Les points du client et le gain d’argent du parrain sur cet achat sont retirés.</p>
 <input id="rbRef" placeholder="Référence de la commande" autocomplete="off" style="width:100%;margin:8px 0;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0b0f1a;color:#fff">
 <button id="rbGo" type="button">Retirer les points</button>
@@ -743,6 +761,7 @@ async function apiRet(op, id){
   const r = await fetch("/api/admin-commandes?f=compte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"admin", code, op, id})});
   return r.json();
 }
+async function viderRetraits(){ if (!confirm("Effacer tous les retraits déjà traités (payés ou refusés) ?")) return; try { await apiRet("supprimer_tout"); } catch(e){} chargerRetraits(); }
 async function chargerRetraits(){
   const box = $("rtListe"); if (!box) return;
   let d; try { d = await apiRet("liste"); } catch(e){ return; }
@@ -757,7 +776,7 @@ async function chargerRetraits(){
       const ok = el("button", "", "✅ Payé"), non = el("button", "", "✖ Refuser"); ok.style.marginRight = "8px";
       const go = async (op) => { ok.disabled = non.disabled = true; try { await apiRet(op, x.id); } catch(e){} chargerRetraits(); };
       ok.onclick = () => go("payer"); non.onclick = () => go("refuser"); c.append(ok, non);
-    } else c.appendChild(el("div", "m", x.statut === "paye" ? "✅ Payé" : "✖ Refusé"));
+    } else { c.appendChild(el("div", "m", x.statut === "paye" ? "✅ Payé" : "✖ Refusé")); const sp = el("button", "sup", "🗑️ Supprimer cette ligne"); sp.type = "button"; sp.onclick = async () => { sp.disabled = true; try { await apiRet("supprimer", x.id); } catch(e){} chargerRetraits(); }; c.appendChild(sp); }
     box.appendChild(c);
   });
 }
@@ -766,7 +785,15 @@ let psOn = false;
 async function pauseEtat(op){
   try {
     const r = await (await fetch("/api/admin-commandes?f=compte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action:"admin", code, op})})).json();
-    if (r && typeof r.pause === "boolean"){ psOn = r.pause; const b = $("psBtn"); b.textContent = psOn ? "▶️ Rouvrir le site" : "⏸️ Mettre le site en pause"; $("psTxt").textContent = psOn ? "🔴 Le site est FERMÉ chez les clients (pause manuelle). Touche pour rouvrir." : r.auto ? "🟠 Kora est en pause : le site est fermé automatiquement. Il se rouvre tout seul." : "🟢 Le site est ouvert. Il se ferme tout seul si Kora est en pause."; }
+    if (r && typeof r.pause === "boolean"){
+      psOn = r.pause; const auto = !psOn && r.auto, card = $("psCard");
+      card.className = "pz " + (psOn ? "off" : auto ? "auto" : "on");
+      $("psIc").textContent = psOn ? "🔴" : auto ? "🟠" : "🟢";
+      $("psTi").textContent = psOn ? "Site en pause" : auto ? "Fermé par Kora" : "Site ouvert";
+      $("psPill").textContent = psOn ? "FERMÉ" : auto ? "AUTO" : "EN LIGNE";
+      $("psTxt").textContent = psOn ? "Fermé chez les clients (pause manuelle)." : auto ? "Kora est en pause : le site se rouvrira tout seul." : "Les clients peuvent recharger.";
+      const b = $("psBtn"); b.textContent = psOn ? "▶️ Rouvrir le site" : "⏸️ Mettre le site en pause";
+    }
   } catch(e){}
 }
 // Remboursement : retire les points gagnés sur une commande (fondateur)
@@ -814,6 +841,11 @@ function carteDemande(x, fond){
     ok.onclick = () => agir("paye"); non.onclick = () => agir("refuse");
     ligne.append(ok, non); d.append(inp, ligne);
   }
+  if (fond && x.statut !== "attente"){
+    const sp = el("button", "sup", "🗑️ Supprimer cette ligne"); sp.type = "button";
+    sp.onclick = async () => { sp.disabled = true; try { await apiGain("supprimer", {id: x.id}); gSigDem = ""; await chargerGain(); } catch(e){ sp.disabled = false; } };
+    d.appendChild(sp);
+  }
   return d;
 }
 function rendreGain(){
@@ -849,7 +881,7 @@ function rendreGain(){
     if (!(d.mes || []).length) M.appendChild(el("p", "m", "Aucune demande pour le moment."));
     (d.mes || []).forEach(x => M.appendChild(carteDemande(x, false)));
   }
-  $("gFond").hidden = !fond; if (fond){ pauseEtat("pause_etat"); $("psBtn").onclick = () => pauseEtat(psOn ? "pause_off" : "pause_on"); chargerRetraits(); if ($("rbGo")) $("rbGo").onclick = rembourser; }
+  $("gFond").hidden = !fond; if (fond){ pauseEtat("pause_etat"); $("psBtn").onclick = () => pauseEtat(psOn ? "pause_off" : "pause_on"); chargerRetraits(); $("rtVider").onclick = viderRetraits; if ($("rbGo")) $("rbGo").onclick = rembourser; }
   if (fond){
     const sd = JSON.stringify(d.demandes || []);
     if (sd !== gSigDem){
@@ -859,9 +891,10 @@ function rendreGain(){
       liste.forEach(x => L.appendChild(carteDemande(x, true)));
     }
     const T = $("gEquipe"); T.textContent = "";
-    (d.equipe || []).forEach(m => { const tr = document.createElement("tr"); [m.nom, F(m.part), F(m.reclame), F(m.reste)].forEach(x => tr.appendChild(el("td", null, x))); T.appendChild(tr); });
+    (d.equipe || []).forEach(m => { const tr = document.createElement("tr"); [m.nom, F(m.part), F(m.reclame), F(m.reste)].forEach((x, i) => { const td = el("td", null, ""); if (i === 0){ const mi = el("span", "mi", String(x || "?").trim().charAt(0).toUpperCase()); td.append(mi, document.createTextNode(x)); } else { td.textContent = x; if (i === 2) td.style.color = "var(--y)"; if (i === 3) td.style.color = "var(--ok)"; } tr.appendChild(td); }); T.appendChild(tr); });
   }
 }
+$("gVider").onclick = async () => { if (!confirm("Effacer toutes les demandes déjà traitées (payées ou refusées) ? Les totaux de chaque admin ne changent pas.")) return; try { await apiGain("supprimer_tout", {}); gSigDem = ""; await chargerGain(); } catch(e){} };
 $("gainBtn").onclick = () => { gOuvert = !gOuvert; $("gainPanel").hidden = !gOuvert; if (gOuvert) chargerGain(); };
 $("gPays").onchange = () => {
   const p = gEtat && gEtat.pays[$("gPays").value], m = $("gMoyen");
@@ -1340,6 +1373,7 @@ async function revendeurs(force){
   });
 }
 let rtSig = "";
+document.addEventListener("DOMContentLoaded", () => { const v = $("rvVider"); if (v) v.onclick = async () => { if (!confirm("Effacer tous les retraits revendeurs déjà traités (payés ou refusés) ?")) return; try { await apiRv("retrait_supprimer_tout", {}); } catch(e){} retraitsAdmin(true); }; });
 async function retraitsAdmin(force){
   const L = $("rtL"); let d;
   try { d = await apiRv("retraits"); } catch(e){ return; }
@@ -1361,7 +1395,7 @@ async function retraitsAdmin(force){
       const ac = el("div", "ac ac2"); ac.append(ok, no); k.appendChild(ac);
       ok.onclick = async () => { if (!confirm("Confirmer : tu as envoyé " + fF(x.montant) + " à " + x.nom + " (" + x.numero + ") ?")) return; ok.disabled = true; try { await apiRv("retrait_payer", {id: x.id}); } catch(e){} revendeurs(true); };
       no.onclick = async () => { const n = prompt("Raison du refus (facultatif). Le montant sera rendu sur son solde."); if (n === null) return; try { await apiRv("retrait_refuser", {id: x.id, note: n}); } catch(e){} revendeurs(true); };
-    } else if (x.note) k.appendChild(el("div", "det", "Note : " + x.note));
+    } else { if (x.note) k.appendChild(el("div", "det", "Note : " + x.note)); const sp = el("button", "sup", "🗑️ Supprimer cette ligne"); sp.type = "button"; sp.onclick = async () => { sp.disabled = true; try { await apiRv("retrait_supprimer", {id: x.id}); } catch(e){} retraitsAdmin(true); }; k.appendChild(sp); }
     L.appendChild(k);
   });
 }
