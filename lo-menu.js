@@ -52,7 +52,15 @@
   var ov = el("div", "lm-ov"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Menu");
   var dr = el("div", "lm-dr"); ov.appendChild(dr); document.body.appendChild(ov);
   var fermerMenu = function(){ ov.classList.remove("on"); lock(false); };
-  var compte = function(){ if (window.loCompte) window.loCompte(); else location.href = "/freefire.html#compte"; };
+  var compte = function(){
+    if (window.loCompte) return window.loCompte();
+    if (document.getElementById("lmCpt")) return;
+    var o = document.createElement("div"); o.id = "lmCpt"; o.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0b0f19";
+    var f = document.createElement("iframe"); f.src = "/freefire.html?compte=1#compte"; f.title = "Mon compte"; f.style.cssText = "border:0;width:100%;height:100%;display:block;background:#0b0f19";
+    var fer = function(){ o.remove(); window.removeEventListener("message", ms); document.body.style.overflow = ""; if (window.loPts) window.loPts.rafraichir(); };
+    var ms = function(e){ if (e.origin === location.origin && e.data === "lo-close-compte") fer(); };
+    window.addEventListener("message", ms); o.appendChild(f); document.body.appendChild(o); document.body.style.overflow = "hidden";
+  };
   var MENU = [
     ["Boutique", [
       ["🏠", "Accueil", function(){ location.href = "/"; }],
@@ -245,11 +253,20 @@
       var b1 = el("button", "lm-btn y", "👤 Voir mon compte"); b1.type = "button"; b1.onclick = function(){ fermerPn(); compte(); }; pb.appendChild(b1);
       var b2 = el("a", "lm-btn", "🎮 Recharger maintenant"); b2.href = "/"; b2.style.cssText += ";background:#1a2133;color:#fff"; pb.appendChild(b2);
     } else {
+      var pr = el("div", "lm-c"); pr.appendChild(el("h3", "", "🎁 Code parrainage (optionnel)"));
+      var ip = el("input"); ip.type = "text"; ip.maxLength = 6; ip.autocapitalize = "characters"; ip.autocomplete = "off"; ip.placeholder = "Code de ton ami (6 caractères)";
+      ip.style.cssText = "width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #2b3550;background:#0e1422;color:#fff;font-size:16px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase";
+      ip.value = LS("lo_ref") || "";
+      var ipm = el("p", "lm-msg"); ipm.style.marginTop = "6px";
+      var chk = function(){ var v = ip.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); ip.value = v; if (/^[A-Z0-9]{6}$/.test(v)){ LS("lo_ref", v); ipm.className = "lm-msg"; ipm.textContent = "✅ Code enregistré : il sera appliqué à ta première connexion."; } else { LS("lo_ref", null); ipm.textContent = v ? "Le code fait 6 caractères." : ""; } };
+      ip.oninput = chk; pr.append(ip, ipm); if (ip.value) chk();
+      pb.appendChild(pr);
       var g = el("div", "lm-gb"), m = el("p", "lm-msg"); pb.append(g, m);
       boutonGoogle(g, m, function(){ if (id !== jeton) return; ouvrirPoints(); });
     }
   }
-  chip.onclick = function(){ if (window.loCompte) return window.loCompte(); ouvrirPoints(); };
+  try { if (LS("lo_ref") && !LS("lo_tok") && /[?&]ref=/.test(location.search)) setTimeout(ouvrirPoints, 700); } catch(e){}
+  chip.onclick = function(){ if (LS("lo_tok")) return compte(); ouvrirPoints(); };
 
   /* ---------- En-tête : flèche retour + menu ☰ à gauche ---------- */
   var isHub = /^\/(index\.html)?$/.test(location.pathname), isRech = /recharge/.test(location.pathname);
@@ -298,7 +315,7 @@
   [["home", "Accueil", isHub, function(){ if (isHub) window.scrollTo({top: 0, behavior: "smooth"}); else location.href = "/"; }],
    ["shop", "Boutique", !isHub, function(){ var j = document.getElementById("jeux"); if (isHub && j) j.scrollIntoView({behavior: "smooth"}); else location.href = "/#jeux"; }],
    ["pts", "Points", false, function(){ ouvrirPoints(); }],
-   ["me", "Compte", false, function(){ if (LS("lo_tok") && !window.loCompte) location.href = "/freefire.html#compte"; else if (window.loCompte) window.loCompte(); else ouvrirPoints(); }]
+   ["me", "Compte", false, function(){ if (LS("lo_tok")) compte(); else ouvrirPoints(); }]
   ].forEach(function(t){
     var b = el("button", t[2] ? "on" : ""); b.type = "button"; b.innerHTML = IC[t[0]]; b.appendChild(document.createTextNode(t[1]));
     if (t[0] === "pts"){ var bd = el("i", "lnb"); bd.id = "lnBd"; bd.hidden = true; b.appendChild(bd); }

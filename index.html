@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 /* Retour de paiement (?order=, ?paiement=ok, ?champion=1…) : on envoie vers la page Free Fire en gardant tout */
-try{ if(location.search.length>1){ location.replace("/freefire.html"+location.search+location.hash); } sessionStorage.setItem("lnc","1"); }catch(e){}
+try{ var q=new URLSearchParams(location.search),autre=false;q.forEach(function(v,k){if(!/^(ref|fbclid|utm_.*)$/.test(k))autre=true});if(autre){ location.replace("/freefire.html"+location.search+location.hash); } sessionStorage.setItem("lnc","1"); }catch(e){}
 </script>
 <title>LO SHOP — Recharge de jeux mobiles en Afrique (Free Fire, PUBG, Roblox…)</title>
 <meta name="description" content="LO SHOP : recharge tes jeux mobiles préférés en quelques minutes avec Orange Money, Wave, MTN MoMo, MVola et Airtel Money. Free Fire, PUBG Mobile, Delta Force, Roblox, Mobile Legends, Blood Strike.">
@@ -88,6 +88,10 @@ footer{margin-top:30px;border-top:1px solid var(--l);padding:20px 0 40px;text-al
 footer a{color:#cfd8ee}
 footer .lk{margin-top:8px}
 /* Jeux pas encore disponibles : image sombre, texte dessus, non cliquable */
+.sl.evo{padding:0;min-height:252px;background:#e9e4da}.sl.evo:after{display:none}.sl.evo .bn{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%}
+.sl.evo .ev{position:absolute;left:0;right:0;bottom:0;padding:38px 14px 13px;background:linear-gradient(0deg,#0b0d14f2 0%,#0b0d14cc 55%,#0b0d1400 100%);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.sl.evo .evb{font-size:10.5px;font-weight:900;letter-spacing:.8px;background:linear-gradient(90deg,#FFC400,#FF7A00);color:#2a1700;border-radius:99px;padding:4px 10px}
+.sl.evo h2{margin:2px 0 0;font-size:21px}.sl.evo p{margin:0 0 4px;font-size:12.5px;line-height:1.35;max-width:96%}
 .sl.so,.gc.so{cursor:not-allowed;pointer-events:none}
 .sl.so .pic,.gc.so>img{filter:grayscale(.85) brightness(.38)}
 .sl.so .bg{filter:blur(26px) grayscale(1) brightness(.3)}
@@ -146,11 +150,12 @@ footer .lk{margin-top:8px}
 </div></footer>
 <script>
 (function(){
-var J=[{"id": "banniere", "nom": "Tous tes jeux", "ban": true, "url": "#jeux"}, {"id": "freefire", "nom": "Free Fire", "ico": "🔥", "c1": "#FF7A00", "c2": "#FFC400", "c3": "#3a1500", "txt": "Diamants Free Fire livrés en quelques minutes", "prix": "dès 750 F", "ok": true, "url": "/freefire.html"}, {"id": "pubg", "nom": "PUBG Mobile", "ico": "🪖", "c1": "#E0B52E", "c2": "#8a6a10", "c3": "#2b2408", "txt": "UC PUBG Mobile livrés en quelques minutes", "prix": "dès 850 F", "ok": true, "url": "/recharge.html?g=pubg"}, {"id": "delta", "nom": "Delta Force", "ico": "🎯", "c1": "#2FD67B", "c2": "#127a4a", "c3": "#06241a", "txt": "Coins Delta Force livrés en quelques minutes", "prix": "dès 850 F", "ok": true, "url": "/recharge.html?g=delta"}, {"id": "roblox", "nom": "Roblox", "ico": "🧱", "c1": "#FF4B3E", "c2": "#a3140c", "c3": "#2a0907", "txt": "Robux pour Roblox", "prix": "", "ok": false, "url": "/jeu.html?g=roblox"}, {"id": "mlbb", "nom": "Mobile Legends", "ico": "⚔️", "c1": "#4C8DFF", "c2": "#6a35e0", "c3": "#0f1240", "txt": "Diamants Mobile Legends", "prix": "", "ok": false, "url": "/jeu.html?g=mlbb"}, {"id": "blood", "nom": "Blood Strike", "ico": "💥", "c1": "#FF2D55", "c2": "#8a0f2c", "c3": "#2a050f", "txt": "Recharge Blood Strike", "prix": "", "ok": false, "url": "/jeu.html?g=blood"}];
+var J=[{"id": "banniere", "nom": "Tous tes jeux", "ban": true, "url": "#jeux"}, {"id": "evo", "nom": "EVO gratuit", "evo": true, "url": "/freefire.html"}, {"id": "freefire", "nom": "Free Fire", "ico": "🔥", "c1": "#FF7A00", "c2": "#FFC400", "c3": "#3a1500", "txt": "Diamants Free Fire livrés en quelques minutes", "prix": "dès 750 F", "ok": true, "url": "/freefire.html"}, {"id": "pubg", "nom": "PUBG Mobile", "ico": "🪖", "c1": "#E0B52E", "c2": "#8a6a10", "c3": "#2b2408", "txt": "UC PUBG Mobile livrés en quelques minutes", "prix": "dès 850 F", "ok": true, "url": "/recharge.html?g=pubg"}, {"id": "delta", "nom": "Delta Force", "ico": "🎯", "c1": "#2FD67B", "c2": "#127a4a", "c3": "#06241a", "txt": "Coins Delta Force livrés en quelques minutes", "prix": "dès 850 F", "ok": true, "url": "/recharge.html?g=delta"}, {"id": "roblox", "nom": "Roblox", "ico": "🧱", "c1": "#FF4B3E", "c2": "#a3140c", "c3": "#2a0907", "txt": "Robux pour Roblox", "prix": "", "ok": false, "url": "/jeu.html?g=roblox"}, {"id": "mlbb", "nom": "Mobile Legends", "ico": "⚔️", "c1": "#4C8DFF", "c2": "#6a35e0", "c3": "#0f1240", "txt": "Diamants Mobile Legends", "prix": "", "ok": false, "url": "/jeu.html?g=mlbb"}, {"id": "blood", "nom": "Blood Strike", "ico": "💥", "c1": "#FF2D55", "c2": "#8a0f2c", "c3": "#2a050f", "txt": "Recharge Blood Strike", "prix": "", "ok": false, "url": "/jeu.html?g=blood"}];
 function e(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x}
 
 var cs=document.getElementById("cs"),dots=document.getElementById("dots"),gr=document.getElementById("gr");
 J.forEach(function(j,i){
+  if(j.evo){var v=e("a","sl evo");v.href=j.url;v.setAttribute("aria-label","Free Fire : réclame ton EVO gratuit avant le 7 janvier");v.innerHTML='<img class="bn" src="/evo-ff.webp" alt="Free Fire New Year : nouvel EVO" width="1280" height="720"><div class="ev"><span class="evb">🎁 ÉVÉNEMENT FREE FIRE</span><h2>Ton EVO est offert</h2><p>Connecte-toi au jeu et réclame-le gratuitement avant le <b>7 janvier</b>. Profite du niveau 1 dès maintenant.</p><span class="cta">Recharger Free Fire →</span></div>';cs.appendChild(v);var de=e("button");de.type="button";de.setAttribute("aria-label","EVO gratuit");de.onclick=function(){aller(i,true)};dots.appendChild(de);return}
   if(j.ban){var b=e("a","sl ban");b.href=j.url;b.setAttribute("aria-label","Tous tes jeux au même endroit");b.innerHTML='<img class="bn" src="/banniere-jeux.webp" alt="Tous tes jeux au même endroit : Free Fire, PUBG Mobile, Delta Force, Roblox, Blood Strike, Mobile Legends" width="1400" height="800">';cs.appendChild(b);var d0=e("button");d0.type="button";d0.setAttribute("aria-label","Tous les jeux");d0.onclick=function(){aller(i,true)};dots.appendChild(d0);return}
   var a=e(j.ok?"a":"div","sl"+(j.ok?"":" so"));if(j.ok)a.href=j.url;else a.setAttribute("aria-disabled","true");a.setAttribute("aria-label",j.nom+(j.ok?"":" — bientôt disponible"));
   a.innerHTML=j.ok?'<img class="bg" src="/jeu-'+j.id+'.webp" alt="" aria-hidden="true"><div class="tx"><span class="tg on">● DISPONIBLE</span><h2>'+j.nom+'</h2><p>'+j.txt+(j.prix?" · "+j.prix:"")+'</p><span class="cta">Recharger →</span></div><img class="pic" src="/jeu-'+j.id+'.webp" alt="'+j.nom+'"'+(i>0?' loading="lazy"':'')+'>':'<img class="bg" src="/jeu-'+j.id+'.webp" alt="" aria-hidden="true"><div class="tx"><span class="tg so">🔒 BIENTÔT</span><h2>'+j.nom+'</h2><p>Arrive bientôt sur LO SHOP</p></div><span class="pw"><img class="pic" src="/jeu-'+j.id+'.webp" alt="'+j.nom+'"'+(i>0?' loading="lazy"':'')+'><span class="vl"><i>🔒</i><b>Bientôt disponible</b></span></span>';
@@ -160,15 +165,15 @@ J.forEach(function(j,i){
   g.innerHTML='<img src="/jeu-'+j.id+'.webp" alt="'+j.nom+'"'+(i>1?' loading="lazy"':'')+'>'+(j.ok?'<span class="bd on">DISPONIBLE</span>':'<span class="vl"><i>🔒</i><b>Bientôt disponible</b></span>')+'<div class="ft"><b>'+j.nom+'</b>'+(j.ok?'<em>Recharger</em>':'')+'</div>';
   gr.appendChild(g);
 });
-var cur=0,stop=false,t=null,lock=0;
+var cur=0,stop=false,t=null,lock=0,rel=null;
 function pt(){[].forEach.call(dots.children,function(d,i){d.className=i===cur?"on":""})}
-function marque(){var k=Math.round(cs.scrollLeft/(cs.clientWidth+12));cur=Math.max(0,Math.min(J.length-1,k));pt()}
-function aller(i,manuel){cur=i;lock=Date.now();cs.scrollTo({left:i*(cs.clientWidth+12),behavior:"smooth"});pt();if(manuel)relance()}
+function pas(){return cs.clientWidth+12}
+function marque(){var k=Math.round(cs.scrollLeft/pas());cur=Math.max(0,Math.min(J.length-1,k));pt()}
+function aller(i,manuel){cur=i;lock=Date.now();var x=i*pas();try{cs.scrollTo({left:x,behavior:"smooth"})}catch(z){cs.scrollLeft=x}setTimeout(function(){if(Math.abs(cs.scrollLeft-x)>4)cs.scrollLeft=x},700);pt();if(manuel)relance()}
 cs.addEventListener("scroll",function(){if(Date.now()-lock>900)marque();},{passive:true});
-function relance(){clearInterval(t);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;t=setInterval(function(){if(stop||document.hidden)return;aller((cur+1)%J.length)},4500)}
-["pointerdown","touchstart","wheel"].forEach(function(n){cs.addEventListener(n,function(){stop=true},{passive:true})});
-["pointerup","touchend","pointercancel","mouseleave"].forEach(function(n){cs.addEventListener(n,function(){setTimeout(function(){stop=false},2500)},{passive:true})});
-cs.addEventListener("mouseenter",function(){stop=true});
+function relance(){clearInterval(t);t=setInterval(function(){if(stop||document.hidden)return;aller((cur+1)%J.length)},3500)}
+["touchstart","pointerdown"].forEach(function(n){cs.addEventListener(n,function(){stop=true;clearTimeout(rel)},{passive:true})});
+["touchend","touchcancel","pointerup","pointercancel"].forEach(function(n){cs.addEventListener(n,function(){clearTimeout(rel);rel=setTimeout(function(){marque();stop=false},4000)},{passive:true})});
 marque();relance();
 fetch("/api/avis").then(function(r){return r.json()}).then(function(d){if(d&&d.total>0&&d.moyenne){document.getElementById("noteN").textContent=String(d.moyenne).replace(".",",");document.getElementById("noteT").textContent=d.total+" avis de clients";var n=document.getElementById("noteAvis");n.hidden=false;n.onclick=function(){window.dcsAvis&&window.dcsAvis()}}}).catch(function(){});
 document.getElementById("tcB").onclick=function(){window.dcsTournoi&&window.dcsTournoi()};

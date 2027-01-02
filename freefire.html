@@ -586,7 +586,9 @@ const CONFIG = {
     1045: "https://iqprqmfc.mychariow.com/prd_68vx0fu7",
     1188: "https://iqprqmfc.mychariow.com/prd_wlolohp0",
     1771: "https://iqprqmfc.mychariow.com/prd_e8rztupv",
-    2420: "https://iqprqmfc.mychariow.com/prd_wniygoz1"
+    2420: "https://iqprqmfc.mychariow.com/prd_wniygoz1",
+    9001: "[LIEN_CHARIOW_PASS_HEBDO]",
+    9002: "[LIEN_CHARIOW_PASS_MENSUEL]"
   }
 };
 
@@ -594,7 +596,7 @@ const CONFIG = {
 // Le client ne voit que le nom du pack et le prix ; la découpe en petits packs se fait côté serveur.
 const IDS = [110,231,341,462,583,693,814,1045,1188,1771,2420];
 const PRIX = {
-  mg: {110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
+  mg: {9001:12400, 9002:62000, 110:6000, 231:13000, 341:18000, 462:24000, 583:28000, 693:33000, 814:39000, 1045:54000, 1188:58000, 1771:79000, 2420:103000},
   af: {9001:1550, 9002:7750, 110:750, 231:1600, 341:2300, 462:3200, 583:3600, 693:4300, 814:5100, 1045:7100, 1188:7600, 1771:10300, 2420:13600},
   // Serveur Europe (s'ouvre à la date EUROPE_DATE). Prix en F.
   eu: {125:800, 263:1600, 663:4050, 1350:7500, 2750:16150, 9001:1550, 9002:7750}
@@ -647,12 +649,12 @@ function renderPacks(){
   // Onglet « Abonnements Premium » : Pass hebdo / mensuel (serveur Europe) + Booyah Pass (bientôt)
   const Z = $("aboZone"); Z.textContent = "";
   const note = document.createElement("div"); note.className = "abmsg";
-  if (etat.region === "af"){
-    note.textContent = aboOuvert() ? "Abonnements disponibles sur ton serveur Afrique (MENA) : touche celui que tu veux." : ABO_TXT;
+  if (etat.region === "af" || etat.region === "mg"){
+    note.textContent = aboOuvert() ? "Abonnements disponibles sur ton serveur MENA (Afrique et Madagascar) : touche celui que tu veux." : ABO_TXT;
     Z.appendChild(note);
     IDS_ABO.forEach(id => Z.appendChild(aboBouton(id, false)));
   } else {
-    note.textContent = "Les abonnements Premium sont disponibles sur le serveur Afrique (MENA).";
+    note.textContent = "Les abonnements Premium sont disponibles sur le serveur MENA (Afrique et Madagascar).";
     const go = document.createElement("button"); go.type = "button"; go.textContent = "🌍 Passer au serveur Afrique (MENA)";
     go.onclick = () => { if (CONFIG.PAUSE){ pause(); return; } setRegion("af"); setTimeout(() => goStep(2), 250); };
     note.appendChild(go); Z.appendChild(note);
@@ -666,12 +668,12 @@ function renderPacks(){
 let aboEtat = null;
 const ABO_TXT = "⏳ Ouverture le 27 décembre à 14h (Abidjan) · 17h (Madagascar).";
 function aboBouton(id, accueil){
-  const ouvert = aboOuvert(), prix = PRIX.af[id], b = document.createElement("button");
+  const ouvert = aboOuvert(), prix = (etat.region === "mg" && !accueil) ? PRIX.mg[id] : PRIX.af[id], b = document.createElement("button");
   b.type = "button"; b.className = "pk" + (ouvert ? "" : " aoff") + (!accueil && etat.pack && etat.pack.id === id ? " sel" : "");
-  b.innerHTML = '<img class="passimg" src="/' + (id === 9001 ? "pass-hebdo" : "pass-mensuel") + '.png" alt="" width="96" height="50" loading="lazy"><b>' + (id === 9001 ? "Pass hebdo" : "Pass mensuel") + "</b><span>" + prix.toLocaleString("fr-FR") + " F</span>" + (ouvert ? '<u class="bs">✅ Disponible</u>' : '<u class="bs wt">⏳ Dès le 27/12 · 14h</u>');
+  b.innerHTML = '<img class="passimg" src="/' + (id === 9001 ? "pass-hebdo" : "pass-mensuel") + '.png" alt="" width="96" height="50" loading="lazy"><b>' + (id === 9001 ? "Pass hebdo" : "Pass mensuel") + "</b><span>" + prix.toLocaleString("fr-FR") + (etat.region === "mg" && !accueil ? " Ar" : " F") + "</span>" + (ouvert ? '<u class="bs">✅ Disponible</u>' : '<u class="bs wt">⏳ Dès le 27/12 · 14h</u>');
   b.onclick = () => {
     if (!aboOuvert()){ if (accueil) $("aboNote").textContent = "⏳ Pas encore disponible. " + ABO_TXT.slice(2); else msg("⏳ Abonnement pas encore disponible : " + ABO_TXT.slice(2), "ko"); return; }
-    if (accueil){ if (CONFIG.PAUSE){ pause(); return; } setRegion("af"); setTimeout(() => goStep(2), 250); return; }
+    if (accueil){ if (CONFIG.PAUSE){ pause(); return; } if (etat.region !== "mg") setRegion("af"); setTimeout(() => goStep(2), 250); return; }
     etat.pack = {id:id, prix:prix}; document.querySelectorAll(".pk").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); maj(); annoncePrix("pack"); setTimeout(() => $("rc").scrollIntoView({behavior:"smooth", block:"start"}), 150);
   };
   return b;
@@ -679,7 +681,7 @@ function aboBouton(id, accueil){
 function renderAbo(){
   const box = $("abos"); if (!box) return;
   const ouvert = aboOuvert(); box.textContent = "";
-  $("aboNote").textContent = ouvert ? "Disponible sur le serveur Afrique (MENA) : touche un abonnement pour commencer." : ABO_TXT;
+  $("aboNote").textContent = ouvert ? "Disponible sur le serveur MENA (Afrique et Madagascar) : touche un abonnement pour commencer." : ABO_TXT;
   IDS_ABO.forEach(id => box.appendChild(aboBouton(id, true)));
   const tb = $("tbd"); if (tb){ tb.textContent = ouvert ? "NOUVEAU" : "⏳ 27/12 · 14h"; tb.className = "tbd" + (ouvert ? " ok" : ""); }
 }
@@ -948,7 +950,7 @@ $("btnPayer").onclick = async () => {
   const sauver = () => { try { localStorage.setItem("dcs_commande", JSON.stringify({uid:etat.uid, pseudo:etat.pseudo, pack:etat.pack.id})); } catch(e){} };
   if (etat.region === "mg"){
     const lien = CONFIG.LIENS_CHARIOW[etat.pack.id];
-    if (!lien || lien.startsWith("[")) return alert(tr("Lien Chariow non configuré pour ce pack."));
+    if (!lien || lien.startsWith("[")) return alert(tr("Cet abonnement arrive très bientôt sur Madagascar."));
     sauver(); window.location.href = lien; return;
   }
   $("btnPayer").disabled = true;
@@ -1359,8 +1361,10 @@ s0.parentNode.insertBefore(s1,s0);
 
   const ouvrir = id => { OV(id).classList.add("on"); document.body.style.overflow = "hidden"; };
   const fermer = id => { OV(id).classList.remove("on"); document.body.style.overflow = ""; };
-  OV("cptX").onclick = () => fermer("cptM");
-  OV("cptM").addEventListener("click", e => { if (e.target === OV("cptM")) fermer("cptM"); });
+  const EMB = /[?&]compte=1/.test(location.search) && window.parent !== window;
+  if (EMB){ const st = document.createElement("style"); st.textContent = "body>*:not(#cptM):not(script):not(style){display:none!important}html,body{background:#0b0f19!important}"; document.head.appendChild(st); }
+  OV("cptX").onclick = () => { if (EMB){ try { window.parent.postMessage("lo-close-compte", location.origin); } catch(e){} return; } fermer("cptM"); };
+  OV("cptM").addEventListener("click", e => { if (e.target === OV("cptM")) OV("cptX").onclick(); });
   OV("cptB").onclick = () => { ouvrir("cptM"); afficher(); };
   window.loCompte = () => { ouvrir("cptM"); afficher(); };
   if (location.hash === "#compte") setTimeout(window.loCompte, 500);

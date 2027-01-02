@@ -391,6 +391,7 @@ body:not([data-step="1"]) .top{display:none!important}
 .ban .bi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#FFD84A,#FF9A00);box-shadow:0 4px 14px #ff9a0040}
 .ban b{display:block;font-size:15px;line-height:1.25;color:#FFC400}
 .ban small{display:block;margin-top:3px;color:#d7dded;font-size:13px;line-height:1.4}
+.cf[hidden]{display:none!important}
 .cf{display:flex;gap:11px;align-items:flex-start;margin-top:12px;padding:13px 14px;border:1px solid #7a5d12;background:#2a2108;border-radius:14px;color:#ffe9a8;font-size:14px;line-height:1.45;cursor:pointer}
 .cf input{width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:#FFC400}
 details.fq{background:var(--p);border:1px solid var(--l);border-radius:16px;margin:0 0 10px}
@@ -525,7 +526,7 @@ async function verifier(){
   try { d = await (await fetch("/api/verifier-joueur", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({game:J.api, player_id:v})})).json(); } catch(e){}
   if (n !== seq) return;
   if (d && d.checked && d.valid === false){ $("msg").className = "msg ko"; $("msg").textContent = "ID introuvable. Vérifie-le et réessaie."; maj(); return; }
-  if (d && d.checked && d.valid){ etat.ok = true; etat.pseudo = d.player_name || null; $("conf").hidden = true; $("msg").className = "msg"; $("msg").textContent = ""; $("pseudo").textContent = etat.pseudo || v; $("found").hidden = false; $("uidNext").hidden = false; }
+  if (d && d.checked && d.valid){ etat.pseudo = d.player_name || null; etat.ok = false; $("cf").checked = false; $("conf").hidden = false; $("msg").className = "msg"; $("msg").textContent = ""; $("pseudo").textContent = etat.pseudo || v; $("found").hidden = false; $("uidNext").hidden = true; }
   else { // ID non vérifiable : le client doit confirmer lui-même que c'est bien l'ID de CE jeu
     etat.ok = false; $("cf").checked = false; $("conf").hidden = false; $("msg").className = "msg"; $("msg").textContent = "Nous ne pouvons pas afficher ton pseudo pour ce jeu. Vérifie bien ton ID.";
   }
