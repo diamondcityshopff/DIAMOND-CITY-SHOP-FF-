@@ -144,7 +144,7 @@ async function tableau(sub) {
     nom: u.nom, email: u.email, photo: u.photo || '', code: u.code,
     total_depense: ok.reduce((s, c) => s + c.prix, 0), nb_recharges: ok.length,
     commandes: mes.filter((c) => c.statut !== 'abandon').slice(0, 30).map((c) => ({ pack: c.pack, jeu: c.jeu || 'freefire', prix: c.prix, ts: c.ts, statut: c.statut })),
-    nb_filleuls: subs.length, filleuls, gain_total: gainTotal, retire, solde: Math.max(0, gainTotal - retire), min_retrait: MIN_RETRAIT, retrait_en_attente: attente, pct: PCT(), parraine: !!u.parrain,
+    nb_filleuls: subs.length, filleuls, gain_total: gainTotal, retire, solde: Math.max(0, gainTotal - retire), min_retrait: MIN_RETRAIT, retrait_en_attente: attente, pct: PCT(), parraine: !!u.parrain, peut_parrain: !u.parrain && !(Number(await redis(['LLEN', K.cmd(sub)])) > 0),
     points: { solde: pt.solde, gagnes: pt.gagnes, achats: pt.achats, utilises: pt.utilises, taux: PTS_PCT(), max_pct: PTS_MAX, min_paye: PTS_MIN_PAYE, min_achat: PTS_MIN_ACHAT, historique: hist },
   };
 }
@@ -190,6 +190,21 @@ module.exports = async (req, res) => {
       return res.status(200).json({ token, nouveau, tableau: await tableau(sub) });
     }
     const sub = await sessionSub(b.token);
+    if (b.action === 'parrain') { // code d'un parrain saisi après coup : seulement si aucun parrain et aucune recharge encore
+      if (!sub) return res.status(200).json({ erreur: 'session' });
+      const u = await profil(sub); if (!u) return res.status(200).json({ erreur: 'session' });
+      if (u.parrain) return res.status(200).json({ erreur: 'deja' });
+      if (Number(await redis(['LLEN', K.cmd(sub)])) > 0) return res.status(200).json({ erreur: 'trop_tard' });
+      const refc = String(b.code || '').toUpperCase().trim();
+      if (!/^[A-Z0-9]{6}$/.test(refc)) return res.status(200).json({ erreur: 'code' });
+      const p = await redis(['GET', K.code(refc)]);
+      if (!p) return res.status(200).json({ erreur: 'inconnu' });
+      if (p === sub) return res.status(200).json({ erreur: 'soi' });
+      const ipl = ipCle(ipDe(req));
+      if (ipl && (await redis(['SISMEMBER', K.ips(p), ipl]))) return res.status(200).json({ erreur: 'refuse' });
+      u.parrain = p; await redis(['SET', K.u(sub), JSON.stringify(u)]); await redis(['SADD', K.fil(p), sub]);
+      return res.status(200).json({ ok: true, tableau: await tableau(sub) });
+    }
     if (b.action === 'moi') {
       if (!sub) return res.status(200).json({ erreur: 'session' });
       return res.status(200).json({ tableau: await tableau(sub) });
